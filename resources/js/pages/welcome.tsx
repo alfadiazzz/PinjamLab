@@ -8,13 +8,12 @@ import {
     FileText,
     History,
     Layers,
-    MapPin,
     ShieldAlert,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { CeritaLangkah } from '@/components/landing/cerita-langkah';
 import { Lencana } from '@/components/landing/lencana';
-import { Perjalanan } from '@/components/landing/perjalanan';
 import {
     dariInputTanggal,
     formatTanggal,
@@ -37,8 +36,6 @@ const ATURAN = {
 // shortcut: contoh tampilan, belum ada data lab. Ambil dari tabel labs setelah Tugas 4.
 const LAB_CONTOH = ['Lab Komputer 1', 'Lab Komputer 2', 'Lab Komputer 3'];
 
-type Href = ReturnType<typeof login>;
-
 function Logo() {
     return (
         <span className="text-xl font-extrabold tracking-tight text-navy">
@@ -49,92 +46,52 @@ function Logo() {
 
 function Eyebrow({ children }: { children: ReactNode }) {
     return (
-        <p className="text-xs font-bold tracking-[0.2em] text-navy/60 uppercase">
+        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold tracking-[0.16em] text-biru uppercase ring-1 ring-biru-muda/30">
+            <span className="size-1.5 rounded-full bg-biru" />
             {children}
         </p>
     );
 }
 
-function Judul({ baris1, baris2 }: { baris1: string; baris2: string }) {
-    return (
-        <h2 className="mt-4 text-4xl leading-[1.02] font-extrabold tracking-tight text-navy sm:text-5xl">
-            {baris1}
-            <br />
-            <span className="text-biru">{baris2}</span>
-        </h2>
-    );
-}
-
-function Tangan({
-    children,
-    className,
-}: {
-    children: ReactNode;
-    className?: string;
-}) {
-    return (
-        <p
-            aria-hidden
-            className={`pointer-events-none font-tangan text-2xl leading-tight text-biru ${className ?? ''}`}
-        >
-            {children}
-        </p>
-    );
-}
-
-/** Panel putih bersudut besar; kolom kiri judul, kolom kanan isi. */
-function Panel({
-    id,
+function JudulBagian({
     eyebrow,
     baris1,
     baris2,
     sub,
-    samping,
-    children,
 }: {
-    id?: string;
     eyebrow: string;
     baris1: string;
     baris2: string;
-    sub: string;
-    samping?: ReactNode;
-    children: ReactNode;
+    sub?: string;
 }) {
     return (
-        <section
-            id={id}
-            className="scroll-mt-24 rounded-[2.5rem] bg-white px-6 py-16 shadow-[0_-24px_60px_-30px_rgba(27,42,58,0.35)] ring-1 ring-navy/5 sm:px-12 lg:py-24"
-        >
-            <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                <div>
-                    <Eyebrow>{eyebrow}</Eyebrow>
-                    <Judul baris1={baris1} baris2={baris2} />
-                    <p className="mt-4 max-w-sm leading-relaxed text-navy/70">
-                        {sub}
-                    </p>
-                    {samping}
-                </div>
-                <div>{children}</div>
-            </div>
-        </section>
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+            <Eyebrow>{eyebrow}</Eyebrow>
+            <h2 className="mt-5 text-4xl leading-[1.05] font-extrabold tracking-tight text-navy sm:text-5xl">
+                {baris1}
+                <br />
+                <span className="text-biru">{baris2}</span>
+            </h2>
+            {sub && <p className="mt-4 text-lg text-navy/70">{sub}</p>}
+        </div>
     );
 }
 
-function Navbar({ masukHref }: { masukHref: Href }) {
+function Navbar({ masukHref }: { masukHref: ReturnType<typeof login> }) {
     const tautan = [
         ['Jadwal Lab', '#lab'],
-        ['Cara Meminjam', '#langkah-1'],
+        ['Cara Meminjam', '#cara-meminjam'],
         ['Aturan', '#aturan'],
         ['Bantuan', '#bantuan'],
     ];
 
     return (
-        <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-4">
-            <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/95 py-2 pr-2 pl-6 shadow-[0_10px_30px_-14px_rgba(27,42,58,0.3)] ring-1 ring-navy/5 backdrop-blur">
+        <header className="fixed inset-x-0 top-4 z-50 px-4">
+            <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/95 py-2.5 pr-2.5 pl-6 shadow-[0_10px_30px_-12px_rgba(27,42,58,0.25)] ring-1 ring-navy/5 backdrop-blur">
                 <a href="#" aria-label="PinjamLab, ke atas">
                     <Logo />
                 </a>
-                <ul className="hidden items-center gap-7 text-sm font-medium text-navy/70 lg:flex">
+                <ul className="hidden items-center gap-7 text-sm font-medium text-navy/75 lg:flex">
                     {tautan.map(([label, href]) => (
                         <li key={href}>
                             <a href={href} className="hover:text-navy">
@@ -143,10 +100,10 @@ function Navbar({ masukHref }: { masukHref: Href }) {
                         </li>
                     ))}
                 </ul>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                     <Link
                         href={masukHref}
-                        className="hidden rounded-full bg-krem px-4 py-2 text-sm font-semibold text-navy hover:bg-langit/40 sm:inline-block"
+                        className="hidden rounded-full px-4 py-2 text-sm font-semibold text-navy hover:bg-krem sm:inline-block"
                     >
                         Masuk
                     </Link>
@@ -171,63 +128,63 @@ function KalkulatorH7() {
         : null;
 
     return (
-        <div className="rounded-3xl bg-white/90 p-4 shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5 backdrop-blur">
-            <p className="flex items-center gap-2 text-sm font-bold text-navy">
-                <CalendarDays className="size-4 text-biru-muda" />
+        <div className="rounded-3xl bg-white p-5 shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5">
+            <p className="flex items-center gap-2 font-bold text-navy">
+                <CalendarDays className="size-5 text-biru-muda" />
                 Kapan paling cepat bisa meminjam?
             </p>
-            <div className="mt-3 grid items-end gap-2 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
                 <label className="block">
-                    <span className="mb-1 block text-[11px] font-bold tracking-wide text-navy/60 uppercase">
+                    <span className="mb-1 block text-xs font-bold tracking-wide text-navy/60 uppercase">
                         Aku mengajukan pada
                     </span>
                     <input
                         type="date"
                         value={diajukan}
                         onChange={(e) => setDiajukan(e.target.value)}
-                        className="w-full rounded-2xl border border-biru-muda/40 bg-white px-3 py-2 text-sm font-semibold text-navy focus:border-biru focus:ring-2 focus:ring-langit focus:outline-none"
+                        className="w-full rounded-2xl border border-biru-muda/40 bg-white px-3 py-2.5 text-sm font-semibold text-navy focus:border-biru focus:ring-2 focus:ring-langit focus:outline-none"
                     />
                 </label>
                 <ArrowRight
                     aria-hidden
-                    className="mx-auto mb-2.5 hidden size-4 text-biru-muda sm:block"
+                    className="mx-auto mb-3 hidden size-5 text-biru-muda sm:block"
                 />
                 <div aria-live="polite">
-                    <span className="mb-1 block text-[11px] font-bold tracking-wide text-navy/60 uppercase">
+                    <span className="mb-1 block text-xs font-bold tracking-wide text-navy/60 uppercase">
                         Paling cepat dipakai
                     </span>
-                    <p className="flex items-center gap-2 rounded-2xl bg-langit/25 px-3 py-2 text-sm font-bold text-navy">
+                    <p className="flex items-center gap-2 rounded-2xl bg-langit/25 px-3 py-2.5 text-sm font-bold text-navy">
                         <span className="size-2 rounded-full bg-status-hijau" />
                         {hasil ? formatTanggal(hasil) : '—'}
                     </p>
                 </div>
             </div>
-            <p className="mt-2 text-xs text-navy/60">
-                {ATURAN.hariKerja} hari kerja (Senin–Jumat), hari pengajuan
-                tidak dihitung. Hari libur bisa membuatnya mundur.
+            <p className="mt-3 text-xs text-navy/60">
+                Dihitung {ATURAN.hariKerja} hari kerja (Senin–Jumat), hari
+                pengajuan tidak dihitung. Hari libur bisa membuatnya mundur.
             </p>
         </div>
     );
 }
 
-function Hero({ masukHref }: { masukHref: Href }) {
+function Hero({ masukHref }: { masukHref: ReturnType<typeof login> }) {
     const [lab, setLab] = useState(LAB_CONTOH[0]);
     const [tanggal, setTanggal] = useState('');
 
     return (
-        <div className="relative flex min-h-svh items-center pt-28 pb-28">
-            <div className="mx-auto w-full max-w-6xl px-6">
-                <div className="max-w-xl">
+        <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40">
+            <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1fr_1.1fr]">
+                <div>
                     <Eyebrow>Peminjaman lab tanpa antre</Eyebrow>
-                    <h1 className="mt-4 text-5xl leading-[0.98] font-extrabold tracking-tight text-navy sm:text-7xl">
+                    <h1 className="mt-6 text-5xl leading-[0.98] font-extrabold tracking-tight text-navy sm:text-7xl">
                         Pinjam Lab.
                         <br />
                         <span className="text-biru">Tanpa Antre.</span>
                     </h1>
-                    <p className="mt-5 max-w-md text-lg leading-relaxed text-navy/75">
-                        Ikuti perjalanan peminjaman lab komputer FILKOM: cek
-                        sesi kosong, ajukan dengan surat BEM, pantau statusnya
-                        dari mana saja.
+                    <p className="mt-6 max-w-lg text-lg leading-relaxed text-navy/75">
+                        Cek sesi kosong lab komputer FILKOM, ajukan peminjaman
+                        lengkap dengan surat BEM, dan pantau statusnya dari mana
+                        saja. Datang ke lab cukup saat hari-H.
                     </p>
 
                     <form
@@ -235,7 +192,7 @@ function Hero({ masukHref }: { masukHref: Href }) {
                             e.preventDefault();
                             router.visit(masukHref);
                         }}
-                        className="mt-7 flex flex-col gap-3 rounded-3xl bg-white p-3 shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5 sm:flex-row sm:items-end sm:rounded-full sm:p-2 sm:pl-6"
+                        className="mt-8 flex flex-col gap-3 rounded-3xl bg-white p-3 shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5 sm:flex-row sm:items-end sm:rounded-full sm:p-2 sm:pl-6"
                     >
                         <label className="flex-1">
                             <span className="block text-[11px] font-bold tracking-wide text-navy/60 uppercase">
@@ -271,7 +228,7 @@ function Hero({ masukHref }: { masukHref: Href }) {
                         </button>
                     </form>
 
-                    <dl className="mt-6 grid max-w-md grid-cols-3 gap-4">
+                    <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-navy/10 pt-6">
                         {[
                             ['4 Sesi', 'Setiap hari'],
                             [`H-${ATURAN.hariKerja}`, 'Hari kerja pengajuan'],
@@ -279,82 +236,79 @@ function Hero({ masukHref }: { masukHref: Href }) {
                         ].map(([angka, ket]) => (
                             <div key={ket}>
                                 <dt className="sr-only">{ket}</dt>
-                                <dd className="text-2xl font-extrabold text-navy">
+                                <dd className="text-2xl font-extrabold text-navy sm:text-3xl">
                                     {angka}
                                 </dd>
-                                <dd className="text-xs text-navy/60">{ket}</dd>
+                                <dd className="text-sm text-navy/60">{ket}</dd>
                             </div>
                         ))}
                     </dl>
 
-                    <div className="mt-6 max-w-md">
+                    <div className="mt-8">
                         <KalkulatorH7 />
                     </div>
                 </div>
-            </div>
 
-            <div className="pointer-events-none absolute top-[30%] right-[5%] hidden flex-col items-end gap-3 lg:flex">
-                <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-lg ring-1 ring-navy/5">
-                    <span className="text-sm font-semibold text-navy">
-                        Sesi 3 · 12.30–15.00
-                    </span>
-                    <Lencana status="Kosong" />
+                <div className="relative">
+                    <img
+                        src="/images/landing/filkom-gedung-a-blender-kiri.jpg"
+                        alt="Ilustrasi 3D Gedung A Fakultas Ilmu Komputer"
+                        className="w-full [mask-image:radial-gradient(ellipse_closest-side,black_65%,transparent)]"
+                    />
+                    <div className="absolute top-[18%] right-2 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-lg ring-1 ring-navy/5 sm:right-6">
+                        <span className="text-sm font-semibold text-navy">
+                            Sesi 3 · 12.30–15.00
+                        </span>
+                        <Lencana status="Kosong" />
+                    </div>
                 </div>
-                <Tangan className="-rotate-6 pr-6">
-                    Lab kosong, tinggal ajukan!
-                </Tangan>
             </div>
-        </div>
+        </section>
     );
 }
 
-function LabTersedia({ masukHref }: { masukHref: Href }) {
+function LabTersedia({ masukHref }: { masukHref: ReturnType<typeof login> }) {
     return (
-        <Panel
-            id="lab"
-            eyebrow="Lab komputer"
-            baris1="Lab yang"
-            baris2="Tersedia."
-            sub="Semua lab memakai 4 sesi tetap, Senin sampai Jumat. Masuk untuk melihat status setiap sesi."
-            samping={
-                <Link
-                    href={masukHref}
-                    className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-biru hover:text-navy"
-                >
-                    Lihat semua jadwal <ArrowRight className="size-4" />
-                </Link>
-            }
-        >
-            <div className="grid gap-4 sm:grid-cols-3">
-                {LAB_CONTOH.map((nama, i) => (
-                    <article
-                        key={nama}
-                        className="group overflow-hidden rounded-3xl bg-krem/50 ring-1 ring-navy/5"
-                    >
-                        <div className="relative overflow-hidden">
+        <section id="lab" className="scroll-mt-28 py-24">
+            <div className="mx-auto max-w-6xl px-6">
+                <JudulBagian
+                    eyebrow="Lab komputer"
+                    baris1="Lab yang"
+                    baris2="Tersedia."
+                    sub="Semua lab memakai 4 sesi tetap, Senin sampai Jumat. Masuk untuk melihat status setiap sesi."
+                />
+                <div className="grid gap-6 md:grid-cols-3">
+                    {LAB_CONTOH.map((nama, i) => (
+                        <article
+                            key={nama}
+                            className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5"
+                        >
                             <img
                                 src={`/images/landing/filkom-langkah-${[6, 2, 4][i]}.jpg`}
                                 alt=""
                                 loading="lazy"
-                                className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                                className="aspect-[16/10] w-full object-cover"
                             />
-                            <span className="absolute top-3 left-3">
-                                <Lencana status="Kosong" />
-                            </span>
-                        </div>
-                        <div className="p-4">
-                            <h3 className="font-bold text-navy">{nama}</h3>
-                            <p className="mt-1 flex items-center gap-1 text-xs text-navy/60">
-                                <MapPin className="size-3.5" /> Gedung FILKOM
-                            </p>
-                            <p className="mt-3 border-t border-navy/10 pt-3 text-xs text-navy/60">
-                                4 sesi · Senin–Jumat · 07.00–17.30
-                            </p>
-                        </div>
-                    </article>
-                ))}
+                            <div className="p-5">
+                                <h3 className="text-lg font-bold text-navy">
+                                    {nama}
+                                </h3>
+                                <p className="mt-1 text-sm text-navy/60">
+                                    4 sesi · Senin–Jumat · 07.00–17.30
+                                </p>
+                                <Link
+                                    href={masukHref}
+                                    className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-biru hover:text-navy"
+                                >
+                                    Lihat jadwal{' '}
+                                    <ArrowRight className="size-4" />
+                                </Link>
+                            </div>
+                        </article>
+                    ))}
+                </div>
             </div>
-        </Panel>
+        </section>
     );
 }
 
@@ -384,38 +338,40 @@ function AturanPeminjaman() {
     ];
 
     return (
-        <Panel
-            id="aturan"
-            eyebrow="Ketentuan"
-            baris1="Aturan Peminjaman,"
-            baris2="Jelas dari Awal."
-            sub="Semua aturan dicek otomatis oleh sistem saat kamu mengirim pengajuan, jadi tidak ada yang dibeda-bedakan."
-        >
-            <div className="grid gap-4 sm:grid-cols-2">
-                {kartu.map(({ ikon: Ikon, judul, isi, merah }) => (
-                    <article
-                        key={judul}
-                        className="rounded-3xl bg-krem/50 p-6 ring-1 ring-navy/5"
-                    >
-                        <span
-                            className={
-                                merah
-                                    ? 'grid size-12 place-items-center rounded-2xl bg-status-merah/10 text-status-merah'
-                                    : 'grid size-12 place-items-center rounded-2xl bg-white text-biru shadow-sm'
-                            }
+        <section id="aturan" className="scroll-mt-28 bg-white/50 py-24">
+            <div className="mx-auto max-w-6xl px-6">
+                <JudulBagian
+                    eyebrow="Ketentuan"
+                    baris1="Aturan Peminjaman,"
+                    baris2="Jelas dari Awal."
+                    sub="Semua aturan dicek otomatis oleh sistem saat kamu mengirim pengajuan."
+                />
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    {kartu.map(({ ikon: Ikon, judul, isi, merah }) => (
+                        <article
+                            key={judul}
+                            className="rounded-3xl bg-white p-6 shadow-[0_10px_30px_-15px_rgba(27,42,58,0.25)] ring-1 ring-navy/5"
                         >
-                            <Ikon className="size-5" />
-                        </span>
-                        <h3 className="mt-5 text-lg leading-snug font-bold text-navy">
-                            {judul}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-navy/70">
-                            {isi}
-                        </p>
-                    </article>
-                ))}
+                            <span
+                                className={
+                                    merah
+                                        ? 'grid size-11 place-items-center rounded-2xl bg-status-merah/10 text-status-merah'
+                                        : 'grid size-11 place-items-center rounded-2xl bg-langit/30 text-biru'
+                                }
+                            >
+                                <Ikon className="size-5" />
+                            </span>
+                            <h3 className="mt-5 text-lg leading-snug font-bold text-navy">
+                                {judul}
+                            </h3>
+                            <p className="mt-2 text-sm leading-relaxed text-navy/70">
+                                {isi}
+                            </p>
+                        </article>
+                    ))}
+                </div>
             </div>
-        </Panel>
+        </section>
     );
 }
 
@@ -439,85 +395,87 @@ function StatusGenggaman() {
     ] as const;
 
     return (
-        <Panel
-            eyebrow="Pantau dari HP"
-            baris1="Status di"
-            baris2="Genggaman."
-            sub="Tidak perlu bertanya ke laboran. Buka PinjamLab di browser HP dan lihat posisi pengajuanmu kapan saja."
-            samping={
-                <ul className="mt-8 space-y-4">
-                    {fitur.map(([Ikon, judul, isi]) => (
-                        <li key={judul} className="flex gap-3">
-                            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-langit/30 text-biru">
-                                <Ikon className="size-4" />
-                            </span>
-                            <span className="text-sm">
-                                <span className="block font-bold text-navy">
-                                    {judul}
+        <section className="py-24">
+            <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-2">
+                <div>
+                    <Eyebrow>Pantau dari HP</Eyebrow>
+                    <h2 className="mt-5 text-4xl leading-[1.05] font-extrabold tracking-tight text-navy sm:text-5xl">
+                        Status di
+                        <br />
+                        <span className="text-biru">Genggaman.</span>
+                    </h2>
+                    <p className="mt-4 max-w-lg text-lg text-navy/70">
+                        Tidak perlu bertanya ke laboran. Buka PinjamLab di
+                        browser HP dan lihat posisi pengajuanmu kapan saja.
+                    </p>
+                    <ul className="mt-8 space-y-3">
+                        {fitur.map(([Ikon, judul, isi]) => (
+                            <li
+                                key={judul}
+                                className="flex gap-4 rounded-3xl bg-white p-4 ring-1 ring-navy/5"
+                            >
+                                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-langit/30 text-biru">
+                                    <Ikon className="size-5" />
                                 </span>
-                                <span className="text-navy/70">{isi}</span>
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            }
-        >
-            <div
-                aria-hidden
-                className="relative flex min-h-[30rem] items-center justify-center overflow-hidden rounded-[2rem] bg-krem/60 py-10"
-            >
-                <img
-                    src="/images/landing/perjalanan/f016.webp"
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 size-full object-cover opacity-40"
-                />
-                <Tangan className="absolute top-8 left-8 -rotate-6">
-                    Tanpa tanya laboran!
-                </Tangan>
-                <div className="relative w-64 rounded-[2.5rem] bg-navy p-2.5 shadow-2xl">
-                    <div className="overflow-hidden rounded-[2rem] bg-krem px-4 pt-7 pb-5">
-                        <div className="mx-auto mb-5 h-4 w-20 rounded-full bg-navy" />
-                        <p className="text-[11px] font-bold tracking-wide text-biru uppercase">
-                            Pengajuan saya
-                        </p>
-                        <div className="mt-2 rounded-3xl bg-white p-4 shadow-sm">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm font-bold text-navy">
-                                    Lab Komputer 1
+                                <span>
+                                    <span className="block font-bold text-navy">
+                                        {judul}
+                                    </span>
+                                    <span className="text-sm text-navy/70">
+                                        {isi}
+                                    </span>
                                 </span>
-                                <Lencana status="Disetujui" />
-                            </div>
-                            <p className="mt-1 text-xs text-navy/60">
-                                Rabu, 9 Des 2026 · Sesi 3–4
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="flex justify-center" aria-hidden>
+                    <div className="w-72 rounded-[2.75rem] bg-navy p-3 shadow-2xl">
+                        <div className="overflow-hidden rounded-[2.25rem] bg-krem px-4 pt-8 pb-6">
+                            <div className="mx-auto mb-5 h-5 w-24 rounded-full bg-navy" />
+                            <p className="text-xs font-bold tracking-wide text-biru uppercase">
+                                Pengajuan saya
                             </p>
-                            <ol className="mt-3 space-y-1.5 text-xs text-navy">
-                                {['Menunggu', 'Ditinjau', 'Disetujui'].map(
-                                    (s) => (
-                                        <li
-                                            key={s}
-                                            className="flex items-center gap-2"
-                                        >
-                                            <span className="size-2 rounded-full bg-biru" />
-                                            {s}
-                                        </li>
-                                    ),
-                                )}
-                            </ol>
-                        </div>
-                        <div className="mt-3 rounded-full bg-biru py-2.5 text-center text-sm font-bold text-white">
-                            Lihat detail
+                            <div className="mt-3 rounded-3xl bg-white p-4 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-bold text-navy">
+                                        Lab Komputer 1
+                                    </span>
+                                    <Lencana status="Disetujui" />
+                                </div>
+                                <p className="mt-1 text-xs text-navy/60">
+                                    Rabu, 9 Des 2026 · Sesi 3–4
+                                </p>
+                                <ol className="mt-4 space-y-2 text-xs">
+                                    {['Menunggu', 'Ditinjau', 'Disetujui'].map(
+                                        (s) => (
+                                            <li
+                                                key={s}
+                                                className="flex items-center gap-2 text-navy"
+                                            >
+                                                <span className="size-2 rounded-full bg-biru" />
+                                                {s}
+                                            </li>
+                                        ),
+                                    )}
+                                </ol>
+                            </div>
+                            <div className="mt-3 flex items-center gap-3 rounded-3xl bg-white p-3 shadow-sm">
+                                <Bell className="size-4 text-biru" />
+                                <span className="text-xs text-navy">
+                                    Pengajuanmu disetujui. Datang ke loket lab
+                                    saat hari-H.
+                                </span>
+                            </div>
+                            <div className="mt-3 rounded-full bg-biru py-2.5 text-center text-sm font-bold text-white">
+                                Lihat detail
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div className="absolute right-6 bottom-8 hidden max-w-[13rem] items-start gap-2 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-navy/5 sm:flex">
-                    <Bell className="mt-0.5 size-4 shrink-0 text-biru" />
-                    <span className="text-xs text-navy">
-                        Pengajuanmu disetujui. Datang ke loket lab saat hari-H.
-                    </span>
-                </div>
             </div>
-        </Panel>
+        </section>
     );
 }
 
@@ -550,43 +508,44 @@ function Faq() {
     ];
 
     return (
-        <Panel
-            id="bantuan"
-            eyebrow="Tanya jawab"
-            baris1="Pertanyaan yang"
-            baris2="Sering Muncul."
-            sub="Belum terjawab? Tanyakan langsung ke laboran di loket lab pada jam kerja."
-        >
-            <div className="divide-y divide-navy/10 border-y border-navy/10">
-                {daftar.map(([tanya, jawab]) => (
-                    <details key={tanya} className="group">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-bold text-navy hover:text-biru [&::-webkit-details-marker]:hidden">
-                            {tanya}
-                            <ChevronDown className="size-5 shrink-0 text-biru-muda transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-                        </summary>
-                        <p className="max-w-2xl pb-5 leading-relaxed text-navy/75">
-                            {jawab}
-                        </p>
-                    </details>
-                ))}
+        <section id="bantuan" className="scroll-mt-28 bg-white/50 py-24">
+            <div className="mx-auto max-w-3xl px-6">
+                <JudulBagian
+                    eyebrow="Tanya jawab"
+                    baris1="Pertanyaan yang"
+                    baris2="Sering Muncul."
+                />
+                <div className="space-y-3">
+                    {daftar.map(([tanya, jawab]) => (
+                        <details
+                            key={tanya}
+                            className="group rounded-3xl bg-white ring-1 ring-navy/5 open:ring-biru-muda/40"
+                        >
+                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-bold text-navy [&::-webkit-details-marker]:hidden">
+                                {tanya}
+                                <ChevronDown className="size-5 shrink-0 text-biru-muda transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                            </summary>
+                            <p className="px-5 pb-5 leading-relaxed text-navy/75">
+                                {jawab}
+                            </p>
+                        </details>
+                    ))}
+                </div>
             </div>
-        </Panel>
+        </section>
     );
 }
 
-function BannerCta({ masukHref }: { masukHref: Href }) {
+function BannerCta({ masukHref }: { masukHref: ReturnType<typeof login> }) {
     return (
-        <section className="relative overflow-hidden rounded-[2.5rem] bg-navy px-8 py-14 sm:px-14 lg:py-20">
-            <div className="relative z-10 max-w-xl">
-                <p className="text-xs font-bold tracking-[0.2em] text-langit/80 uppercase">
-                    Siap meminjam?
-                </p>
-                <h2 className="mt-4 text-4xl leading-[1.02] font-extrabold tracking-tight text-white sm:text-5xl">
+        <section className="px-6 py-24">
+            <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-navy px-8 py-14 sm:px-14">
+                <h2 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-white sm:text-5xl">
                     Mulai Pinjam Lab
                     <br />
                     <span className="text-langit">Hari Ini.</span>
                 </h2>
-                <p className="mt-4 text-lg text-white/75">
+                <p className="mt-4 max-w-xl text-lg text-white/75">
                     Masuk dengan NIM dan password yang diberikan admin lab, lalu
                     pilih sesi yang masih kosong.
                 </p>
@@ -605,23 +564,14 @@ function BannerCta({ masukHref }: { masukHref: Href }) {
                     </a>
                 </div>
             </div>
-            <img
-                src="/images/landing/gedung-cta.webp"
-                alt=""
-                loading="lazy"
-                className="pointer-events-none absolute -right-16 -bottom-24 hidden w-[34rem] opacity-90 lg:block"
-            />
-            <Tangan className="absolute top-12 right-16 hidden rotate-6 text-langit lg:block">
-                Sesi kosong menunggumu!
-            </Tangan>
         </section>
     );
 }
 
 function Footer() {
     return (
-        <footer className="px-6 pt-12 pb-10">
-            <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+        <footer className="border-t border-navy/10 py-12">
+            <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-sm">
                     <Logo />
                     <p className="mt-3 text-sm text-navy/60">
@@ -642,7 +592,7 @@ function Footer() {
                         </a>
                     </li>
                     <li>
-                        <a href="#langkah-1" className="hover:text-navy">
+                        <a href="#cara-meminjam" className="hover:text-navy">
                             Cara Meminjam
                         </a>
                     </li>
@@ -653,7 +603,7 @@ function Footer() {
                     </li>
                 </ul>
             </div>
-            <p className="mx-auto mt-10 max-w-6xl text-xs text-navy/50">
+            <p className="mx-auto mt-10 max-w-6xl px-6 text-xs text-navy/50">
                 © {new Date().getFullYear()} PinjamLab
             </p>
         </footer>
@@ -670,18 +620,13 @@ export default function Welcome() {
             <div className="min-h-screen bg-krem font-sans text-navy">
                 <Navbar masukHref={masukHref} />
                 <main>
-                    <Perjalanan
-                        hero={<Hero masukHref={masukHref} />}
-                        lewatiKe="#lab"
-                    />
-                    {/* Panel naik menutupi adegan 3D (lihat ruang kosong di akhir Perjalanan) */}
-                    <div className="relative z-10 -mt-[100svh] space-y-3 px-2 sm:space-y-4 sm:px-4">
-                        <LabTersedia masukHref={masukHref} />
-                        <AturanPeminjaman />
-                        <StatusGenggaman />
-                        <Faq />
-                        <BannerCta masukHref={masukHref} />
-                    </div>
+                    <Hero masukHref={masukHref} />
+                    <CeritaLangkah />
+                    <LabTersedia masukHref={masukHref} />
+                    <AturanPeminjaman />
+                    <StatusGenggaman />
+                    <Faq />
+                    <BannerCta masukHref={masukHref} />
                 </main>
                 <Footer />
             </div>
