@@ -9,6 +9,10 @@
 
 @theme {
     /* Palet PinjamLab (CLAUDE.md §5) */
+    --font-tangan: 'Caveat', cursive;
+    --shadow-soft: 0 20px 40px -15px rgba(27, 42, 58, 0.07);
+    --shadow-card: 0 12px 30px -8px rgba(70, 130, 169, 0.12);
+    --shadow-float: 0 24px 48px -12px rgba(27, 42, 58, 0.14);
     --color-krem: #fffbde;
     --color-biru: #4682a9;
     --color-biru-muda: #749bc2;
