@@ -8,8 +8,20 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* Palet PinjamLab (CLAUDE.md §5) */
+    --color-krem: #fffbde;
+    --color-biru: #4682a9;
+    --color-biru-muda: #749bc2;
+    --color-langit: #91c8e4;
+    --color-navy: #1b2a3a;
+    --color-status-hijau: #2e9e6b;
+    --color-status-kuning: #e3a72f;
+    --color-status-oranye: #e8743b;
+    --color-status-merah: #d64545;
+    --color-status-abu: #9aa5b1;
+
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -139,5 +151,15 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }
