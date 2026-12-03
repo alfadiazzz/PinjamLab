@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NAMA_HARI } from '@/lib/hari-kerja';
 import { edit } from '@/routes/admin/pengaturan';
 
 type Pengaturan = {
@@ -40,8 +41,6 @@ const ANGKA: [
     ['blokir_tidak_hadir_hari', 'Blokir karena tidak hadir', 'hari'],
     ['maks_ukuran_surat_mb', 'Ukuran maksimal surat BEM', 'MB'],
 ];
-
-const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
 export default function PengaturanPage({
     pengaturan,
@@ -95,7 +94,7 @@ export default function PengaturanPage({
                                     Hari operasional untuk lab baru
                                 </legend>
                                 <div className="flex flex-wrap gap-4">
-                                    {HARI.map((nama, i) => (
+                                    {NAMA_HARI.map((nama, i) => (
                                         <div
                                             key={nama}
                                             className="flex items-center gap-2"

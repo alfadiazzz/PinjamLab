@@ -38,3 +38,14 @@ export function keInputTanggal(tanggal: Date): string {
 
     return `${tanggal.getFullYear()}-${bulan}-${hari}`;
 }
+
+/** Indeks + 1 = hari ISO (1 = Senin … 7 = Minggu), sama dengan yang disimpan di server. */
+export const NAMA_HARI = [
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+];

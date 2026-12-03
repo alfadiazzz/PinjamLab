@@ -1,8 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Clock,
     FolderGit2,
     LayoutGrid,
+    Monitor,
     Settings2,
     Users,
 } from 'lucide-react';
@@ -20,8 +22,10 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as lab } from '@/routes/admin/lab';
 import { index as mahasiswa } from '@/routes/admin/mahasiswa';
 import { edit as pengaturan } from '@/routes/admin/pengaturan';
+import { index as sesi } from '@/routes/admin/sesi';
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -50,6 +54,16 @@ const adminNavItems: NavItem[] = [
         title: 'Data Mahasiswa',
         href: mahasiswa(),
         icon: Users,
+    },
+    {
+        title: 'Lab',
+        href: lab(),
+        icon: Monitor,
+    },
+    {
+        title: 'Sesi',
+        href: sesi(),
+        icon: Clock,
     },
     {
         title: 'Pengaturan',

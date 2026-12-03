@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\LabController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\Admin\SesiController;
 use App\Http\Controllers\GantiPasswordController;
 use App\Services\Pengaturan;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('mahasiswa/password-awal/{token}', [MahasiswaController::class, 'passwordAwal'])->name('mahasiswa.password-awal');
     Route::patch('mahasiswa/{user}/status', [MahasiswaController::class, 'status'])->name('mahasiswa.status');
     Route::post('mahasiswa/{user}/reset-password', [MahasiswaController::class, 'resetPassword'])->name('mahasiswa.reset-password');
+
+    Route::resource('lab', LabController::class)->only(['index', 'store', 'update']);
+    Route::resource('sesi', SesiController::class)->only(['index', 'update'])->parameters(['sesi' => 'sesi']);
 });
 
 require __DIR__.'/settings.php';
