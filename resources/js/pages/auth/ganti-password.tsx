@@ -29,11 +29,15 @@ export default function GantiPassword({ passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="current_password">
+                            <Label
+                                htmlFor="current_password"
+                                className="text-xs font-bold tracking-wider uppercase"
+                            >
                                 Password saat ini
                             </Label>
                             <PasswordInput
                                 id="current_password"
+                                className="h-12 rounded-xl border-white/60 bg-white/70 backdrop-blur-md placeholder:text-navy/60"
                                 name="current_password"
                                 required
                                 autoFocus
@@ -44,9 +48,15 @@ export default function GantiPassword({ passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password baru</Label>
+                            <Label
+                                htmlFor="password"
+                                className="text-xs font-bold tracking-wider uppercase"
+                            >
+                                Password baru
+                            </Label>
                             <PasswordInput
                                 id="password"
+                                className="h-12 rounded-xl border-white/60 bg-white/70 backdrop-blur-md placeholder:text-navy/60"
                                 name="password"
                                 required
                                 autoComplete="new-password"
@@ -57,11 +67,15 @@ export default function GantiPassword({ passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
+                            <Label
+                                htmlFor="password_confirmation"
+                                className="text-xs font-bold tracking-wider uppercase"
+                            >
                                 Ulangi password baru
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
+                                className="h-12 rounded-xl border-white/60 bg-white/70 backdrop-blur-md placeholder:text-navy/60"
                                 name="password_confirmation"
                                 required
                                 autoComplete="new-password"
@@ -74,14 +88,14 @@ export default function GantiPassword({ passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-2 w-full"
+                            className="mt-2 h-12 w-full text-base shadow-md shadow-biru/30"
                             disabled={processing}
                         >
                             {processing && <Spinner />}
                             Simpan Password Baru
                         </Button>
 
-                        <div className="text-center text-sm text-muted-foreground">
+                        <div className="text-center text-sm font-medium">
                             Bukan akunmu?{' '}
                             <TextLink href={logout()} as="button">
                                 Keluar

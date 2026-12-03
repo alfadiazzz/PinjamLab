@@ -1,17 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    BookOpen,
     CalendarDays,
     CalendarOff,
     Clock,
-    FolderGit2,
     LayoutGrid,
     Monitor,
     Settings2,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -34,28 +31,15 @@ import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Beranda',
         href: dashboard(),
         icon: LayoutGrid,
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
 const adminNavItems: NavItem[] = [
     {
-        title: 'Data Mahasiswa',
+        title: 'Mahasiswa',
         href: mahasiswa(),
         icon: Users,
     },
@@ -79,6 +63,9 @@ const adminNavItems: NavItem[] = [
         href: kalender(),
         icon: CalendarOff,
     },
+];
+
+const sistemNavItems: NavItem[] = [
     {
         title: 'Pengaturan',
         href: pengaturan(),
@@ -88,13 +75,10 @@ const adminNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const items =
-        auth.user.peran === 'admin'
-            ? [...mainNavItems, ...adminNavItems]
-            : mainNavItems;
+    const admin = auth.user.peran === 'admin';
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -108,11 +92,18 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items} />
+                <NavMain
+                    label="Navigasi Utama"
+                    items={
+                        admin
+                            ? [...mainNavItems, ...adminNavItems]
+                            : mainNavItems
+                    }
+                />
+                {admin && <NavMain label="Sistem" items={sistemNavItems} />}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -26,9 +26,15 @@ export default function Login({ status }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="nim">NIM</Label>
+                                <Label
+                                    htmlFor="nim"
+                                    className="text-xs font-bold tracking-wider uppercase"
+                                >
+                                    NIM
+                                </Label>
                                 <Input
                                     id="nim"
+                                    className="h-12 rounded-xl border-white/60 bg-white/70 backdrop-blur-md placeholder:text-navy/60"
                                     type="text"
                                     name="nim"
                                     required
@@ -43,10 +49,16 @@ export default function Login({ status }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
+                                    <Label
+                                        htmlFor="password"
+                                        className="text-xs font-bold tracking-wider uppercase"
+                                    >
+                                        Password
+                                    </Label>
                                 </div>
                                 <PasswordInput
                                     id="password"
+                                    className="h-12 rounded-xl border-white/60 bg-white/70 backdrop-blur-md placeholder:text-navy/60"
                                     name="password"
                                     required
                                     tabIndex={2}
@@ -67,26 +79,26 @@ export default function Login({ status }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="mt-2 h-12 w-full text-base shadow-md shadow-biru/30"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Masuk
+                                Masuk →
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Belum punya akun? Akun dibuat oleh admin lab dari
-                            data mahasiswa.
-                        </div>
+                        <p className="text-center text-xs leading-relaxed font-medium">
+                            Akun dibuat oleh admin lab dari data kampus. Lupa
+                            password? Hubungi admin lab.
+                        </p>
                     </>
                 )}
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mt-4 rounded-xl bg-white/70 p-3 text-center text-sm font-medium text-status-hijau">
                     {status}
                 </div>
             )}
@@ -96,5 +108,5 @@ export default function Login({ status }: Props) {
 
 Login.layout = {
     title: 'Masuk ke PinjamLab',
-    description: 'Masukkan NIM dan password dari admin lab',
+    description: 'Gunakan NIM dan password dari admin lab untuk meminjam lab.',
 };
