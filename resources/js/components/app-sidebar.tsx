@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    CalendarDays,
+    CalendarOff,
     Clock,
     FolderGit2,
     LayoutGrid,
@@ -22,6 +24,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as jadwalRutin } from '@/routes/admin/jadwal-rutin';
+import { index as kalender } from '@/routes/admin/kalender';
 import { index as lab } from '@/routes/admin/lab';
 import { index as mahasiswa } from '@/routes/admin/mahasiswa';
 import { edit as pengaturan } from '@/routes/admin/pengaturan';
@@ -64,6 +68,16 @@ const adminNavItems: NavItem[] = [
         title: 'Sesi',
         href: sesi(),
         icon: Clock,
+    },
+    {
+        title: 'Jadwal Rutin',
+        href: jadwalRutin(),
+        icon: CalendarDays,
+    },
+    {
+        title: 'Penutupan & Libur',
+        href: kalender(),
+        icon: CalendarOff,
     },
     {
         title: 'Pengaturan',

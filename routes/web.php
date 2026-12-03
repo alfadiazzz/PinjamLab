@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\JadwalRutinController;
+use App\Http\Controllers\Admin\KalenderController;
 use App\Http\Controllers\Admin\LabController;
 use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PengaturanController;
@@ -36,6 +38,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::resource('lab', LabController::class)->only(['index', 'store', 'update']);
     Route::resource('sesi', SesiController::class)->only(['index', 'update'])->parameters(['sesi' => 'sesi']);
+
+    Route::resource('jadwal-rutin', JadwalRutinController::class)->only(['index', 'store', 'destroy'])->parameters(['jadwal-rutin' => 'jadwalRutin']);
+    Route::get('kalender', [KalenderController::class, 'index'])->name('kalender.index');
+    Route::post('kalender/penutupan', [KalenderController::class, 'storePenutupan'])->name('penutupan.store');
+    Route::delete('kalender/penutupan/{penutupan}', [KalenderController::class, 'destroyPenutupan'])->name('penutupan.destroy');
+    Route::post('kalender/libur', [KalenderController::class, 'storeLibur'])->name('libur.store');
+    Route::delete('kalender/libur/{libur}', [KalenderController::class, 'destroyLibur'])->name('libur.destroy');
 });
 
 require __DIR__.'/settings.php';
