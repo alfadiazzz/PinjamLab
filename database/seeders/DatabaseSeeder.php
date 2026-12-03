@@ -26,7 +26,6 @@ class DatabaseSeeder extends Seeder
                 'peran' => Peran::Admin,
                 'aktif' => true,
                 'wajib_ganti_password' => true,
-                'email_verified_at' => now(),
             ])->save();
         }
     }

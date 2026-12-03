@@ -170,3 +170,29 @@ test('seeder membuat akun admin yang wajib ganti password', function () {
     expect($admin->wajib_ganti_password)->toBeTrue()
         ->and($admin->aktif)->toBeTrue();
 });
+
+test('fitur bawaan di luar rancangan tidak tersedia', function (string $metode, string $alamat) {
+    $this->actingAs(User::factory()->create())
+        ->call($metode, $alamat)
+        ->assertNotFound();
+})->with([
+    'lupa password' => ['GET', '/forgot-password'],
+    'kirim tautan reset' => ['POST', '/forgot-password'],
+    'reset password' => ['GET', '/reset-password/token-apa-saja'],
+    'verifikasi email' => ['GET', '/email/verify'],
+    'kirim ulang verifikasi' => ['POST', '/email/verification-notification'],
+    'tantangan 2FA' => ['GET', '/two-factor-challenge'],
+    'aktifkan 2FA' => ['POST', '/user/two-factor-authentication'],
+    'login passkey' => ['POST', '/passkeys/login'],
+    'daftar passkey' => ['POST', '/user/passkeys'],
+]);
+
+test('halaman keamanan hanya berisi ganti password', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('security.edit'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('settings/security')
+            ->missing('canManageTwoFactor')
+            ->missing('canManagePasskeys'));
+});
