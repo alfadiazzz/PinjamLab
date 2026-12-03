@@ -1,6 +1,7 @@
 import { Bell, Check, KeyRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { Aturan } from '@/hooks/use-aturan';
 import { cn } from '@/lib/utils';
 
 type Langkah = {
@@ -117,7 +118,8 @@ const LANGKAH: Langkah[] = [
                 </div>
                 <div className="mt-4 flex items-center justify-between border-t border-navy/5 pt-3">
                     <span className="text-[11px] text-biru-muda">
-                        Pilih 1–3 sesi berurutan
+                        Pilih 1–
+                        <Aturan nama="sesiBerurutan" /> sesi berurutan
                     </span>
                     <span className="text-xs font-bold text-biru">
                         Pilih Sesi Ini →
@@ -148,7 +150,13 @@ const LANGKAH: Langkah[] = [
                         [
                             ['Keperluan Kegiatan', 'Latihan lomba pemrograman'],
                             ['Daftar Anggota', '4 mahasiswa, termasuk kamu'],
-                            ['surat-bem.pdf', 'PDF · 1,2 MB (maks. 5 MB)'],
+                            [
+                                'surat-bem.pdf',
+                                <>
+                                    PDF · 1,2 MB (maks.{' '}
+                                    <Aturan nama="suratMb" /> MB)
+                                </>,
+                            ],
                         ] as const
                     ).map(([judul, isi]) => (
                         <div
@@ -374,7 +382,8 @@ const LANGKAH: Langkah[] = [
                     </div>
                     <div className="text-center">
                         <span className="text-[10px] font-semibold text-biru-muda">
-                            Tidak hadir tanpa membatalkan = blokir 30 hari
+                            Tidak hadir tanpa membatalkan = blokir{' '}
+                            <Aturan nama="blokirTidakHadir" /> hari
                         </span>
                     </div>
                 </div>

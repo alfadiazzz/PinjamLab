@@ -23,19 +23,9 @@ import {
     keInputTanggal,
     tanggalPalingCepat,
 } from '@/lib/hari-kerja';
+import { useAturan } from '@/hooks/use-aturan';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
-
-// shortcut: salinan nilai awal Pengaturan untuk teks landing. Ganti jadi props dari layanan Pengaturan setelah Tugas 2.
-const ATURAN = {
-    hariKerja: 7,
-    hariKalender: 30,
-    pengajuanAktif: 2,
-    sesiBerurutan: 3,
-    blokirBatal: 14,
-    blokirTidakHadir: 30,
-    suratMb: 5,
-};
 
 // shortcut: contoh tampilan, belum ada data lab. Ambil dari tabel labs setelah Tugas 4.
 const LAB_CONTOH = [
@@ -194,6 +184,7 @@ function Navbar({ masukHref }: { masukHref: Href }) {
 }
 
 function KalkulatorH7() {
+    const ATURAN = useAturan();
     const [diajukan, setDiajukan] = useState(() => keInputTanggal(new Date()));
     const hasil = diajukan
         ? tanggalPalingCepat(dariInputTanggal(diajukan), ATURAN.hariKerja)
@@ -257,6 +248,7 @@ function KalkulatorH7() {
 }
 
 function Hero({ masukHref }: { masukHref: Href }) {
+    const ATURAN = useAturan();
     const [lab, setLab] = useState(LAB_CONTOH[0].nama);
     const [tanggal, setTanggal] = useState('');
 
@@ -488,6 +480,7 @@ function LabTersedia({ masukHref }: { masukHref: Href }) {
 }
 
 function AturanPeminjaman() {
+    const ATURAN = useAturan();
     const kartu = [
         {
             ikon: CalendarDays,
@@ -742,11 +735,12 @@ function StatusGenggaman() {
 }
 
 function Faq() {
+    const ATURAN = useAturan();
     const daftar = [
         {
             tanya: `Kenapa harus H-${ATURAN.hariKerja} hari kerja?`,
             jawab: 'Supaya ada waktu mengurus surat BEM dan admin sempat meninjau pengajuanmu.',
-            tambahan: `Yang dihitung hanya Senin–Jumat di luar hari libur, dan hari pengajuan tidak ikut dihitung. Contoh: mengajukan Senin 30 November 2026, paling cepat bisa meminjam Rabu 9 Desember 2026.`,
+            tambahan: `Yang dihitung hanya Senin–Jumat di luar hari libur, dan hari pengajuan tidak ikut dihitung. Contoh: mengajukan Senin, 30 Nov 2026, paling cepat bisa meminjam ${formatTanggal(tanggalPalingCepat(new Date(2026, 10, 30), ATURAN.hariKerja))}.`,
             nada: 'biru',
         },
         {
