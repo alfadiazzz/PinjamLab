@@ -196,3 +196,13 @@ test('halaman keamanan hanya berisi ganti password', function () {
             ->missing('canManageTwoFactor')
             ->missing('canManagePasskeys'));
 });
+
+test('mahasiswa tidak bisa menghapus akunnya sendiri', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->delete('/settings/profile', ['password' => 'password'])
+        ->assertMethodNotAllowed();
+
+    expect($user->fresh())->not->toBeNull();
+});
