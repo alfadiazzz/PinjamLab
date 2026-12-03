@@ -1,6 +1,8 @@
 export type User = {
     id: number;
+    nim: string;
     name: string;
+    peran: 'mahasiswa' | 'admin';
     email: string;
     avatar?: string;
     email_verified_at: string | null;
