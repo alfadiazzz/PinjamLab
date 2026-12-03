@@ -3,7 +3,7 @@ import { useState } from 'react';
 import LabController from '@/actions/App/Http/Controllers/Admin/LabController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { Badge } from '@/components/ui/badge';
+import { StatusPil } from '@/components/status-pil';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -31,8 +31,9 @@ export default function LabPage({ lab, hariOperasionalDefault }: Props) {
         <>
             <Head title="Lab" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6 p-6 md:p-8">
                 <Heading
+                    eyebrow="Fasilitas lab"
                     title="Lab"
                     description="Semua lab memakai sesi tetap. Lab nonaktif tidak bisa dipilih mahasiswa."
                 />
@@ -44,7 +45,7 @@ export default function LabPage({ lab, hariOperasionalDefault }: Props) {
                         : LabController.store.form())}
                     resetOnSuccess
                     onSuccess={() => setDiubah(null)}
-                    className="max-w-2xl space-y-4 rounded-xl border p-4"
+                    className="max-w-2xl space-y-4 rounded-3xl bg-white p-6 shadow-sm"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -128,15 +129,23 @@ export default function LabPage({ lab, hariOperasionalDefault }: Props) {
                     )}
                 </Form>
 
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto rounded-3xl bg-white shadow-[0_12px_30px_-8px_rgba(70,130,169,0.12)]">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b bg-muted/50">
+                        <thead className="bg-krem/60 text-[11px] tracking-wider text-muted-foreground uppercase">
                             <tr>
-                                <th className="px-4 py-2">Nama</th>
-                                <th className="px-4 py-2">Kapasitas</th>
-                                <th className="px-4 py-2">Hari operasional</th>
-                                <th className="px-4 py-2">Status</th>
-                                <th className="px-4 py-2 text-right">Aksi</th>
+                                <th className="px-5 py-3.5 font-bold">Nama</th>
+                                <th className="px-5 py-3.5 font-bold">
+                                    Kapasitas
+                                </th>
+                                <th className="px-5 py-3.5 font-bold">
+                                    Hari operasional
+                                </th>
+                                <th className="px-5 py-3.5 font-bold">
+                                    Status
+                                </th>
+                                <th className="px-5 py-3.5 text-right font-bold">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -153,31 +162,27 @@ export default function LabPage({ lab, hariOperasionalDefault }: Props) {
                             {lab.map((l) => (
                                 <tr
                                     key={l.id}
-                                    className="border-b last:border-0"
+                                    className="border-t border-border transition-colors hover:bg-krem/40"
                                 >
-                                    <td className="px-4 py-2 font-medium">
+                                    <td className="px-5 py-3 font-medium">
                                         {l.nama}
                                     </td>
-                                    <td className="px-4 py-2">
+                                    <td className="px-5 py-3.5 font-bold">
                                         {l.kapasitas} orang
                                     </td>
-                                    <td className="px-4 py-2">
+                                    <td className="px-5 py-3.5 font-bold">
                                         {l.hari_operasional
                                             .map((h) =>
                                                 NAMA_HARI[h - 1].slice(0, 3),
                                             )
                                             .join(', ')}
                                     </td>
-                                    <td className="px-4 py-2">
-                                        <Badge
-                                            variant={
-                                                l.aktif
-                                                    ? 'secondary'
-                                                    : 'destructive'
-                                            }
+                                    <td className="px-5 py-3.5 font-bold">
+                                        <StatusPil
+                                            warna={l.aktif ? 'hijau' : 'merah'}
                                         >
                                             {l.aktif ? 'Aktif' : 'Nonaktif'}
-                                        </Badge>
+                                        </StatusPil>
                                     </td>
                                     <td className="space-x-2 px-4 py-2 text-right whitespace-nowrap">
                                         <Button

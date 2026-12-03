@@ -19,8 +19,9 @@ export default function SesiPage({ sesi }: { sesi: Sesi[] }) {
         <>
             <Head title="Sesi" />
 
-            <div className="max-w-2xl space-y-6 p-4">
+            <div className="max-w-3xl space-y-6 p-6 md:p-8">
                 <Heading
+                    eyebrow="Fasilitas lab"
                     title="Sesi"
                     description="Empat sesi tetap berlaku untuk semua lab. Jam boleh diubah, tapi sesi tidak boleh tumpang tindih."
                 />
@@ -31,7 +32,7 @@ export default function SesiPage({ sesi }: { sesi: Sesi[] }) {
                             key={s.id}
                             {...SesiController.update.form(s.id)}
                             options={{ preserveScroll: true }}
-                            className="flex flex-wrap items-end gap-4 rounded-xl border p-4"
+                            className="flex flex-wrap items-end gap-4 rounded-3xl bg-white p-6 shadow-sm"
                         >
                             {({ errors, processing }) => (
                                 <>

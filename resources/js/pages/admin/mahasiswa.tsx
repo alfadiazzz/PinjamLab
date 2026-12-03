@@ -1,10 +1,28 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    FileUp,
+    KeyRound,
+    ShieldAlert,
+    ShieldCheck,
+    UserCheck,
+    UserX,
+    Users,
+} from 'lucide-react';
+import { useState } from 'react';
 import MahasiswaController from '@/actions/App/Http/Controllers/Admin/MahasiswaController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { StatusPil } from '@/components/status-pil';
+import { Tabel, td } from '@/components/tabel';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { index, passwordAwal } from '@/routes/admin/mahasiswa';
 
@@ -19,11 +37,18 @@ type Mahasiswa = {
 
 type Halaman = {
     data: Mahasiswa[];
-    current_page: number;
-    last_page: number;
+    from: number | null;
+    to: number | null;
     total: number;
     prev_page_url: string | null;
     next_page_url: string | null;
+};
+
+type Ringkasan = {
+    total: number;
+    aktif: number;
+    nonaktif: number;
+    belumGantiPassword: number;
 };
 
 type HasilImpor = {
@@ -39,256 +64,391 @@ type Flash = {
     passwordBaru?: { nim: string; nama: string; password: string };
 };
 
-function HasilImporPanel({ hasil }: { hasil: HasilImpor }) {
+const inisial = (nama: string) =>
+    nama
+        .split(' ')
+        .slice(0, 2)
+        .map((k) => k[0])
+        .join('')
+        .toUpperCase();
+
+function KartuAngka({
+    label,
+    nilai,
+    ikon: Ikon,
+    merah,
+}: {
+    label: string;
+    nilai: number;
+    ikon: typeof Users;
+    merah?: boolean;
+}) {
     return (
-        <Alert>
-            <AlertTitle>
-                Impor selesai: {hasil.dibuat} akun dibuat, {hasil.diperbarui}{' '}
-                diperbarui, {hasil.gagal.length} baris gagal.
-            </AlertTitle>
-            <AlertDescription className="space-y-3">
-                {hasil.tokenPasswordAcak && (
-                    <p>
-                        {hasil.jumlahPasswordAcak} akun mendapat password acak.{' '}
-                        <a
-                            href={passwordAwal(hasil.tokenPasswordAcak).url}
-                            className="font-semibold underline"
-                        >
-                            Unduh daftar password awal (.csv)
-                        </a>
-                        . Tautan ini hanya bisa dipakai{' '}
-                        <strong>satu kali</strong> dan berlaku 1 jam.
-                    </p>
-                )}
-                {hasil.gagal.length > 0 && (
-                    <table className="w-full text-left text-sm">
-                        <thead>
-                            <tr className="border-b">
-                                <th className="py-1 pr-4">Baris</th>
-                                <th className="py-1 pr-4">NIM</th>
-                                <th className="py-1">Alasan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {hasil.gagal.map((g) => (
-                                <tr
-                                    key={g.baris}
-                                    className="border-b last:border-0"
-                                >
-                                    <td className="py-1 pr-4">{g.baris}</td>
-                                    <td className="py-1 pr-4">
-                                        {g.nim || '—'}
-                                    </td>
-                                    <td className="py-1">{g.alasan}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                )}
-            </AlertDescription>
-        </Alert>
+        <div className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm">
+            <div>
+                <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                    {label}
+                </p>
+                <p
+                    className={`mt-0.5 text-2xl font-extrabold ${merah ? 'text-status-merah' : 'text-navy'}`}
+                >
+                    {nilai.toLocaleString('id-ID')}
+                </p>
+            </div>
+            <span
+                className={`grid size-11 place-items-center rounded-xl ${merah ? 'bg-status-merah/10 text-status-merah' : 'bg-langit/25 text-biru'}`}
+            >
+                <Ikon className="size-5" />
+            </span>
+        </div>
     );
 }
 
-export default function MahasiswaPage({ mahasiswa }: { mahasiswa: Halaman }) {
-    const flash = usePage().flash as Flash;
+function DialogImpor() {
+    const [buka, setBuka] = useState(false);
 
     return (
-        <>
-            <Head title="Data Mahasiswa" />
-
-            <div className="space-y-6 p-4">
-                <Heading
-                    title="Data Mahasiswa"
-                    description="Akun mahasiswa dibuat dari file impor. Tidak ada pendaftaran mandiri."
-                />
-
+        <Dialog open={buka} onOpenChange={setBuka}>
+            <DialogTrigger asChild>
+                <Button>
+                    <FileUp /> Impor Data Mahasiswa
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-3xl sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Impor Data Mahasiswa</DialogTitle>
+                    <DialogDescription>
+                        File .csv atau .xlsx dengan baris pertama{' '}
+                        <code>nim, nama, email, password</code>. Kolom password
+                        boleh kosong; sistem membuat password acak. Impor ulang
+                        memperbarui nama dan email berdasarkan NIM.
+                    </DialogDescription>
+                </DialogHeader>
                 <Form
                     {...MahasiswaController.impor.form()}
                     resetOnSuccess
-                    className="flex flex-col gap-2 rounded-xl border p-4"
+                    onSuccess={() => setBuka(false)}
+                    className="space-y-4"
                 >
                     {({ errors, processing }) => (
                         <>
                             <label
                                 htmlFor="file"
-                                className="text-sm font-medium"
+                                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-biru-muda/50 bg-krem/50 px-4 py-8 text-center text-sm"
                             >
-                                Impor file .csv atau .xlsx
-                            </label>
-                            <p className="text-sm text-muted-foreground">
-                                Baris pertama:{' '}
-                                <code>nim, nama, email, password</code>. Kolom
-                                password boleh kosong; sistem membuat password
-                                acak. Impor ulang memperbarui nama dan email
-                                berdasarkan NIM.
-                            </p>
-                            <div className="flex flex-wrap items-center gap-3">
+                                <FileUp className="size-8 text-biru" />
+                                <span className="font-semibold">
+                                    Pilih file .csv atau .xlsx
+                                </span>
+                                <span className="text-muted-foreground">
+                                    Maksimal 2 MB
+                                </span>
                                 <Input
                                     id="file"
                                     name="file"
                                     type="file"
                                     accept=".csv,.xlsx"
                                     required
-                                    className="max-w-sm"
+                                    className="mt-2 max-w-xs"
                                 />
+                            </label>
+                            <InputError message={errors.file} />
+                            <div className="flex justify-end gap-2">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    onClick={() => setBuka(false)}
+                                >
+                                    Batal
+                                </Button>
                                 <Button disabled={processing}>
-                                    {processing ? 'Mengimpor…' : 'Impor'}
+                                    {processing
+                                        ? 'Mengimpor…'
+                                        : 'Impor Sekarang'}
                                 </Button>
                             </div>
-                            <InputError message={errors.file} />
                         </>
                     )}
                 </Form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function HasilImporPanel({ hasil }: { hasil: HasilImpor }) {
+    return (
+        <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold">Hasil Impor Data Mahasiswa</h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+                {(
+                    [
+                        ['Akun dibuat', hasil.dibuat, 'text-status-hijau'],
+                        ['Diperbarui', hasil.diperbarui, 'text-biru'],
+                        [
+                            'Baris gagal',
+                            hasil.gagal.length,
+                            'text-status-merah',
+                        ],
+                    ] as const
+                ).map(([label, nilai, warna]) => (
+                    <div key={label} className="rounded-2xl bg-krem/60 p-4">
+                        <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                            {label}
+                        </p>
+                        <p className={`text-2xl font-extrabold ${warna}`}>
+                            {nilai}
+                        </p>
+                    </div>
+                ))}
+            </div>
+            {hasil.gagal.length > 0 && (
+                <Tabel
+                    kepala={['Baris', 'NIM', 'Alasan']}
+                    kosong=""
+                    jumlah={hasil.gagal.length}
+                >
+                    {hasil.gagal.map((g) => (
+                        <tr key={g.baris}>
+                            <td className={td}>{g.baris}</td>
+                            <td className={`${td} font-mono`}>
+                                {g.nim || '—'}
+                            </td>
+                            <td className={`${td} text-status-merah`}>
+                                {g.alasan}
+                            </td>
+                        </tr>
+                    ))}
+                </Tabel>
+            )}
+            {hasil.tokenPasswordAcak && (
+                <div className="flex items-start gap-3 rounded-2xl border border-status-kuning/40 bg-status-kuning/10 p-4 text-sm">
+                    <ShieldAlert className="mt-0.5 size-5 shrink-0 text-status-kuning" />
+                    <p>
+                        {hasil.jumlahPasswordAcak} akun mendapat password acak.{' '}
+                        <a
+                            href={passwordAwal(hasil.tokenPasswordAcak).url}
+                            className="font-semibold text-biru underline"
+                        >
+                            Unduh daftar password awal (.csv)
+                        </a>
+                        . Tautan ini hanya bisa dipakai{' '}
+                        <strong>satu kali</strong> dan berlaku 1 jam.
+                    </p>
+                </div>
+            )}
+        </section>
+    );
+}
+
+export default function MahasiswaPage({
+    mahasiswa,
+    ringkasan,
+}: {
+    mahasiswa: Halaman;
+    ringkasan: Ringkasan;
+}) {
+    const flash = usePage().flash as Flash;
+
+    return (
+        <>
+            <Head title="Kelola Data Mahasiswa" />
+
+            <div className="space-y-6 p-6 md:p-8">
+                <Heading
+                    eyebrow="Direktori mahasiswa"
+                    title="Kelola Data Mahasiswa"
+                    description="Akun mahasiswa dibuat dari file impor. Admin bisa menonaktifkan akun dan mereset password."
+                    aksi={<DialogImpor />}
+                />
+
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                    <KartuAngka
+                        label="Total mahasiswa"
+                        nilai={ringkasan.total}
+                        ikon={Users}
+                    />
+                    <KartuAngka
+                        label="Akun aktif"
+                        nilai={ringkasan.aktif}
+                        ikon={UserCheck}
+                    />
+                    <KartuAngka
+                        label="Nonaktif"
+                        nilai={ringkasan.nonaktif}
+                        ikon={UserX}
+                        merah
+                    />
+                    <KartuAngka
+                        label="Belum ganti password"
+                        nilai={ringkasan.belumGantiPassword}
+                        ikon={ShieldCheck}
+                    />
+                </div>
 
                 {flash.hasilImpor && (
                     <HasilImporPanel hasil={flash.hasilImpor} />
                 )}
 
                 {flash.passwordBaru && (
-                    <Alert>
-                        <AlertTitle>
-                            Password {flash.passwordBaru.nama} (
-                            {flash.passwordBaru.nim}) direset
-                        </AlertTitle>
-                        <AlertDescription>
-                            Password baru:{' '}
-                            <code className="font-semibold">
+                    <div className="flex items-start gap-3 rounded-3xl border border-status-kuning/40 bg-white p-5 text-sm shadow-sm">
+                        <KeyRound className="mt-0.5 size-5 shrink-0 text-status-kuning" />
+                        <p>
+                            Password <strong>{flash.passwordBaru.nama}</strong>{' '}
+                            ({flash.passwordBaru.nim}) direset. Password baru:{' '}
+                            <code className="rounded bg-krem px-1.5 py-0.5 font-semibold">
                                 {flash.passwordBaru.password}
                             </code>
-                            . Catat sekarang, password ini tidak akan
-                            ditampilkan lagi. Mahasiswa wajib menggantinya saat
-                            login.
-                        </AlertDescription>
-                    </Alert>
+                            . Catat sekarang, password ini tidak ditampilkan
+                            lagi. Mahasiswa wajib menggantinya saat login.
+                        </p>
+                    </div>
                 )}
 
-                <div className="overflow-x-auto rounded-xl border">
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-b bg-muted/50">
-                            <tr>
-                                <th className="px-4 py-2">NIM</th>
-                                <th className="px-4 py-2">Nama</th>
-                                <th className="px-4 py-2">Email</th>
-                                <th className="px-4 py-2">Status</th>
-                                <th className="px-4 py-2 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {mahasiswa.data.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="px-4 py-6 text-center text-muted-foreground"
-                                    >
-                                        Belum ada mahasiswa. Impor file untuk
-                                        membuat akun.
-                                    </td>
-                                </tr>
-                            )}
-                            {mahasiswa.data.map((m) => (
-                                <tr
-                                    key={m.id}
-                                    className="border-b last:border-0"
-                                >
-                                    <td className="px-4 py-2 font-mono">
-                                        {m.nim}
-                                    </td>
-                                    <td className="px-4 py-2">{m.name}</td>
-                                    <td className="px-4 py-2">{m.email}</td>
-                                    <td className="space-x-1 px-4 py-2">
-                                        <Badge
-                                            variant={
-                                                m.aktif
-                                                    ? 'secondary'
-                                                    : 'destructive'
-                                            }
-                                        >
-                                            {m.aktif ? 'Aktif' : 'Nonaktif'}
-                                        </Badge>
-                                        {m.wajib_ganti_password && (
-                                            <Badge variant="outline">
-                                                Belum ganti password
-                                            </Badge>
+                <Tabel
+                    kepala={[
+                        'NIM',
+                        'Nama mahasiswa',
+                        'Email',
+                        'Status akun',
+                        { teks: 'Aksi', kanan: true },
+                    ]}
+                    kosong="Belum ada mahasiswa. Impor file untuk membuat akun."
+                    jumlah={mahasiswa.data.length}
+                    kaki={
+                        mahasiswa.total > 0 && (
+                            <nav
+                                aria-label="Halaman data mahasiswa"
+                                className="flex items-center justify-between text-sm"
+                            >
+                                <span className="text-muted-foreground">
+                                    Menampilkan{' '}
+                                    <strong className="text-navy">
+                                        {mahasiswa.from}–{mahasiswa.to}
+                                    </strong>{' '}
+                                    dari{' '}
+                                    <strong className="text-navy">
+                                        {mahasiswa.total.toLocaleString(
+                                            'id-ID',
                                         )}
-                                    </td>
-                                    <td className="space-x-2 px-4 py-2 text-right whitespace-nowrap">
+                                    </strong>{' '}
+                                    mahasiswa
+                                </span>
+                                <span className="flex gap-2">
+                                    {mahasiswa.prev_page_url && (
                                         <Button
+                                            asChild
                                             size="sm"
                                             variant="outline"
-                                            onClick={() =>
-                                                router.patch(
-                                                    MahasiswaController.status(
-                                                        m.id,
-                                                    ).url,
-                                                    { aktif: !m.aktif },
-                                                    { preserveScroll: true },
-                                                )
-                                            }
                                         >
-                                            {m.aktif
-                                                ? 'Nonaktifkan'
-                                                : 'Aktifkan'}
+                                            <Link
+                                                href={mahasiswa.prev_page_url}
+                                                preserveScroll
+                                            >
+                                                ← Sebelumnya
+                                            </Link>
                                         </Button>
+                                    )}
+                                    {mahasiswa.next_page_url && (
                                         <Button
+                                            asChild
                                             size="sm"
                                             variant="outline"
-                                            onClick={() =>
-                                                confirm(
-                                                    `Reset password ${m.name} (${m.nim})?`,
-                                                ) &&
-                                                router.post(
-                                                    MahasiswaController.resetPassword(
-                                                        m.id,
-                                                    ).url,
-                                                    {},
-                                                    { preserveScroll: true },
-                                                )
-                                            }
                                         >
-                                            Reset password
+                                            <Link
+                                                href={mahasiswa.next_page_url}
+                                                preserveScroll
+                                            >
+                                                Berikutnya →
+                                            </Link>
                                         </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                {mahasiswa.last_page > 1 && (
-                    <nav
-                        className="flex items-center justify-between text-sm"
-                        aria-label="Halaman data mahasiswa"
-                    >
-                        <span className="text-muted-foreground">
-                            Halaman {mahasiswa.current_page} dari{' '}
-                            {mahasiswa.last_page} · {mahasiswa.total} mahasiswa
-                        </span>
-                        <span className="space-x-2">
-                            {mahasiswa.prev_page_url && (
-                                <Link
-                                    href={mahasiswa.prev_page_url}
-                                    preserveScroll
-                                >
-                                    ← Sebelumnya
-                                </Link>
-                            )}
-                            {mahasiswa.next_page_url && (
-                                <Link
-                                    href={mahasiswa.next_page_url}
-                                    preserveScroll
-                                >
-                                    Berikutnya →
-                                </Link>
-                            )}
-                        </span>
-                    </nav>
-                )}
+                                    )}
+                                </span>
+                            </nav>
+                        )
+                    }
+                >
+                    {mahasiswa.data.map((m) => (
+                        <tr
+                            key={m.id}
+                            className="transition-colors hover:bg-krem/40"
+                        >
+                            <td className={td}>
+                                <span className="rounded-md bg-langit/20 px-2 py-0.5 font-mono text-xs font-bold text-biru">
+                                    {m.nim}
+                                </span>
+                            </td>
+                            <td className={td}>
+                                <div className="flex items-center gap-3">
+                                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-langit/30 text-xs font-bold text-biru">
+                                        {inisial(m.name)}
+                                    </span>
+                                    <span className="font-semibold">
+                                        {m.name}
+                                    </span>
+                                </div>
+                            </td>
+                            <td className={`${td} text-muted-foreground`}>
+                                {m.email}
+                            </td>
+                            <td className={`${td} space-x-1`}>
+                                <StatusPil warna={m.aktif ? 'hijau' : 'merah'}>
+                                    {m.aktif ? 'Aktif' : 'Nonaktif'}
+                                </StatusPil>
+                                {m.wajib_ganti_password && (
+                                    <StatusPil warna="kuning">
+                                        Belum ganti password
+                                    </StatusPil>
+                                )}
+                            </td>
+                            <td
+                                className={`${td} text-right whitespace-nowrap`}
+                            >
+                                <div className="inline-flex gap-1.5">
+                                    <Button
+                                        size="sm"
+                                        variant={
+                                            m.aktif ? 'outline' : 'default'
+                                        }
+                                        onClick={() =>
+                                            router.patch(
+                                                MahasiswaController.status(m.id)
+                                                    .url,
+                                                { aktif: !m.aktif },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        {m.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        title="Reset password"
+                                        onClick={() =>
+                                            confirm(
+                                                `Reset password ${m.name} (${m.nim})?`,
+                                            ) &&
+                                            router.post(
+                                                MahasiswaController.resetPassword(
+                                                    m.id,
+                                                ).url,
+                                                {},
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <KeyRound /> Reset
+                                    </Button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                </Tabel>
             </div>
         </>
     );
 }
 
 MahasiswaPage.layout = {
-    breadcrumbs: [{ title: 'Data Mahasiswa', href: index() }],
+    breadcrumbs: [{ title: 'Mahasiswa', href: index() }],
 };

@@ -46,8 +46,9 @@ export default function JadwalRutinPage({ jadwal, lab, sesi }: Props) {
         <>
             <Head title="Jadwal Rutin" />
 
-            <div className="space-y-6 p-4">
+            <div className="space-y-6 p-6 md:p-8">
                 <Heading
+                    eyebrow="Kalender akademik"
                     title="Jadwal Rutin"
                     description="Jadwal mingguan per semester. Sesinya tampil Terpakai dan tidak bisa diajukan mahasiswa."
                 />
@@ -55,7 +56,7 @@ export default function JadwalRutinPage({ jadwal, lab, sesi }: Props) {
                 <Form
                     {...JadwalRutinController.store.form()}
                     resetOnSuccess
-                    className="max-w-3xl space-y-4 rounded-xl border p-4"
+                    className="max-w-3xl space-y-4 rounded-3xl bg-white p-6 shadow-sm"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -137,16 +138,22 @@ export default function JadwalRutinPage({ jadwal, lab, sesi }: Props) {
                     )}
                 </Form>
 
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto rounded-3xl bg-white shadow-[0_12px_30px_-8px_rgba(70,130,169,0.12)]">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b bg-muted/50">
+                        <thead className="bg-krem/60 text-[11px] tracking-wider text-muted-foreground uppercase">
                             <tr>
-                                <th className="px-4 py-2">Lab</th>
-                                <th className="px-4 py-2">Hari</th>
-                                <th className="px-4 py-2">Sesi</th>
-                                <th className="px-4 py-2">Keterangan</th>
-                                <th className="px-4 py-2">Berlaku</th>
-                                <th className="px-4 py-2 text-right">Aksi</th>
+                                <th className="px-5 py-3.5 font-bold">Lab</th>
+                                <th className="px-5 py-3.5 font-bold">Hari</th>
+                                <th className="px-5 py-3.5 font-bold">Sesi</th>
+                                <th className="px-5 py-3.5 font-bold">
+                                    Keterangan
+                                </th>
+                                <th className="px-5 py-3.5 font-bold">
+                                    Berlaku
+                                </th>
+                                <th className="px-5 py-3.5 text-right font-bold">
+                                    Aksi
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -163,25 +170,25 @@ export default function JadwalRutinPage({ jadwal, lab, sesi }: Props) {
                             {jadwal.map((j) => (
                                 <tr
                                     key={j.id}
-                                    className="border-b last:border-0"
+                                    className="border-t border-border transition-colors hover:bg-krem/40"
                                 >
-                                    <td className="px-4 py-2 font-medium">
+                                    <td className="px-5 py-3 font-medium">
                                         {j.lab.nama}
                                     </td>
-                                    <td className="px-4 py-2">
+                                    <td className="px-5 py-3.5 font-bold">
                                         {NAMA_HARI[j.hari - 1]}
                                     </td>
-                                    <td className="px-4 py-2">
+                                    <td className="px-5 py-3.5 font-bold">
                                         {j.sesi.nama} · {jam(j.sesi)}
                                     </td>
-                                    <td className="px-4 py-2">
+                                    <td className="px-5 py-3.5 font-bold">
                                         {j.keterangan}
                                     </td>
-                                    <td className="px-4 py-2 whitespace-nowrap">
+                                    <td className="px-5 py-3 whitespace-nowrap">
                                         {tanggal(j.berlaku_mulai)} –{' '}
                                         {tanggal(j.berlaku_sampai)}
                                     </td>
-                                    <td className="px-4 py-2 text-right">
+                                    <td className="px-5 py-3 text-right">
                                         <Button
                                             size="sm"
                                             variant="outline"

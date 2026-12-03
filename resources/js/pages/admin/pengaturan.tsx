@@ -51,8 +51,9 @@ export default function PengaturanPage({
         <>
             <Head title="Pengaturan" />
 
-            <div className="max-w-2xl space-y-6 p-4">
+            <div className="max-w-3xl space-y-6 p-6 md:p-8">
                 <Heading
+                    eyebrow="Sistem"
                     title="Pengaturan Peminjaman"
                     description="Perubahan hanya berlaku untuk pengajuan dan sanksi berikutnya, bukan yang sudah berjalan."
                 />
@@ -60,7 +61,7 @@ export default function PengaturanPage({
                 <Form
                     {...PengaturanController.update.form()}
                     options={{ preserveScroll: true }}
-                    className="space-y-6"
+                    className="space-y-6 rounded-3xl bg-white p-6 shadow-sm"
                 >
                     {({ errors, processing }) => (
                         <>

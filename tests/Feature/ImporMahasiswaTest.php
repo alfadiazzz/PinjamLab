@@ -168,14 +168,16 @@ test('file tanpa kolom nim, nama, atau email ditolak', function () {
 
 test('admin melihat daftar mahasiswa tanpa akun admin', function () {
     User::factory()->create(['nim' => '235150200111015']);
+    User::factory()->nonaktif()->wajibGantiPassword()->create(['nim' => '235150200111016']);
 
     $this->actingAs(User::factory()->admin()->create(['nim' => 'admin']))
         ->get(route('admin.mahasiswa.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/mahasiswa')
-            ->has('mahasiswa.data', 1)
-            ->where('mahasiswa.data.0.nim', '235150200111015'));
+            ->has('mahasiswa.data', 2)
+            ->where('mahasiswa.data.0.nim', '235150200111015')
+            ->where('ringkasan', ['total' => 2, 'aktif' => 1, 'nonaktif' => 1, 'belumGantiPassword' => 1]));
 });
 
 test('admin bisa menonaktifkan dan mengaktifkan lagi akun mahasiswa', function () {

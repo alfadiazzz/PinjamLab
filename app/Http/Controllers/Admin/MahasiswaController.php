@@ -17,10 +17,18 @@ class MahasiswaController extends Controller
 {
     public function index(): Response
     {
+        $mahasiswa = User::where('peran', Peran::Mahasiswa);
+
         return Inertia::render('admin/mahasiswa', [
-            'mahasiswa' => User::where('peran', Peran::Mahasiswa)
+            'mahasiswa' => (clone $mahasiswa)
                 ->orderBy('nim')
                 ->paginate(50, ['id', 'nim', 'name', 'email', 'aktif', 'wajib_ganti_password']),
+            'ringkasan' => [
+                'total' => (clone $mahasiswa)->count(),
+                'aktif' => (clone $mahasiswa)->where('aktif', true)->count(),
+                'nonaktif' => (clone $mahasiswa)->where('aktif', false)->count(),
+                'belumGantiPassword' => (clone $mahasiswa)->where('wajib_ganti_password', true)->count(),
+            ],
         ]);
     }
 

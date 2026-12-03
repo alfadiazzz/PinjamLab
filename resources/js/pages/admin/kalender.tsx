@@ -42,7 +42,7 @@ function Daftar({
     }
 
     return (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y divide-border overflow-hidden rounded-3xl bg-white shadow-sm">
             {baris.map((b) => (
                 <li
                     key={b.id}
@@ -70,131 +70,147 @@ export default function KalenderPage({ penutupan, libur, lab }: Props) {
         <>
             <Head title="Penutupan & Hari Libur" />
 
-            <div className="grid gap-8 p-4 lg:grid-cols-2">
-                <section className="space-y-4">
-                    <Heading
-                        title="Penutupan Lab"
-                        description="Semua sesi lab ini tampil Ditutup pada tanggal tersebut (perbaikan, ujian, dan sebagainya)."
-                    />
-                    <Form
-                        {...KalenderController.storePenutupan.form()}
-                        resetOnSuccess
-                        className="space-y-4 rounded-xl border p-4"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <Pilihan
-                                        id="lab_id"
-                                        label="Lab"
-                                        opsi={lab.map((l) => ({
-                                            nilai: l.id,
-                                            label: l.nama,
-                                        }))}
-                                        error={errors.lab_id}
-                                    />
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="tanggal-penutupan">
-                                            Tanggal
-                                        </Label>
-                                        <Input
-                                            id="tanggal-penutupan"
-                                            name="tanggal"
-                                            type="date"
-                                            required
+            <div className="space-y-6 p-6 md:p-8">
+                <Heading
+                    eyebrow="Kalender akademik"
+                    title="Penutupan & Hari Libur"
+                    description="Pada tanggal-tanggal ini lab tampil Ditutup bagi mahasiswa."
+                />
+                <div className="grid gap-8 lg:grid-cols-2">
+                    <section className="space-y-4">
+                        <Heading
+                            variant="small"
+                            title="Penutupan Lab"
+                            description="Semua sesi lab ini tampil Ditutup pada tanggal tersebut (perbaikan, ujian, dan sebagainya)."
+                        />
+                        <Form
+                            {...KalenderController.storePenutupan.form()}
+                            resetOnSuccess
+                            className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
+                        >
+                            {({ errors, processing }) => (
+                                <>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <Pilihan
+                                            id="lab_id"
+                                            label="Lab"
+                                            opsi={lab.map((l) => ({
+                                                nilai: l.id,
+                                                label: l.nama,
+                                            }))}
+                                            error={errors.lab_id}
                                         />
-                                        <InputError message={errors.tanggal} />
-                                    </div>
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="alasan">Alasan</Label>
-                                    <Input
-                                        id="alasan"
-                                        name="alasan"
-                                        required
-                                        maxLength={255}
-                                        placeholder="Perbaikan AC"
-                                    />
-                                    <InputError message={errors.alasan} />
-                                </div>
-                                <Button disabled={processing}>Tutup lab</Button>
-                            </>
-                        )}
-                    </Form>
-                    <Daftar
-                        kosong="Belum ada penutupan lab."
-                        baris={penutupan.map((p) => ({
-                            id: p.id,
-                            judul: `${p.lab.nama} · ${tanggal(p.tanggal)}`,
-                            ket: p.alasan,
-                            hapus: hapus(
-                                KalenderController.destroyPenutupan(p.id).url,
-                                `penutupan ${p.lab.nama}`,
-                            ),
-                        }))}
-                    />
-                </section>
-
-                <section className="space-y-4">
-                    <Heading
-                        title="Hari Libur"
-                        description="Menutup semua lab dan tidak dihitung sebagai hari kerja untuk batas pengajuan."
-                    />
-                    <Form
-                        {...KalenderController.storeLibur.form()}
-                        resetOnSuccess
-                        className="space-y-4 rounded-xl border p-4"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="tanggal-libur">
-                                            Tanggal
-                                        </Label>
-                                        <Input
-                                            id="tanggal-libur"
-                                            name="tanggal"
-                                            type="date"
-                                            required
-                                        />
-                                        <InputError message={errors.tanggal} />
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="tanggal-penutupan">
+                                                Tanggal
+                                            </Label>
+                                            <Input
+                                                id="tanggal-penutupan"
+                                                name="tanggal"
+                                                type="date"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.tanggal}
+                                            />
+                                        </div>
                                     </div>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="keterangan">
-                                            Keterangan
-                                        </Label>
+                                        <Label htmlFor="alasan">Alasan</Label>
                                         <Input
-                                            id="keterangan"
-                                            name="keterangan"
+                                            id="alasan"
+                                            name="alasan"
                                             required
                                             maxLength={255}
-                                            placeholder="Hari Natal"
+                                            placeholder="Perbaikan AC"
                                         />
-                                        <InputError
-                                            message={errors.keterangan}
-                                        />
+                                        <InputError message={errors.alasan} />
                                     </div>
-                                </div>
-                                <Button disabled={processing}>
-                                    Catat hari libur
-                                </Button>
-                            </>
-                        )}
-                    </Form>
-                    <Daftar
-                        kosong="Belum ada hari libur."
-                        baris={libur.map((l) => ({
-                            id: l.id,
-                            judul: tanggal(l.tanggal),
-                            ket: l.keterangan,
-                            hapus: hapus(
-                                KalenderController.destroyLibur(l.id).url,
-                                `libur ${l.keterangan}`,
-                            ),
-                        }))}
-                    />
-                </section>
+                                    <Button disabled={processing}>
+                                        Tutup lab
+                                    </Button>
+                                </>
+                            )}
+                        </Form>
+                        <Daftar
+                            kosong="Belum ada penutupan lab."
+                            baris={penutupan.map((p) => ({
+                                id: p.id,
+                                judul: `${p.lab.nama} · ${tanggal(p.tanggal)}`,
+                                ket: p.alasan,
+                                hapus: hapus(
+                                    KalenderController.destroyPenutupan(p.id)
+                                        .url,
+                                    `penutupan ${p.lab.nama}`,
+                                ),
+                            }))}
+                        />
+                    </section>
+
+                    <section className="space-y-4">
+                        <Heading
+                            variant="small"
+                            title="Hari Libur"
+                            description="Menutup semua lab dan tidak dihitung sebagai hari kerja untuk batas pengajuan."
+                        />
+                        <Form
+                            {...KalenderController.storeLibur.form()}
+                            resetOnSuccess
+                            className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
+                        >
+                            {({ errors, processing }) => (
+                                <>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="tanggal-libur">
+                                                Tanggal
+                                            </Label>
+                                            <Input
+                                                id="tanggal-libur"
+                                                name="tanggal"
+                                                type="date"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.tanggal}
+                                            />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="keterangan">
+                                                Keterangan
+                                            </Label>
+                                            <Input
+                                                id="keterangan"
+                                                name="keterangan"
+                                                required
+                                                maxLength={255}
+                                                placeholder="Hari Natal"
+                                            />
+                                            <InputError
+                                                message={errors.keterangan}
+                                            />
+                                        </div>
+                                    </div>
+                                    <Button disabled={processing}>
+                                        Catat hari libur
+                                    </Button>
+                                </>
+                            )}
+                        </Form>
+                        <Daftar
+                            kosong="Belum ada hari libur."
+                            baris={libur.map((l) => ({
+                                id: l.id,
+                                judul: tanggal(l.tanggal),
+                                ket: l.keterangan,
+                                hapus: hapus(
+                                    KalenderController.destroyLibur(l.id).url,
+                                    `libur ${l.keterangan}`,
+                                ),
+                            }))}
+                        />
+                    </section>
+                </div>
             </div>
         </>
     );
