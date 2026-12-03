@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\Peran;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\ImporMahasiswa;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class MahasiswaController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('admin/mahasiswa', [
+            'mahasiswa' => User::where('peran', Peran::Mahasiswa)
+                ->orderBy('nim')
+                ->paginate(50, ['id', 'nim', 'name', 'email', 'aktif', 'wajib_ganti_password']),
+        ]);
+    }
+
+    public function impor(Request $request, ImporMahasiswa $impor): RedirectResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'max:2048', 'extensions:csv,xlsx']]);
+
+        $file = $request->file('file');
+
+        Inertia::flash('hasilImpor', $impor->impor($file->getRealPath(), Str::lower($file->getClientOriginalExtension())));
+
+        return to_route('admin.mahasiswa.index');
+    }
+
+    public function passwordAwal(string $token, ImporMahasiswa $impor): StreamedResponse
+    {
+        $daftar = $impor->ambilPasswordAcak($token) ?? abort(404);
+
+        return response()->streamDownload(function () use ($daftar) {
+            $keluaran = fopen('php://output', 'w');
+            fputcsv($keluaran, ['nim', 'nama', 'email', 'password'], escape: '');
+
+            foreach ($daftar as $baris) {
+                fputcsv($keluaran, $baris, escape: '');
+            }
+
+            fclose($keluaran);
+        }, 'password-awal-mahasiswa.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    public function status(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($user->peran === Peran::Mahasiswa, 404);
+
+        $user->forceFill($request->validate(['aktif' => ['required', 'boolean']]))->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $user->aktif ? "Akun {$user->nim} diaktifkan." : "Akun {$user->nim} dinonaktifkan."]);
+
+        return back();
+    }
+
+    public function resetPassword(User $user): RedirectResponse
+    {
+        abort_unless($user->peran === Peran::Mahasiswa, 404);
+
+        $password = Str::password(10, symbols: false);
+        $user->forceFill(['password' => $password, 'wajib_ganti_password' => true])->save();
+
+        Inertia::flash('passwordBaru', ['nim' => $user->nim, 'nama' => $user->name, 'password' => $password]);
+
+        return back();
+    }
+}

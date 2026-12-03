@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\GantiPasswordController;
 use App\Services\Pengaturan;
@@ -24,6 +25,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan.edit');
     Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
+
+    Route::get('mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
+    Route::post('mahasiswa/impor', [MahasiswaController::class, 'impor'])->name('mahasiswa.impor');
+    Route::get('mahasiswa/password-awal/{token}', [MahasiswaController::class, 'passwordAwal'])->name('mahasiswa.password-awal');
+    Route::patch('mahasiswa/{user}/status', [MahasiswaController::class, 'status'])->name('mahasiswa.status');
+    Route::post('mahasiswa/{user}/reset-password', [MahasiswaController::class, 'resetPassword'])->name('mahasiswa.reset-password');
 });
 
 require __DIR__.'/settings.php';

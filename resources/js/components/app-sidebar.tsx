@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Settings2 } from 'lucide-react';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Settings2,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +20,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as mahasiswa } from '@/routes/admin/mahasiswa';
 import { edit as pengaturan } from '@/routes/admin/pengaturan';
 import type { Auth, NavItem } from '@/types';
 
@@ -39,6 +46,11 @@ const footerNavItems: NavItem[] = [
 ];
 
 const adminNavItems: NavItem[] = [
+    {
+        title: 'Data Mahasiswa',
+        href: mahasiswa(),
+        icon: Users,
+    },
     {
         title: 'Pengaturan',
         href: pengaturan(),
