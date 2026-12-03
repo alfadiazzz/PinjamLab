@@ -58,14 +58,25 @@ class Pengaturan
         return $this->semua()['hari_operasional_default'];
     }
 
-    /** @return array<string, int|list<int>> Urutan kunci selalu sama, apa pun urutan di database. */
+    /**
+     * Urutan kunci selalu sama, apa pun urutan di database.
+     *
+     * @return array{batas_hari_kerja: int, batas_hari_kalender: int, maks_pengajuan_aktif: int, maks_sesi_berurutan: int, blokir_pembatalan_hari: int, blokir_tidak_hadir_hari: int, maks_ukuran_surat_mb: int, hari_operasional_default: list<int>}
+     */
     public function semua(): array
     {
         $nilai = PengaturanModel::query()->pluck('nilai', 'kunci');
 
-        return collect([...self::KUNCI_ANGKA, 'hari_operasional_default'])
-            ->mapWithKeys(fn (string $kunci) => [$kunci => $nilai[$kunci]])
-            ->all();
+        return [
+            'batas_hari_kerja' => (int) $nilai['batas_hari_kerja'],
+            'batas_hari_kalender' => (int) $nilai['batas_hari_kalender'],
+            'maks_pengajuan_aktif' => (int) $nilai['maks_pengajuan_aktif'],
+            'maks_sesi_berurutan' => (int) $nilai['maks_sesi_berurutan'],
+            'blokir_pembatalan_hari' => (int) $nilai['blokir_pembatalan_hari'],
+            'blokir_tidak_hadir_hari' => (int) $nilai['blokir_tidak_hadir_hari'],
+            'maks_ukuran_surat_mb' => (int) $nilai['maks_ukuran_surat_mb'],
+            'hari_operasional_default' => array_values(array_map('intval', (array) $nilai['hari_operasional_default'])),
+        ];
     }
 
     /** @param  array<string, mixed>  $data  Data yang sudah divalidasi. */

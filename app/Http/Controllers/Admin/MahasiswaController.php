@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use SplFileObject;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MahasiswaController extends Controller
@@ -48,14 +49,12 @@ class MahasiswaController extends Controller
         $daftar = $impor->ambilPasswordAcak($token) ?? abort(404);
 
         return response()->streamDownload(function () use ($daftar) {
-            $keluaran = fopen('php://output', 'w');
-            fputcsv($keluaran, ['nim', 'nama', 'email', 'password'], escape: '');
+            $keluaran = new SplFileObject('php://output', 'w');
+            $keluaran->fputcsv(['nim', 'nama', 'email', 'password'], escape: '');
 
             foreach ($daftar as $baris) {
-                fputcsv($keluaran, $baris, escape: '');
+                $keluaran->fputcsv($baris, escape: '');
             }
-
-            fclose($keluaran);
         }, 'password-awal-mahasiswa.csv', ['Content-Type' => 'text/csv']);
     }
 

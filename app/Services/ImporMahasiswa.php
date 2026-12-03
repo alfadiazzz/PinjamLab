@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use OpenSpout\Reader\CSV\Options as OpsiCsv;
 use OpenSpout\Reader\CSV\Reader as PembacaCsv;
 use OpenSpout\Reader\XLSX\Reader as PembacaXlsx;
+use SplFileObject;
 use Throwable;
 
 /**
@@ -87,7 +88,10 @@ class ImporMahasiswa
         return $data ? decrypt($data) : null;
     }
 
-    /** @param  array<string, int>  $jumlahNim */
+    /**
+     * @param  array{baris: int, nim: string, nama: string, email: string, password: string}  $data
+     * @param  array<string, int>  $jumlahNim
+     */
     private function alasanGagal(array $data, array $jumlahNim): ?string
     {
         if ($data['nim'] === '') {
@@ -183,9 +187,7 @@ class ImporMahasiswa
     /** Excel berbahasa Indonesia menyimpan CSV dengan pemisah titik koma. */
     private function pemisahCsv(string $path): string
     {
-        $file = fopen($path, 'r');
-        $baris = (string) fgets($file);
-        fclose($file);
+        $baris = (string) (new SplFileObject($path))->fgets();
 
         return substr_count($baris, ';') > substr_count($baris, ',') ? ';' : ',';
     }

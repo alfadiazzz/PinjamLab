@@ -16,13 +16,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::firstOrNew(['nim' => env('ADMIN_NIM', 'admin')]);
+        $admin = User::firstOrNew(['nim' => config('pinjamlab.admin.nim')]);
 
         if (! $admin->exists) {
             $admin->forceFill([
-                'name' => env('ADMIN_NAMA', 'Admin Lab'),
-                'email' => env('ADMIN_EMAIL', 'admin@pinjamlab.test'),
-                'password' => env('ADMIN_PASSWORD', 'password'),
+                'name' => config('pinjamlab.admin.nama'),
+                'email' => config('pinjamlab.admin.email'),
+                'password' => config('pinjamlab.admin.password'),
                 'peran' => Peran::Admin,
                 'aktif' => true,
                 'wajib_ganti_password' => true,
