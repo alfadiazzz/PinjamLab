@@ -11,7 +11,7 @@ const WARNA = {
     navy: 'bg-navy text-white [&>i]:bg-white',
 } as const;
 
-/** Pil status bertitik; warna mengikuti tabel warna status di CLAUDE.md. */
+/** Pil status bertitik; warna mengikuti palet status PinjamLab. */
 export function StatusPil({
     warna,
     children,
