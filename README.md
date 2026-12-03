@@ -1,0 +1,80 @@
+# PinjamLab
+
+Web peminjaman lab komputer untuk mahasiswa Fakultas Ilmu Komputer (FILKOM) Universitas Brawijaya.
+
+Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir di tempat. PinjamLab memindahkan pengajuan ke web: mahasiswa melihat sesi kosong dan mengajukan dari mana saja, admin lab meninjau dan menyetujui, sedangkan penukaran KTM dengan kartu akses tetap dilakukan langsung di lab pada hari-H.
+
+> Proyek portofolio, bukan sistem resmi kampus.
+
+## Fitur
+
+**Sudah jadi**
+
+- Landing page: kalkulator H-7 hari kerja, alur 6 langkah, katalog lab, aturan, dan FAQ. Angka aturan dibaca langsung dari Pengaturan.
+- Login dengan **NIM + password**, wajib ganti password saat login pertama, tanpa halaman daftar.
+- Peran **mahasiswa** dan **admin**; akun nonaktif langsung keluar dari sesinya.
+- **Impor data mahasiswa** dari `.csv` (koma atau titik koma) dan `.xlsx`: buat atau perbarui per NIM, baris gagal dilaporkan beserta alasannya, password acak bisa diunduh satu kali.
+- **Pengaturan** angka aturan peminjaman (H-7 hari kerja, 30 hari kalender, 2 pengajuan aktif, 3 sesi berurutan, blokir 14/30 hari, surat BEM 5 MB, hari operasional).
+- **Lab dan sesi**: 4 sesi tetap yang jamnya bisa diubah tanpa tumpang tindih; lab punya kapasitas dan hari operasional sendiri.
+- **Kalender akademik**: jadwal rutin mingguan per semester, penutupan lab per tanggal, dan hari libur.
+- Layanan **HariKerja**: menghitung tanggal pemakaian paling cepat (hari kerja, tanpa libur) dan paling jauh.
+
+**Sedang dikerjakan**
+
+- Status sesi dan halaman Jadwal Lab untuk mahasiswa
+- Pengajuan peminjaman dengan kunci sesi (siapa cepat dia dapat)
+- Alur persetujuan, kedaluwarsa otomatis, pembatalan, dan sanksi blokir
+- Peminjaman hari ini, notifikasi di dalam web, dan beranda
+
+## Teknologi
+
+- Laravel 13 + Inertia + React 19 + TypeScript + Tailwind CSS 4
+- Laravel Fortify (login berbasis session)
+- MariaDB / MySQL
+- Pest untuk pengujian
+- OpenSpout untuk membaca `.csv` dan `.xlsx`
+- Ilustrasi 3D dirender dari model Blender buatan sendiri
+
+## Menjalankan di komputer sendiri
+
+Kebutuhan: PHP 8.3+, Composer, Node.js 20+, dan MariaDB/MySQL (misalnya dari XAMPP).
+
+```bash
+git clone <url-repo-ini> PinjamLab
+cd PinjamLab
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+Buat database `pinjamlab` (dan `pinjamlab_test` untuk pengujian), lalu isi `DB_USERNAME` dan `DB_PASSWORD` di `.env`.
+
+```bash
+php artisan migrate --seed
+composer run dev
+```
+
+Buka alamat yang ditampilkan `composer run dev`.
+
+### Akun admin awal
+
+Seeder membuat satu akun admin dari nilai `ADMIN_NIM` dan `ADMIN_PASSWORD` di `.env`. Password ini wajib diganti saat login pertama. Akun mahasiswa dibuat lewat menu **Mahasiswa → Impor Data**.
+
+## Pengujian
+
+Tes berjalan di database MariaDB `pinjamlab_test`, jadi server database harus menyala.
+
+```bash
+php artisan test
+```
+
+## Struktur penting
+
+| Lokasi | Isi |
+| --- | --- |
+| `app/Services` | Aturan bisnis: Pengaturan, HariKerja, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin |
+| `app/Http/Middleware` | Peran, akun aktif, wajib ganti password |
+| `resources/js/pages` | Halaman React (landing, auth, admin) |
+| `tests/Feature` | Tes per fitur |
