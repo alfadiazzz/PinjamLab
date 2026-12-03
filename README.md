@@ -18,10 +18,10 @@ Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir d
 - **Lab dan sesi**: 4 sesi tetap yang jamnya bisa diubah tanpa tumpang tindih; lab punya kapasitas dan hari operasional sendiri.
 - **Kalender akademik**: jadwal rutin mingguan per semester, penutupan lab per tanggal, dan hari libur.
 - Layanan **HariKerja**: menghitung tanggal pemakaian paling cepat (hari kerja, tanpa libur) dan paling jauh.
+- **Jadwal Lab** untuk mahasiswa: status setiap sesi per minggu (Kosong, Diajukan, Dipinjam, Terpakai, Ditutup) tanpa menampilkan siapa peminjamnya.
 
 **Sedang dikerjakan**
 
-- Status sesi dan halaman Jadwal Lab untuk mahasiswa
 - Pengajuan peminjaman dengan kunci sesi (siapa cepat dia dapat)
 - Alur persetujuan, kedaluwarsa otomatis, pembatalan, dan sanksi blokir
 - Peminjaman hari ini, notifikasi di dalam web, dan beranda
@@ -71,10 +71,10 @@ php artisan test
 
 ## Struktur penting
 
-| Lokasi                       | Isi                                                  |
-| ---------------------------- | ---------------------------------------------------- |
-| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, ImporMahasiswa |
-| `app/Http/Controllers/Admin` | Halaman admin                                        |
-| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password              |
-| `resources/js/pages`         | Halaman React (landing, auth, admin)                 |
-| `tests/Feature`              | Tes per fitur                                        |
+| Lokasi                       | Isi                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin                                                          |
+| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                |
+| `resources/js/pages`         | Halaman React (landing, auth, admin)                                   |
+| `tests/Feature`              | Tes per fitur                                                          |
