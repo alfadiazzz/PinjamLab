@@ -71,10 +71,10 @@ php artisan test
 
 ## Struktur penting
 
-| Lokasi | Isi |
-| --- | --- |
-| `app/Services` | Aturan bisnis: Pengaturan, HariKerja, ImporMahasiswa |
-| `app/Http/Controllers/Admin` | Halaman admin |
-| `app/Http/Middleware` | Peran, akun aktif, wajib ganti password |
-| `resources/js/pages` | Halaman React (landing, auth, admin) |
-| `tests/Feature` | Tes per fitur |
+| Lokasi                       | Isi                                                  |
+| ---------------------------- | ---------------------------------------------------- |
+| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin                                        |
+| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password              |
+| `resources/js/pages`         | Halaman React (landing, auth, admin)                 |
+| `tests/Feature`              | Tes per fitur                                        |

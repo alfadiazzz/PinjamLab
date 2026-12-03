@@ -114,7 +114,6 @@
     --sidebar-ring: #91c8e4;
 }
 
-
 @layer base {
     * {
         @apply border-border outline-ring/50;
