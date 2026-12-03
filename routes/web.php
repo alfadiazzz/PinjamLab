@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SesiController;
 use App\Http\Controllers\GantiPasswordController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
+use App\Http\Controllers\Mahasiswa\PengajuanController;
 use App\Services\Pengaturan;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -27,7 +28,13 @@ Route::middleware('auth')->group(function () {
         ->name('password.wajib.update');
 });
 
-Route::get('jadwal', JadwalController::class)->middleware(['auth', 'mahasiswa'])->name('jadwal');
+Route::middleware(['auth', 'mahasiswa'])->group(function () {
+    Route::get('jadwal', JadwalController::class)->name('jadwal');
+    Route::get('pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
+    Route::post('pengajuan', [PengajuanController::class, 'store'])->middleware('throttle:10,1')->name('pengajuan.store');
+});
+
+Route::get('pengajuan/{peminjaman}/surat', [PengajuanController::class, 'surat'])->middleware('auth')->name('pengajuan.surat');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan.edit');

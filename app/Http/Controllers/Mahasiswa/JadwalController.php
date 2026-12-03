@@ -7,6 +7,7 @@ use App\Models\Lab;
 use App\Models\Sesi;
 use App\Services\HariKerja;
 use App\Services\KetersediaanSesi;
+use App\Services\Pengaturan;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,7 +16,7 @@ use Inertia\Response;
 /** Jadwal mingguan satu lab untuk mahasiswa: hanya status sesi, tanpa data peminjam. */
 class JadwalController extends Controller
 {
-    public function __invoke(Request $request, KetersediaanSesi $ketersediaan, HariKerja $hariKerja): Response
+    public function __invoke(Request $request, KetersediaanSesi $ketersediaan, HariKerja $hariKerja, Pengaturan $pengaturan): Response
     {
         $request->validate([
             'lab' => ['nullable', 'integer'],
@@ -33,6 +34,7 @@ class JadwalController extends Controller
             'jadwal' => $labDipilih ? $ketersediaan->jadwalMingguan($labDipilih, $senin) : [],
             'palingCepat' => $hariKerja->tanggalPalingCepat(now())->toDateString(),
             'palingJauh' => $hariKerja->tanggalPalingJauh(now())->toDateString(),
+            'maksSesi' => $pengaturan->maksSesiBerurutan(),
             'sesi' => Sesi::orderBy('urutan')->get(['id', 'nama', 'jam_mulai', 'jam_selesai']),
         ]);
     }

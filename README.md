@@ -19,10 +19,10 @@ Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir d
 - **Kalender akademik**: jadwal rutin mingguan per semester, penutupan lab per tanggal, dan hari libur.
 - Layanan **HariKerja**: menghitung tanggal pemakaian paling cepat (hari kerja, tanpa libur) dan paling jauh.
 - **Jadwal Lab** untuk mahasiswa: status setiap sesi per minggu (Kosong, Diajukan, Dipinjam, Terpakai, Ditutup) tanpa menampilkan siapa peminjamnya.
+- **Pengajuan peminjaman**: pilih 1–3 sesi berurutan langsung di jadwal, isi keperluan, anggota (NIM), dan surat BEM. Sesi terkunci saat itu juga; kiriman bersamaan untuk sesi yang sama hanya satu yang berhasil. Surat disimpan privat dan hanya bisa diunduh admin dan pengajunya.
 
 **Sedang dikerjakan**
 
-- Pengajuan peminjaman dengan kunci sesi (siapa cepat dia dapat)
 - Alur persetujuan, kedaluwarsa otomatis, pembatalan, dan sanksi blokir
 - Peminjaman hari ini, notifikasi di dalam web, dan beranda
 
@@ -71,10 +71,10 @@ php artisan test
 
 ## Struktur penting
 
-| Lokasi                       | Isi                                                                    |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, ImporMahasiswa |
-| `app/Http/Controllers/Admin` | Halaman admin                                                          |
-| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                |
-| `resources/js/pages`         | Halaman React (landing, auth, admin)                                   |
-| `tests/Feature`              | Tes per fitur                                                          |
+| Lokasi                       | Isi                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, PengajuanPeminjaman, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin                                                                               |
+| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                                     |
+| `resources/js/pages`         | Halaman React (landing, auth, admin)                                                        |
+| `tests/Feature`              | Tes per fitur                                                                               |

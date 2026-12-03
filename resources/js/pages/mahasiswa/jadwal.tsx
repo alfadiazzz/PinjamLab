@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import {
     ChevronLeft,
     ChevronRight,
     Info,
+    ArrowRight,
     Lock,
     ShieldCheck,
 } from 'lucide-react';
@@ -10,6 +12,7 @@ import { StatusPil } from '@/components/status-pil';
 import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
 import { cn } from '@/lib/utils';
 import { jadwal as rute } from '@/routes';
+import { create as buatPengajuan } from '@/routes/pengajuan';
 
 type StatusSesi = 'kosong' | 'diajukan' | 'dipinjam' | 'terpakai' | 'ditutup';
 type Lab = { id: number; nama: string; kapasitas: number };
@@ -28,6 +31,7 @@ type Props = {
     sesi: Sesi[];
     palingCepat: string;
     palingJauh: string;
+    maksSesi: number;
 };
 
 const STATUS: Record<
@@ -81,7 +85,49 @@ export default function JadwalPage({
     sesi,
     palingCepat,
     palingJauh,
+    maksSesi,
 }: Props) {
+    const [pilihan, setPilihan] = useState<{
+        lab: number;
+        tanggal: string;
+        sesi: number[];
+    } | null>(null);
+    // Pilihan dari lab atau minggu lain tidak berlaku lagi.
+    const aktif =
+        pilihan && pilihan.lab === labDipilih?.id && pilihan.tanggal in jadwal
+            ? pilihan
+            : null;
+    const urutanDipilih = sesi
+        .map((s, i) => (aktif?.sesi.includes(s.id) ? i : -1))
+        .filter((i) => i >= 0);
+    const berurutan =
+        urutanDipilih.length > 0 &&
+        urutanDipilih.at(-1)! - urutanDipilih[0] === urutanDipilih.length - 1;
+    const pesanPilihan = !aktif
+        ? null
+        : !berurutan
+          ? 'Sesi harus berurutan.'
+          : urutanDipilih.length > maksSesi
+            ? `Maksimal ${maksSesi} sesi.`
+            : null;
+
+    const pilih = (tanggal: string, sesiId: number) => {
+        if (!labDipilih) {
+            return;
+        }
+
+        if (!aktif || aktif.tanggal !== tanggal) {
+            setPilihan({ lab: labDipilih.id, tanggal, sesi: [sesiId] });
+
+            return;
+        }
+
+        const sesiBaru = aktif.sesi.includes(sesiId)
+            ? aktif.sesi.filter((x) => x !== sesiId)
+            : [...aktif.sesi, sesiId];
+        setPilihan(sesiBaru.length ? { ...aktif, sesi: sesiBaru } : null);
+    };
+
     const hariTampil = Object.keys(jadwal).filter((t) => {
         const iso = dariInputTanggal(t).getDay() || 7;
 
@@ -233,12 +279,26 @@ export default function JadwalPage({
                                         const terkunci =
                                             t < palingCepat || t > palingJauh;
 
+                                        const bisaDipilih =
+                                            status === 'kosong' && !terkunci;
+                                        const dipilih =
+                                            aktif?.tanggal === t &&
+                                            aktif.sesi.includes(s.id);
+
                                         return (
-                                            <div
+                                            <button
+                                                type="button"
                                                 key={t}
+                                                disabled={!bisaDipilih}
+                                                aria-pressed={dipilih}
+                                                onClick={() => pilih(t, s.id)}
                                                 className={cn(
-                                                    'flex min-h-20 flex-col justify-between rounded-2xl p-3',
+                                                    'flex min-h-20 flex-col justify-between rounded-2xl p-3 text-left transition',
                                                     STATUS[status].sel,
+                                                    bisaDipilih &&
+                                                        'cursor-pointer hover:ring-2 hover:ring-status-hijau/40',
+                                                    dipilih &&
+                                                        'bg-biru text-white ring-4 ring-biru/20 hover:ring-biru/20',
                                                     terkunci &&
                                                         status === 'kosong' &&
                                                         'opacity-55',
@@ -260,13 +320,21 @@ export default function JadwalPage({
                                                             />
                                                         )}
                                                 </div>
-                                                {status === 'kosong' &&
-                                                    !terkunci && (
-                                                        <span className="text-xs font-semibold text-status-hijau">
-                                                            Bisa diajukan
-                                                        </span>
-                                                    )}
-                                            </div>
+                                                {bisaDipilih && (
+                                                    <span
+                                                        className={cn(
+                                                            'text-xs font-semibold',
+                                                            dipilih
+                                                                ? 'text-white'
+                                                                : 'text-status-hijau',
+                                                        )}
+                                                    >
+                                                        {dipilih
+                                                            ? '✓ Dipilih'
+                                                            : 'Pilih sesi →'}
+                                                    </span>
+                                                )}
+                                            </button>
                                         );
                                     })}
                                 </div>
@@ -287,6 +355,67 @@ export default function JadwalPage({
                             </p>
                         </div>
                     </div>
+
+                    {aktif && (
+                        <div className="fixed inset-x-3 bottom-20 z-40 md:bottom-6">
+                            <div className="mx-auto flex max-w-[1080px] flex-col gap-3 rounded-3xl bg-white/95 p-3 pl-5 shadow-float backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:rounded-full">
+                                <div className="text-sm">
+                                    <p className="font-bold">
+                                        {aktif.sesi.length} sesi dipilih ·{' '}
+                                        {tanggalPanjang(aktif.tanggal)} ·{' '}
+                                        {labDipilih.nama}
+                                    </p>
+                                    <p
+                                        className={cn(
+                                            'text-navy/70',
+                                            pesanPilihan &&
+                                                'font-semibold text-status-merah',
+                                        )}
+                                    >
+                                        {pesanPilihan ??
+                                            sesi
+                                                .filter((s) =>
+                                                    aktif.sesi.includes(s.id),
+                                                )
+                                                .map(
+                                                    (s) =>
+                                                        `${s.nama} (${jam(s.jam_mulai)}–${jam(s.jam_selesai)})`,
+                                                )
+                                                .join(', ')}
+                                    </p>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPilihan(null)}
+                                        className="rounded-full px-4 py-2.5 text-sm font-semibold text-navy/70 hover:bg-krem"
+                                    >
+                                        Batal
+                                    </button>
+                                    {pesanPilihan ? (
+                                        <span className="inline-flex items-center gap-2 rounded-full bg-biru/40 px-6 py-2.5 text-sm font-bold text-white">
+                                            Lanjut Ajukan{' '}
+                                            <ArrowRight className="size-4" />
+                                        </span>
+                                    ) : (
+                                        <Link
+                                            href={buatPengajuan({
+                                                query: {
+                                                    lab: labDipilih.id,
+                                                    tanggal: aktif.tanggal,
+                                                    sesi: aktif.sesi,
+                                                },
+                                            })}
+                                            className="inline-flex items-center gap-2 rounded-full bg-biru px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-biru/90"
+                                        >
+                                            Lanjut Ajukan{' '}
+                                            <ArrowRight className="size-4" />
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </>
             )}
         </>

@@ -15,9 +15,10 @@ use Illuminate\Support\Carbon;
  * @property int $lab_id
  * @property Carbon $tanggal
  * @property string $keperluan
+ * @property string|null $surat_path
  * @property StatusPeminjaman $status
  */
-#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'status'])]
+#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status'])]
 class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
