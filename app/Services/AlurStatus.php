@@ -85,6 +85,47 @@ class AlurStatus
         });
     }
 
+    /** Hari-H: kartu akses sudah dikembalikan. Boleh sejak sesi pertama dimulai. */
+    public function tandaiSelesai(Peminjaman $peminjaman): Peminjaman
+    {
+        return $this->pindah($peminjaman, [StatusPeminjaman::Disetujui], StatusPeminjaman::Selesai, ['selesai_pada' => now()], function (Peminjaman $p) {
+            if ($p->mulaiPada()->gt(now())) {
+                throw ValidationException::withMessages(['status' => 'Sesinya belum dimulai, jadi belum bisa ditandai Selesai.']);
+            }
+        });
+    }
+
+    /** Hari-H: tidak datang. Boleh setelah sesi terakhir berakhir; semua anggota diblokir. */
+    public function tandaiTidakHadir(Peminjaman $peminjaman): Peminjaman
+    {
+        return $this->pindah($peminjaman, [StatusPeminjaman::Disetujui], StatusPeminjaman::TidakHadir, ['tidak_hadir_pada' => now()], function (Peminjaman $p) {
+            if ($p->berakhirPada()->gt(now())) {
+                throw ValidationException::withMessages(['status' => 'Sesi terakhirnya belum berakhir, jadi belum bisa ditandai Tidak Hadir.']);
+            }
+
+            $hari = $this->pengaturan->blokirTidakHadirHari();
+
+            foreach ($p->anggota as $anggota) {
+                $this->sanksi->blokir($anggota, $hari, "Tidak hadir pada peminjaman #{$p->id}.", $p);
+            }
+        });
+    }
+
+    /** Lab rusak atau bentrok kegiatan: dibatalkan admin tanpa sanksi. */
+    public function batalkanOlehAdmin(Peminjaman $peminjaman, string $alasan): Peminjaman
+    {
+        if (trim($alasan) === '') {
+            throw ValidationException::withMessages(['alasan' => 'Alasan pembatalan wajib diisi.']);
+        }
+
+        return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau, StatusPeminjaman::Disetujui, StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
+            'alasan_batal' => trim($alasan),
+            'dibatalkan_oleh_admin' => true,
+            'dibatalkan_dengan_sanksi' => false,
+            'dibatalkan_pada' => now(),
+        ]);
+    }
+
     public function kedaluwarsakan(Peminjaman $peminjaman): Peminjaman
     {
         return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau], StatusPeminjaman::Kedaluwarsa, ['kedaluwarsa_pada' => now()], function (Peminjaman $p) {

@@ -19,7 +19,14 @@ import {
     tanggalLengkap,
     waktu,
 } from '@/lib/peminjaman';
-import { index, setujui, show, tinjau, tolak } from '@/routes/admin/pengajuan';
+import {
+    batalkan,
+    index,
+    setujui,
+    show,
+    tinjau,
+    tolak,
+} from '@/routes/admin/pengajuan';
 import { surat } from '@/routes/pengajuan';
 
 type Pengajuan = {
@@ -28,6 +35,7 @@ type Pengajuan = {
     keperluan: string;
     status: StatusPeminjaman;
     alasan_tolak: string | null;
+    alasan_batal: string | null;
     surat_path: string | null;
     created_at: string;
     pengaju: { nim: string; name: string; email: string };
@@ -43,13 +51,32 @@ const ALASAN_CEPAT = [
     'Lab dipakai untuk kegiatan lain.',
 ];
 
+const ALASAN_BATAL = [
+    'Lab sedang rusak atau dalam perbaikan.',
+    'Lab dipakai untuk kegiatan fakultas.',
+];
+
 export default function DetailPengajuanAdmin({
     pengajuan: p,
 }: {
     pengajuan: Pengajuan;
 }) {
-    const [tolakBuka, setTolakBuka] = useState(false);
+    // Satu dialog beralasan untuk Tolak dan Batalkan (oleh admin, tanpa sanksi).
+    const [buka, setBuka] = useState(false);
+    // Mode disimpan terpisah agar isi dialog tidak berganti saat animasi tutup.
+    const [mode, setMode] = useState<'tolak' | 'batal'>('tolak');
+    const bukaDialog = (m: 'tolak' | 'batal') => {
+        setMode(m);
+        setBuka(true);
+    };
     const [alasan, setAlasan] = useState('');
+    const batal = mode === 'batal';
+    const bisaDibatalkan = [
+        'menunggu',
+        'ditinjau',
+        'disetujui',
+        'pembatalan_diajukan',
+    ].includes(p.status);
 
     return (
         <>
@@ -148,7 +175,23 @@ export default function DetailPengajuanAdmin({
                             </ol>
                         </div>
 
+                        {p.alasan_batal && (
+                            <p className="rounded-2xl bg-status-kuning/10 p-4 text-sm">
+                                <strong>Alasan pembatalan:</strong>{' '}
+                                {p.alasan_batal}
+                            </p>
+                        )}
+
                         <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+                            {bisaDibatalkan && (
+                                <Button
+                                    variant="ghost"
+                                    className="mr-auto text-status-merah"
+                                    onClick={() => bukaDialog('batal')}
+                                >
+                                    Batalkan (tanpa sanksi)
+                                </Button>
+                            )}
                             {p.status === 'menunggu' && (
                                 <Form {...tinjau.form(p.id)}>
                                     {({ processing }) => (
@@ -163,7 +206,7 @@ export default function DetailPengajuanAdmin({
                                     <Button
                                         variant="outline"
                                         className="text-status-merah"
-                                        onClick={() => setTolakBuka(true)}
+                                        onClick={() => bukaDialog('tolak')}
                                     >
                                         Tolak
                                     </Button>
@@ -179,7 +222,7 @@ export default function DetailPengajuanAdmin({
                                     </Form>
                                 </>
                             )}
-                            {!['menunggu', 'ditinjau'].includes(p.status) && (
+                            {!bisaDibatalkan && (
                                 <p className="text-sm text-muted-foreground">
                                     Pengajuan ini sudah diputuskan.
                                 </p>
@@ -216,33 +259,38 @@ export default function DetailPengajuanAdmin({
                 </div>
             </div>
 
-            <Dialog open={tolakBuka} onOpenChange={setTolakBuka}>
+            <Dialog open={buka} onOpenChange={setBuka}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Tolak pengajuan</DialogTitle>
+                        <DialogTitle>
+                            {batal ? 'Batalkan peminjaman' : 'Tolak pengajuan'}
+                        </DialogTitle>
                         <DialogDescription>
-                            Alasan ini ditampilkan ke {p.pengaju.name} agar bisa
-                            memperbaiki lalu mengajukan ulang.
+                            {batal
+                                ? `Untuk lab rusak atau bentrok kegiatan. Sesinya dibuka kembali dan ${p.pengaju.name} tidak terkena sanksi.`
+                                : `Alasan ini ditampilkan ke ${p.pengaju.name} agar bisa memperbaiki lalu mengajukan ulang.`}
                         </DialogDescription>
                     </DialogHeader>
                     <Form
-                        {...tolak.form(p.id)}
-                        onSuccess={() => setTolakBuka(false)}
+                        {...(batal ? batalkan.form(p.id) : tolak.form(p.id))}
+                        onSuccess={() => setBuka(false)}
                         className="space-y-3"
                     >
                         {({ processing, errors }) => (
                             <>
                                 <div className="flex flex-wrap gap-2">
-                                    {ALASAN_CEPAT.map((a) => (
-                                        <button
-                                            key={a}
-                                            type="button"
-                                            onClick={() => setAlasan(a)}
-                                            className="rounded-full bg-langit/25 px-3 py-1.5 text-xs font-semibold text-navy hover:bg-langit/50"
-                                        >
-                                            {a}
-                                        </button>
-                                    ))}
+                                    {(batal ? ALASAN_BATAL : ALASAN_CEPAT).map(
+                                        (a) => (
+                                            <button
+                                                key={a}
+                                                type="button"
+                                                onClick={() => setAlasan(a)}
+                                                className="rounded-full bg-langit/25 px-3 py-1.5 text-xs font-semibold text-navy hover:bg-langit/50"
+                                            >
+                                                {a}
+                                            </button>
+                                        ),
+                                    )}
                                 </div>
                                 <textarea
                                     name="alasan"
@@ -250,8 +298,8 @@ export default function DetailPengajuanAdmin({
                                     onChange={(e) => setAlasan(e.target.value)}
                                     rows={3}
                                     maxLength={1000}
-                                    aria-label="Alasan penolakan"
-                                    placeholder="Tulis alasan penolakan"
+                                    aria-label="Alasan"
+                                    placeholder="Tulis alasannya"
                                     className="w-full rounded-2xl border border-input px-4 py-3 text-sm outline-none focus-visible:border-biru focus-visible:ring-[3px] focus-visible:ring-biru/30"
                                 />
                                 <InputError
@@ -261,15 +309,17 @@ export default function DetailPengajuanAdmin({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        onClick={() => setTolakBuka(false)}
+                                        onClick={() => setBuka(false)}
                                     >
-                                        Batal
+                                        Kembali
                                     </Button>
                                     <Button
                                         disabled={processing}
                                         className="bg-status-merah hover:bg-status-merah/90"
                                     >
-                                        Konfirmasi Tolak
+                                        {batal
+                                            ? 'Konfirmasi Batalkan'
+                                            : 'Konfirmasi Tolak'}
                                     </Button>
                                 </DialogFooter>
                             </>

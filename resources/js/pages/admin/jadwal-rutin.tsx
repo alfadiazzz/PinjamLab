@@ -1,6 +1,7 @@
 import { Form, Head, router } from '@inertiajs/react';
 import JadwalRutinController from '@/actions/App/Http/Controllers/Admin/JadwalRutinController';
 import Heading from '@/components/heading';
+import { PeringatanBentrok } from '@/components/peringatan-bentrok';
 import InputError from '@/components/input-error';
 import { Pilihan } from '@/components/pilihan';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ export default function JadwalRutinPage({ jadwal, lab, sesi }: Props) {
                     title="Jadwal Rutin"
                     description="Jadwal mingguan per semester. Sesinya tampil Terpakai dan tidak bisa diajukan mahasiswa."
                 />
+                <PeringatanBentrok />
 
                 <Form
                     {...JadwalRutinController.store.form()}

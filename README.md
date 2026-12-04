@@ -22,6 +22,7 @@ Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir d
 - **Pengajuan peminjaman**: pilih 1–3 sesi berurutan langsung di jadwal, isi keperluan, anggota (NIM), dan surat BEM. Sesi terkunci saat itu juga; kiriman bersamaan untuk sesi yang sama hanya satu yang berhasil. Surat disimpan privat dan hanya bisa diunduh admin dan pengajunya.
 - **Alur persetujuan**: admin wajib Tinjau dulu, lalu Setujui atau Tolak (dengan alasan). Mahasiswa memantau status di halaman Pengajuan Saya dan bisa membatalkan selama masih Menunggu. Pengajuan yang belum diputuskan otomatis Kedaluwarsa tepat saat sesi pertamanya dimulai (WIB), lewat penjadwal Laravel.
 - **Pembatalan dan sanksi**: pembatalan setelah disetujui memakai form alasan dengan seluruh anggota sebagai penanggung jawab; setelah admin mengonfirmasi, pengaju dan anggota diblokir 14 hari (admin boleh membebaskan untuk alasan darurat). Blokir bertumpuk memakai tanggal berakhir paling lambat, tercatat di riwayat, dan bisa dicabut admin dengan catatan.
+- **Hari-H**: halaman Peminjaman Hari Ini untuk menandai Selesai (kartu akses kembali) atau Tidak Hadir (setelah sesi terakhir berakhir, semua anggota diblokir 30 hari), plus daftar yang belum ditandai. Admin bisa membatalkan peminjaman tanpa sanksi (lab rusak/bentrok), dan saat menyimpan jadwal rutin, penutupan, atau hari libur, peminjaman aktif yang tertimpa langsung ditampilkan.
 
 **Sedang dikerjakan**
 

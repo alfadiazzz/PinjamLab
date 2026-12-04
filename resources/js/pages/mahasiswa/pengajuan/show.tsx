@@ -37,6 +37,9 @@ type Pengajuan = {
     alasan_tolak: string | null;
     alasan_batal: string | null;
     dibatalkan_dengan_sanksi: boolean | null;
+    dibatalkan_oleh_admin: boolean;
+    selesai_pada: string | null;
+    tidak_hadir_pada: string | null;
     pembatalan_diajukan_pada: string | null;
     created_at: string;
     ditinjau_pada: string | null;
@@ -57,7 +60,10 @@ function tahapan(p: Pengajuan) {
         { label: 'Menunggu', waktu: waktu(p.created_at) },
         { label: 'Ditinjau', waktu: waktu(p.ditinjau_pada) },
         { label: 'Disetujui', waktu: waktu(p.disetujui_pada) },
-        { label: 'Selesai', waktu: null },
+        {
+            label: p.status === 'tidak_hadir' ? 'Tidak Hadir' : 'Selesai',
+            waktu: waktu(p.selesai_pada ?? p.tidak_hadir_pada),
+        },
     ];
     const berhenti: Partial<Record<StatusPeminjaman, [number, string | null]>> =
         {
@@ -199,9 +205,11 @@ export default function DetailPengajuan({
                         {p.status === 'pembatalan_diajukan' &&
                             ' · Menunggu konfirmasi admin. Sesi tetap atas namamu sampai dikonfirmasi.'}
                         {p.status === 'dibatalkan' &&
-                            (p.dibatalkan_dengan_sanksi
-                                ? ' · Dikonfirmasi dengan sanksi blokir.'
-                                : ' · Dikonfirmasi tanpa sanksi.')}
+                            (p.dibatalkan_oleh_admin
+                                ? ' · Dibatalkan admin, tanpa sanksi.'
+                                : p.dibatalkan_dengan_sanksi
+                                  ? ' · Dikonfirmasi dengan sanksi blokir.'
+                                  : ' · Dikonfirmasi tanpa sanksi.')}
                     </p>
                 )}
 

@@ -8,10 +8,12 @@ use App\Models\HariLibur;
 use App\Models\JadwalRutin;
 use App\Models\KunciSesi;
 use App\Models\Lab;
+use App\Models\Peminjaman;
 use App\Models\PenutupanLab;
 use App\Models\Sesi;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Status setiap sesi lab. Urutan prioritas: Ditutup > Terpakai (jadwal rutin) > Dipinjam > Diajukan > Kosong.
@@ -83,5 +85,35 @@ class KetersediaanSesi
         }
 
         return $hasil;
+    }
+
+    /**
+     * Peminjaman yang masih memegang kunci sesi (hari ini ke depan) dan akan tertimpa
+     * jadwal rutin, penutupan, atau hari libur yang hendak disimpan.
+     *
+     * @return Collection<int, Peminjaman>
+     */
+    public function peminjamanBentrok(JadwalRutin|PenutupanLab|HariLibur $rencana): Collection
+    {
+        $mengunci = array_filter(StatusPeminjaman::cases(), fn (StatusPeminjaman $s) => $s->mengunciSesi());
+        $query = Peminjaman::with(['pengaju:id,nim,name', 'lab:id,nama', 'sesi:id,nama,jam_mulai,jam_selesai'])
+            ->whereIn('status', $mengunci)
+            ->whereDate('tanggal', '>=', today())
+            ->orderBy('tanggal');
+
+        if ($rencana instanceof HariLibur) {
+            return $query->whereDate('tanggal', $rencana->tanggal)->get();
+        }
+
+        if ($rencana instanceof PenutupanLab) {
+            return $query->where('lab_id', $rencana->lab_id)->whereDate('tanggal', $rencana->tanggal)->get();
+        }
+
+        return $query->where('lab_id', $rencana->lab_id)
+            ->whereBetween('tanggal', [$rencana->berlaku_mulai->toDateString(), $rencana->berlaku_sampai->toDateString()])
+            ->whereHas('sesi', fn ($q) => $q->whereKey($rencana->sesi_id))
+            ->get()
+            ->filter(fn (Peminjaman $p) => $p->tanggal->dayOfWeekIso === (int) $rencana->hari)
+            ->values();
     }
 }

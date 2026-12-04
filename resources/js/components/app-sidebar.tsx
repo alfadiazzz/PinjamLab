@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    CalendarCheck,
     CalendarDays,
     CalendarOff,
     ClipboardList,
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as jadwalRutin } from '@/routes/admin/jadwal-rutin';
+import { hariIni } from '@/routes/admin';
 import { index as kalender } from '@/routes/admin/kalender';
 import { index as lab } from '@/routes/admin/lab';
 import { index as mahasiswa } from '@/routes/admin/mahasiswa';
@@ -42,6 +44,11 @@ const mainNavItems: NavItem[] = [
 ];
 
 const adminNavItems: NavItem[] = [
+    {
+        title: 'Hari Ini',
+        href: hariIni(),
+        icon: CalendarCheck,
+    },
     {
         title: 'Pengajuan',
         href: pengajuan(),

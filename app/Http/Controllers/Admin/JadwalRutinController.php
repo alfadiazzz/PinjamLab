@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JadwalRutin;
 use App\Models\Lab;
 use App\Models\Sesi;
+use App\Services\KetersediaanSesi;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class JadwalRutinController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, KetersediaanSesi $ketersediaan): RedirectResponse
     {
         $data = $request->validate([
             'lab_id' => ['required', 'integer', 'exists:labs,id'],
@@ -47,9 +48,10 @@ class JadwalRutinController extends Controller
             'berlaku_sampai' => ['required', 'date', 'after_or_equal:berlaku_mulai'],
         ]);
 
-        JadwalRutin::create($data);
+        $jadwal = JadwalRutin::create($data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jadwal rutin ditambahkan.']);
+        Inertia::flash('bentrok', $ketersediaan->peminjamanBentrok($jadwal));
 
         return to_route('admin.jadwal-rutin.index');
     }

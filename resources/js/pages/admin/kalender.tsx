@@ -1,6 +1,7 @@
 import { Form, Head, router } from '@inertiajs/react';
 import KalenderController from '@/actions/App/Http/Controllers/Admin/KalenderController';
 import Heading from '@/components/heading';
+import { PeringatanBentrok } from '@/components/peringatan-bentrok';
 import { dariInputTanggal } from '@/lib/hari-kerja';
 import InputError from '@/components/input-error';
 import { Pilihan } from '@/components/pilihan';
@@ -77,6 +78,7 @@ export default function KalenderPage({ penutupan, libur, lab }: Props) {
                     title="Penutupan & Hari Libur"
                     description="Pada tanggal-tanggal ini lab tampil Ditutup bagi mahasiswa."
                 />
+                <PeringatanBentrok />
                 <div className="grid gap-8 lg:grid-cols-2">
                     <section className="space-y-4">
                         <Heading

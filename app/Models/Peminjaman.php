@@ -27,8 +27,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $alasan_batal
  * @property bool|null $dibatalkan_dengan_sanksi
  * @property Carbon|null $pembatalan_diajukan_pada
+ * @property bool $dibatalkan_oleh_admin
+ * @property Carbon|null $selesai_pada
+ * @property Carbon|null $tidak_hadir_pada
  */
-#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status', 'alasan_tolak', 'ditinjau_pada', 'disetujui_pada', 'ditolak_pada', 'dibatalkan_pada', 'kedaluwarsa_pada', 'alasan_batal', 'dibatalkan_dengan_sanksi', 'pembatalan_diajukan_pada'])]
+#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status', 'alasan_tolak', 'ditinjau_pada', 'disetujui_pada', 'ditolak_pada', 'dibatalkan_pada', 'kedaluwarsa_pada', 'alasan_batal', 'dibatalkan_dengan_sanksi', 'pembatalan_diajukan_pada', 'dibatalkan_oleh_admin', 'selesai_pada', 'tidak_hadir_pada'])]
 class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
@@ -45,6 +48,9 @@ class Peminjaman extends Model
             'kedaluwarsa_pada' => 'datetime',
             'pembatalan_diajukan_pada' => 'datetime',
             'dibatalkan_dengan_sanksi' => 'boolean',
+            'dibatalkan_oleh_admin' => 'boolean',
+            'selesai_pada' => 'datetime',
+            'tidak_hadir_pada' => 'datetime',
         ];
     }
 
@@ -76,5 +82,11 @@ class Peminjaman extends Model
     public function mulaiPada(): CarbonImmutable
     {
         return CarbonImmutable::parse($this->tanggal->toDateString().' '.$this->sesi->min('jam_mulai'));
+    }
+
+    /** Waktu sesi terakhirnya berakhir (WIB). */
+    public function berakhirPada(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->tanggal->toDateString().' '.$this->sesi->max('jam_selesai'));
     }
 }

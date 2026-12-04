@@ -60,6 +60,14 @@ class PengajuanController extends Controller
         return $this->selesai('Pengajuan ditolak.');
     }
 
+    public function batalkan(Request $request, Peminjaman $peminjaman, AlurStatus $alur): RedirectResponse
+    {
+        $data = $request->validate(['alasan' => ['required', 'string', 'max:1000']], ['alasan.required' => 'Alasan pembatalan wajib diisi.']);
+        $alur->batalkanOlehAdmin($peminjaman, $data['alasan']);
+
+        return $this->selesai('Peminjaman dibatalkan tanpa sanksi.');
+    }
+
     private function selesai(string $pesan): RedirectResponse
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => $pesan]);

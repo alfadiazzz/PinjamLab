@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\HariIniController;
 use App\Http\Controllers\Admin\JadwalRutinController;
 use App\Http\Controllers\Admin\KalenderController;
 use App\Http\Controllers\Admin\LabController;
@@ -48,6 +49,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('pengajuan/{peminjaman}/tinjau', [AdminPengajuanController::class, 'tinjau'])->name('pengajuan.tinjau');
     Route::post('pengajuan/{peminjaman}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
     Route::post('pengajuan/{peminjaman}/tolak', [AdminPengajuanController::class, 'tolak'])->name('pengajuan.tolak');
+    Route::post('pengajuan/{peminjaman}/batalkan', [AdminPengajuanController::class, 'batalkan'])->name('pengajuan.batalkan');
+
+    Route::get('hari-ini', [HariIniController::class, 'index'])->name('hari-ini');
+    Route::post('hari-ini/{peminjaman}/selesai', [HariIniController::class, 'selesai'])->name('hari-ini.selesai');
+    Route::post('hari-ini/{peminjaman}/tidak-hadir', [HariIniController::class, 'tidakHadir'])->name('hari-ini.tidak-hadir');
 
     Route::get('pembatalan', [PembatalanController::class, 'index'])->name('pembatalan.index');
     Route::post('pembatalan/{peminjaman}/konfirmasi', [PembatalanController::class, 'konfirmasi'])->name('pembatalan.konfirmasi');

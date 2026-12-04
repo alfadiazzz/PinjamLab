@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HariLibur;
 use App\Models\Lab;
 use App\Models\PenutupanLab;
+use App\Services\KetersediaanSesi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,15 +25,16 @@ class KalenderController extends Controller
         ]);
     }
 
-    public function storePenutupan(Request $request): RedirectResponse
+    public function storePenutupan(Request $request, KetersediaanSesi $ketersediaan): RedirectResponse
     {
-        PenutupanLab::create($request->validate([
+        $penutupan = PenutupanLab::create($request->validate([
             'lab_id' => ['required', 'integer', 'exists:labs,id'],
             'tanggal' => ['required', 'date', Rule::unique('penutupan_lab')->where('lab_id', $request->integer('lab_id'))],
             'alasan' => ['required', 'string', 'max:255'],
         ], ['tanggal.unique' => 'Lab ini sudah ditutup pada tanggal itu.']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Penutupan lab dicatat.']);
+        Inertia::flash('bentrok', $ketersediaan->peminjamanBentrok($penutupan));
 
         return to_route('admin.kalender.index');
     }
@@ -46,14 +48,15 @@ class KalenderController extends Controller
         return back();
     }
 
-    public function storeLibur(Request $request): RedirectResponse
+    public function storeLibur(Request $request, KetersediaanSesi $ketersediaan): RedirectResponse
     {
-        HariLibur::create($request->validate([
+        $libur = HariLibur::create($request->validate([
             'tanggal' => ['required', 'date', 'unique:hari_libur,tanggal'],
             'keterangan' => ['required', 'string', 'max:255'],
         ], ['tanggal.unique' => 'Tanggal ini sudah tercatat sebagai hari libur.']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Hari libur dicatat.']);
+        Inertia::flash('bentrok', $ketersediaan->peminjamanBentrok($libur));
 
         return to_route('admin.kalender.index');
     }
