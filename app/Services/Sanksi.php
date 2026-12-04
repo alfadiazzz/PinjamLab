@@ -31,6 +31,8 @@ class Sanksi
             }
 
             $user->notify(new AkunDiblokir($alasan));
+            // Objek pemanggil ikut tahu tanggal berakhirnya, seperti di cabutBlokir.
+            $mahasiswa->forceFill(['diblokir_sampai' => $user->diblokir_sampai])->syncOriginalAttribute('diblokir_sampai');
 
             return $riwayat;
         });

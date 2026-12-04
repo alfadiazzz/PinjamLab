@@ -141,7 +141,7 @@ class PengajuanPeminjaman
     {
         $maks = $this->pengaturan->maksPengajuanAktif();
 
-        if ($this->aktif()->where('pengaju_id', $pengaju->id)->count() >= $maks) {
+        if ($this->jumlahAktif($pengaju) >= $maks) {
             throw ValidationException::withMessages(['pengaju' => "Kamu sudah punya {$maks} pengajuan aktif. Tunggu salah satunya selesai."]);
         }
     }
@@ -186,6 +186,12 @@ class PengajuanPeminjaman
         }
 
         return $anggota;
+    }
+
+    /** Pengajuan yang dihitung ke batas aktif; hanya sebagai pengaju. */
+    public function jumlahAktif(User $pengaju): int
+    {
+        return $this->aktif()->where('pengaju_id', $pengaju->id)->count();
     }
 
     /** @return Builder<Peminjaman> */

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PembatalanController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SesiController;
+use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\GantiPasswordController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
@@ -22,7 +23,7 @@ Route::get('/', fn (Pengaturan $pengaturan) => Inertia::render('welcome', [
 ]))->name('home');
 
 Route::middleware('auth')->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', BerandaController::class)->name('dashboard');
     Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
     Route::post('notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
