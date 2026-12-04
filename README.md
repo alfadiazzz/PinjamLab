@@ -71,6 +71,8 @@ Tes berjalan di database MariaDB `pinjamlab_test`, jadi server database harus me
 php artisan test
 ```
 
+Dokumentasi teknis per fitur ada di folder [`docs/`](docs/README.md).
+
 ## Struktur penting
 
 | Lokasi                       | Isi                                                                                                             |
