@@ -41,13 +41,17 @@ class PengajuanPeminjaman
     {
         $this->cekTanggal($tanggal);
         $sesi = $this->cekSesi($lab, $tanggal, $sesiIds);
-        $this->cekBatasAktif($pengaju);
+        $this->cekBatasAktif($pengaju); // cek awal supaya pesan cepat; yang mengikat ada di dalam transaksi
         $anggota = $this->cekAnggota($pengaju, $lab, $tanggal, $sesi, $nimAnggota);
 
         $path = null;
 
         try {
             return DB::transaction(function () use ($pengaju, $lab, $tanggal, $sesi, $keperluan, $anggota, $surat, &$path) {
+                // Kiriman bersamaan dari pengaju yang sama antre di sini, lalu menghitung ulang batasnya.
+                User::whereKey($pengaju->id)->lockForUpdate()->first();
+                $this->cekBatasAktif($pengaju);
+
                 $peminjaman = Peminjaman::create([
                     'pengaju_id' => $pengaju->id,
                     'lab_id' => $lab->id,

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\KetersediaanSesi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -127,6 +128,22 @@ test('pengaju dengan 2 pengajuan aktif ditolak; yang sudah lewat dan status angg
     ajukan(['tanggal' => '2026-12-17'])->assertSessionHasErrors('pengaju');
 
     expect(Peminjaman::where('pengaju_id', $this->pengaju->id)->count())->toBe(4);
+});
+
+test('pengajuan aktif yang masuk bersamaan tetap dibatasi', function () {
+    pengajuanLain($this->pengaju, '2026-12-14', StatusPeminjaman::Menunggu);
+
+    // Seolah kiriman lain milik pengaju yang sama selesai tepat sebelum kiriman ini mengunci akunnya.
+    User::retrieved(function (User $u) {
+        if ($u->is($this->pengaju) && DB::transactionLevel() > 0 && Peminjaman::count() === 1) {
+            pengajuanLain($this->pengaju, '2026-12-15', StatusPeminjaman::Menunggu);
+        }
+    });
+
+    ajukan()->assertSessionHasErrors('pengaju');
+    // Simulasinya berjalan di dalam transaksi yang sama, jadi ikut dibatalkan; yang penting tidak ada pengajuan ketiga.
+    expect(Peminjaman::where('pengaju_id', $this->pengaju->id)->count())->toBe(1)
+        ->and(KunciSesi::count())->toBe(0);
 });
 
 test('anggota yang diblokir, nonaktif, atau tidak terdaftar ditolak dengan NIM-nya', function () {
