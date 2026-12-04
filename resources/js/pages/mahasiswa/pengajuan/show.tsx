@@ -1,8 +1,16 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Check, FileText, XCircle } from 'lucide-react';
+import {
+    AlertTriangle,
+    ArrowLeft,
+    Check,
+    FileText,
+    XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 import { StatusPil } from '@/components/status-pil';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -19,7 +27,7 @@ import {
     waktu,
 } from '@/lib/peminjaman';
 import { cn } from '@/lib/utils';
-import { batal, index, surat } from '@/routes/pengajuan';
+import { ajukanPembatalan, batal, index, surat } from '@/routes/pengajuan';
 
 type Pengajuan = {
     id: number;
@@ -27,6 +35,9 @@ type Pengajuan = {
     keperluan: string;
     status: StatusPeminjaman;
     alasan_tolak: string | null;
+    alasan_batal: string | null;
+    dibatalkan_dengan_sanksi: boolean | null;
+    pembatalan_diajukan_pada: string | null;
     created_at: string;
     ditinjau_pada: string | null;
     disetujui_pada: string | null;
@@ -51,7 +62,10 @@ function tahapan(p: Pengajuan) {
     const berhenti: Partial<Record<StatusPeminjaman, [number, string | null]>> =
         {
             ditolak: [2, p.ditolak_pada],
-            dibatalkan: [p.ditinjau_pada ? 2 : 1, p.dibatalkan_pada],
+            dibatalkan: [
+                p.disetujui_pada ? 3 : p.ditinjau_pada ? 2 : 1,
+                p.dibatalkan_pada,
+            ],
             kedaluwarsa: [p.ditinjau_pada ? 2 : 1, p.kedaluwarsa_pada],
         };
     const capai: Record<string, number> = {
@@ -87,11 +101,17 @@ function tahapan(p: Pengajuan) {
 export default function DetailPengajuan({
     pengajuan: p,
     sayaPengaju,
+    blokirPembatalanHari,
+    bisaAjukanPembatalan,
 }: {
     pengajuan: Pengajuan;
     sayaPengaju: boolean;
+    blokirPembatalanHari: number;
+    bisaAjukanPembatalan: boolean;
 }) {
     const [konfirmasi, setKonfirmasi] = useState(false);
+    const [formBatal, setFormBatal] = useState(false);
+    const [setuju, setSetuju] = useState(false);
     const t = tahapan(p);
 
     return (
@@ -170,6 +190,18 @@ export default function DetailPengajuan({
                 {p.alasan_tolak && (
                     <p className="rounded-2xl bg-status-merah/10 p-4 text-sm text-status-merah">
                         <strong>Alasan penolakan:</strong> {p.alasan_tolak}
+                    </p>
+                )}
+
+                {p.alasan_batal && (
+                    <p className="rounded-2xl bg-status-kuning/10 p-4 text-sm">
+                        <strong>Alasan pembatalan:</strong> {p.alasan_batal}
+                        {p.status === 'pembatalan_diajukan' &&
+                            ' · Menunggu konfirmasi admin. Sesi tetap atas namamu sampai dikonfirmasi.'}
+                        {p.status === 'dibatalkan' &&
+                            (p.dibatalkan_dengan_sanksi
+                                ? ' · Dikonfirmasi dengan sanksi blokir.'
+                                : ' · Dikonfirmasi tanpa sanksi.')}
                     </p>
                 )}
 
@@ -261,7 +293,122 @@ export default function DetailPengajuan({
                         dibatalkan.
                     </p>
                 )}
+                {sayaPengaju && bisaAjukanPembatalan && (
+                    <div className="flex flex-col gap-2 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-navy/60">
+                            Membatalkan setelah disetujui berisiko blokir{' '}
+                            {blokirPembatalanHari} hari untuk semua anggota.
+                        </p>
+                        <Button
+                            variant="outline"
+                            className="text-status-merah"
+                            onClick={() => setFormBatal(true)}
+                        >
+                            Ajukan Pembatalan
+                        </Button>
+                    </div>
+                )}
             </div>
+
+            <Dialog open={formBatal} onOpenChange={setFormBatal}>
+                <DialogContent className="rounded-3xl sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Ajukan pembatalan</DialogTitle>
+                        <DialogDescription>
+                            Pengajuan ini sudah disetujui. Admin akan
+                            mengonfirmasi pembatalannya.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <p className="flex gap-2 rounded-2xl bg-status-merah/10 p-3 text-sm text-status-merah">
+                        <AlertTriangle className="size-4 shrink-0 translate-y-0.5" />
+                        Kamu dan semua anggota akan diblokir{' '}
+                        {blokirPembatalanHari} hari, kecuali admin membebaskan
+                        karena alasan darurat.
+                    </p>
+                    <Form
+                        {...ajukanPembatalan.form(p.id)}
+                        onSuccess={() => setFormBatal(false)}
+                        className="space-y-4"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div>
+                                    <label
+                                        htmlFor="alasan"
+                                        className="mb-1 block text-sm font-semibold"
+                                    >
+                                        Alasan pembatalan
+                                    </label>
+                                    <textarea
+                                        id="alasan"
+                                        name="alasan"
+                                        rows={3}
+                                        required
+                                        className="w-full rounded-2xl border border-input bg-white px-4 py-2.5 text-sm"
+                                    />
+                                    <InputError message={errors.alasan} />
+                                </div>
+                                <div>
+                                    <p className="mb-1 text-sm font-semibold">
+                                        Penanggung jawab (semua anggota)
+                                    </p>
+                                    <ul className="space-y-1 rounded-2xl bg-krem/60 p-3 text-sm">
+                                        {p.anggota.map((a) => (
+                                            <li key={a.id}>
+                                                {a.name}{' '}
+                                                <span className="text-navy/60">
+                                                    · {a.nim}
+                                                </span>
+                                                <input
+                                                    type="hidden"
+                                                    name="penanggung_jawab[]"
+                                                    value={a.nim}
+                                                />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <InputError
+                                        message={errors.penanggung_jawab}
+                                    />
+                                </div>
+                                <label className="flex items-start gap-2 text-sm">
+                                    <Checkbox
+                                        name="setuju"
+                                        value="1"
+                                        checked={setuju}
+                                        onCheckedChange={(c) =>
+                                            setSetuju(c === true)
+                                        }
+                                    />
+                                    Semua anggota sudah tahu dan menerima
+                                    konsekuensi blokir.
+                                </label>
+                                <InputError message={errors.setuju} />
+                                {errors.status && (
+                                    <p className="text-sm text-status-merah">
+                                        {errors.status}
+                                    </p>
+                                )}
+                                <DialogFooter>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        onClick={() => setFormBatal(false)}
+                                    >
+                                        Kembali
+                                    </Button>
+                                    <Button
+                                        disabled={processing || !setuju}
+                                        className="bg-status-merah hover:bg-status-merah/90"
+                                    >
+                                        Kirim Pembatalan
+                                    </Button>
+                                </DialogFooter>
+                            </>
+                        )}
+                    </Form>
+                </DialogContent>
+            </Dialog>
 
             <Dialog open={konfirmasi} onOpenChange={setKonfirmasi}>
                 <DialogContent>

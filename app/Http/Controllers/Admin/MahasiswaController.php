@@ -6,6 +6,7 @@ use App\Enums\Peran;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ImporMahasiswa;
+use App\Services\Sanksi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ class MahasiswaController extends Controller
         return Inertia::render('admin/mahasiswa', [
             'mahasiswa' => (clone $mahasiswa)
                 ->orderBy('nim')
-                ->paginate(50, ['id', 'nim', 'name', 'email', 'aktif', 'wajib_ganti_password']),
+                ->paginate(50, ['id', 'nim', 'name', 'email', 'aktif', 'wajib_ganti_password', 'diblokir_sampai']),
             'ringkasan' => [
                 'total' => (clone $mahasiswa)->count(),
                 'aktif' => (clone $mahasiswa)->where('aktif', true)->count(),
@@ -65,6 +66,18 @@ class MahasiswaController extends Controller
         $user->forceFill($request->validate(['aktif' => ['required', 'boolean']]))->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $user->aktif ? "Akun {$user->nim} diaktifkan." : "Akun {$user->nim} dinonaktifkan."]);
+
+        return back();
+    }
+
+    public function cabutBlokir(Request $request, User $user, Sanksi $sanksi): RedirectResponse
+    {
+        abort_unless($user->peran === Peran::Mahasiswa, 404);
+
+        $data = $request->validate(['catatan' => ['required', 'string', 'max:1000']], ['catatan.required' => 'Catatan pencabutan wajib diisi.']);
+        $sanksi->cabutBlokir($user, $request->user(), $data['catatan']);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Blokir {$user->nim} dicabut."]);
 
         return back();
     }

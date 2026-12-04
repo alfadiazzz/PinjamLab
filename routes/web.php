@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\JadwalRutinController;
 use App\Http\Controllers\Admin\KalenderController;
 use App\Http\Controllers\Admin\LabController;
 use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\PembatalanController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SesiController;
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'mahasiswa'])->group(function () {
     Route::get('pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
     Route::get('pengajuan/{peminjaman}', [PengajuanController::class, 'show'])->whereNumber('peminjaman')->name('pengajuan.show');
     Route::post('pengajuan/{peminjaman}/batal', [PengajuanController::class, 'batal'])->name('pengajuan.batal');
+    Route::post('pengajuan/{peminjaman}/ajukan-pembatalan', [PengajuanController::class, 'ajukanPembatalan'])->name('pengajuan.ajukan-pembatalan');
 });
 
 Route::get('pengajuan/{peminjaman}/surat', [PengajuanController::class, 'surat'])->middleware('auth')->name('pengajuan.surat');
@@ -47,6 +49,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('pengajuan/{peminjaman}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
     Route::post('pengajuan/{peminjaman}/tolak', [AdminPengajuanController::class, 'tolak'])->name('pengajuan.tolak');
 
+    Route::get('pembatalan', [PembatalanController::class, 'index'])->name('pembatalan.index');
+    Route::post('pembatalan/{peminjaman}/konfirmasi', [PembatalanController::class, 'konfirmasi'])->name('pembatalan.konfirmasi');
+
     Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan.edit');
     Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
@@ -54,6 +59,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('mahasiswa/impor', [MahasiswaController::class, 'impor'])->name('mahasiswa.impor');
     Route::get('mahasiswa/password-awal/{token}', [MahasiswaController::class, 'passwordAwal'])->name('mahasiswa.password-awal');
     Route::patch('mahasiswa/{user}/status', [MahasiswaController::class, 'status'])->name('mahasiswa.status');
+    Route::post('mahasiswa/{user}/cabut-blokir', [MahasiswaController::class, 'cabutBlokir'])->name('mahasiswa.cabut-blokir');
     Route::post('mahasiswa/{user}/reset-password', [MahasiswaController::class, 'resetPassword'])->name('mahasiswa.reset-password');
 
     Route::resource('lab', LabController::class)->only(['index', 'store', 'update']);

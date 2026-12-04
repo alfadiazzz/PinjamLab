@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Peminjaman;
+use App\Models\RiwayatBlokir;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/** Blokir mahasiswa. Blokir bertumpuk memakai tanggal berakhir paling lambat. */
+class Sanksi
+{
+    public function blokir(User $mahasiswa, int $hari, string $alasan, ?Peminjaman $asal = null): RiwayatBlokir
+    {
+        return DB::transaction(function () use ($mahasiswa, $hari, $alasan, $asal) {
+            $user = User::lockForUpdate()->findOrFail($mahasiswa->id);
+            $sampai = now()->addDays($hari);
+
+            $riwayat = RiwayatBlokir::create([
+                'user_id' => $user->id,
+                'peminjaman_id' => $asal?->id,
+                'alasan' => $alasan,
+                'berlaku_sampai' => $sampai,
+            ]);
+
+            if (! $user->diblokir_sampai || $user->diblokir_sampai->lt($sampai)) {
+                $user->forceFill(['diblokir_sampai' => $sampai])->save();
+            }
+
+            return $riwayat;
+        });
+    }
+
+    public function cabutBlokir(User $mahasiswa, User $admin, string $catatan): void
+    {
+        if (trim($catatan) === '') {
+            throw ValidationException::withMessages(['catatan' => 'Catatan pencabutan wajib diisi.']);
+        }
+
+        DB::transaction(function () use ($mahasiswa, $admin, $catatan) {
+            RiwayatBlokir::where('user_id', $mahasiswa->id)
+                ->whereNull('dicabut_pada')
+                ->where('berlaku_sampai', '>', now())
+                ->update(['dicabut_oleh' => $admin->id, 'dicabut_pada' => now(), 'catatan_cabut' => trim($catatan)]);
+
+            $mahasiswa->forceFill(['diblokir_sampai' => null])->save();
+        });
+    }
+
+    public function sedangDiblokir(User $mahasiswa): bool
+    {
+        return (bool) $mahasiswa->diblokir_sampai?->isFuture();
+    }
+}

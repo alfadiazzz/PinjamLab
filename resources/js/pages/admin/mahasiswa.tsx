@@ -33,6 +33,7 @@ type Mahasiswa = {
     email: string;
     aktif: boolean;
     wajib_ganti_password: boolean;
+    diblokir_sampai: string | null;
 };
 
 type Halaman = {
@@ -394,6 +395,19 @@ export default function MahasiswaPage({
                                 <StatusPil warna={m.aktif ? 'hijau' : 'merah'}>
                                     {m.aktif ? 'Aktif' : 'Nonaktif'}
                                 </StatusPil>
+                                {m.diblokir_sampai &&
+                                    new Date(m.diblokir_sampai) >
+                                        new Date() && (
+                                        <StatusPil warna="merah">
+                                            Diblokir s.d.{' '}
+                                            {new Date(
+                                                m.diblokir_sampai,
+                                            ).toLocaleDateString('id-ID', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                            })}
+                                        </StatusPil>
+                                    )}
                                 {m.wajib_ganti_password && (
                                     <StatusPil warna="kuning">
                                         Belum ganti password
@@ -420,6 +434,33 @@ export default function MahasiswaPage({
                                     >
                                         {m.aktif ? 'Nonaktifkan' : 'Aktifkan'}
                                     </Button>
+                                    {m.diblokir_sampai &&
+                                        new Date(m.diblokir_sampai) >
+                                            new Date() && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => {
+                                                    const catatan = prompt(
+                                                        `Catatan pencabutan blokir ${m.name} (${m.nim}):`,
+                                                    );
+
+                                                    if (catatan?.trim()) {
+                                                        router.post(
+                                                            MahasiswaController.cabutBlokir(
+                                                                m.id,
+                                                            ).url,
+                                                            { catatan },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        );
+                                                    }
+                                                }}
+                                            >
+                                                Cabut Blokir
+                                            </Button>
+                                        )}
                                     <Button
                                         size="sm"
                                         variant="outline"

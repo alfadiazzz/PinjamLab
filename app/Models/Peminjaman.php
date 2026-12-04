@@ -24,8 +24,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $ditolak_pada
  * @property Carbon|null $dibatalkan_pada
  * @property Carbon|null $kedaluwarsa_pada
+ * @property string|null $alasan_batal
+ * @property bool|null $dibatalkan_dengan_sanksi
+ * @property Carbon|null $pembatalan_diajukan_pada
  */
-#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status', 'alasan_tolak', 'ditinjau_pada', 'disetujui_pada', 'ditolak_pada', 'dibatalkan_pada', 'kedaluwarsa_pada'])]
+#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status', 'alasan_tolak', 'ditinjau_pada', 'disetujui_pada', 'ditolak_pada', 'dibatalkan_pada', 'kedaluwarsa_pada', 'alasan_batal', 'dibatalkan_dengan_sanksi', 'pembatalan_diajukan_pada'])]
 class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
@@ -40,6 +43,8 @@ class Peminjaman extends Model
             'ditolak_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
             'kedaluwarsa_pada' => 'datetime',
+            'pembatalan_diajukan_pada' => 'datetime',
+            'dibatalkan_dengan_sanksi' => 'boolean',
         ];
     }
 

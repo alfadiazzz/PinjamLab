@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AlurStatus
 {
+    public function __construct(private Sanksi $sanksi, private Pengaturan $pengaturan) {}
+
     public function tinjau(Peminjaman $peminjaman): Peminjaman
     {
         return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu], StatusPeminjaman::Ditinjau, ['ditinjau_pada' => now()]);
@@ -43,6 +45,44 @@ class AlurStatus
         abort_unless($peminjaman->pengaju_id === $oleh->id, 403);
 
         return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu], StatusPeminjaman::Dibatalkan, ['dibatalkan_pada' => now()]);
+    }
+
+    /** Disetujui → Pembatalan diajukan. Kunci tetap dipegang sampai admin mengonfirmasi. */
+    public function ajukanPembatalan(Peminjaman $peminjaman, User $oleh, string $alasan): Peminjaman
+    {
+        abort_unless($peminjaman->pengaju_id === $oleh->id, 403);
+
+        if (trim($alasan) === '') {
+            throw ValidationException::withMessages(['alasan' => 'Alasan pembatalan wajib diisi.']);
+        }
+
+        return $this->pindah($peminjaman, [StatusPeminjaman::Disetujui], StatusPeminjaman::PembatalanDiajukan, [
+            'alasan_batal' => trim($alasan),
+            'pembatalan_diajukan_pada' => now(),
+        ], function (Peminjaman $p) {
+            if ($p->mulaiPada()->lte(now())) {
+                throw ValidationException::withMessages(['status' => 'Sesi pertama sudah dimulai, jadi pembatalan tidak bisa diajukan lagi.']);
+            }
+        });
+    }
+
+    /** Pembatalan diajukan → Dibatalkan; dengan sanksi, pengaju dan semua anggota diblokir. */
+    public function konfirmasiPembatalan(Peminjaman $peminjaman, bool $denganSanksi): Peminjaman
+    {
+        return $this->pindah($peminjaman, [StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
+            'dibatalkan_pada' => now(),
+            'dibatalkan_dengan_sanksi' => $denganSanksi,
+        ], function (Peminjaman $p) use ($denganSanksi) {
+            if (! $denganSanksi) {
+                return;
+            }
+
+            $hari = $this->pengaturan->blokirPembatalanHari();
+
+            foreach ($p->anggota as $anggota) {
+                $this->sanksi->blokir($anggota, $hari, "Membatalkan peminjaman #{$p->id} yang sudah disetujui.", $p);
+            }
+        });
     }
 
     public function kedaluwarsakan(Peminjaman $peminjaman): Peminjaman

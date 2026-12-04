@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Enums\Peran;
+use App\Enums\StatusPeminjaman;
 use App\Http\Controllers\Controller;
 use App\Models\Lab;
 use App\Models\Peminjaman;
@@ -14,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -33,7 +35,7 @@ class PengajuanController extends Controller
         ]);
     }
 
-    public function show(Request $request, Peminjaman $peminjaman): Response
+    public function show(Request $request, Peminjaman $peminjaman, Pengaturan $pengaturan): Response
     {
         $user = $request->user();
         abort_unless($peminjaman->pengaju_id === $user->id || $peminjaman->anggota()->whereKey($user->id)->exists(), 403);
@@ -41,7 +43,37 @@ class PengajuanController extends Controller
         return Inertia::render('mahasiswa/pengajuan/show', [
             'pengajuan' => $peminjaman->load(['lab:id,nama', 'sesi:id,nama,jam_mulai,jam_selesai', 'anggota:id,nim,name']),
             'sayaPengaju' => $peminjaman->pengaju_id === $user->id,
+            'blokirPembatalanHari' => $pengaturan->blokirPembatalanHari(),
+            'bisaAjukanPembatalan' => $peminjaman->status === StatusPeminjaman::Disetujui && $peminjaman->mulaiPada()->isFuture(),
         ]);
+    }
+
+    public function ajukanPembatalan(Request $request, Peminjaman $peminjaman, AlurStatus $alur): RedirectResponse
+    {
+        abort_unless($peminjaman->pengaju_id === $request->user()->id, 403);
+
+        $data = $request->validate([
+            'alasan' => ['required', 'string', 'max:1000'],
+            'penanggung_jawab' => ['required', 'array'],
+            'penanggung_jawab.*' => ['string'],
+            'setuju' => ['accepted'],
+        ], [
+            'alasan.required' => 'Alasan pembatalan wajib diisi.',
+            'setuju.accepted' => 'Centang persetujuan bahwa semua anggota sudah tahu konsekuensinya.',
+        ]);
+
+        // Penanggung jawab selalu = semua anggota; kiriman yang berbeda berarti ada yang mencoba mengubahnya.
+        $anggota = $peminjaman->anggota()->pluck('nim')->sort()->values()->all();
+        $dikirim = $request->collect('penanggung_jawab')->unique()->sort()->values()->all();
+        if ($anggota !== $dikirim) {
+            throw ValidationException::withMessages(['penanggung_jawab' => 'Penanggung jawab harus seluruh anggota dan tidak bisa diubah.']);
+        }
+
+        $alur->ajukanPembatalan($peminjaman, $request->user(), $data['alasan']);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pembatalan diajukan. Sesi tetap atas namamu sampai admin mengonfirmasi.']);
+
+        return back();
     }
 
     public function batal(Request $request, Peminjaman $peminjaman, AlurStatus $alur): RedirectResponse

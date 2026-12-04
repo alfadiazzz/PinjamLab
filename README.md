@@ -21,6 +21,7 @@ Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir d
 - **Jadwal Lab** untuk mahasiswa: status setiap sesi per minggu (Kosong, Diajukan, Dipinjam, Terpakai, Ditutup) tanpa menampilkan siapa peminjamnya.
 - **Pengajuan peminjaman**: pilih 1–3 sesi berurutan langsung di jadwal, isi keperluan, anggota (NIM), dan surat BEM. Sesi terkunci saat itu juga; kiriman bersamaan untuk sesi yang sama hanya satu yang berhasil. Surat disimpan privat dan hanya bisa diunduh admin dan pengajunya.
 - **Alur persetujuan**: admin wajib Tinjau dulu, lalu Setujui atau Tolak (dengan alasan). Mahasiswa memantau status di halaman Pengajuan Saya dan bisa membatalkan selama masih Menunggu. Pengajuan yang belum diputuskan otomatis Kedaluwarsa tepat saat sesi pertamanya dimulai (WIB), lewat penjadwal Laravel.
+- **Pembatalan dan sanksi**: pembatalan setelah disetujui memakai form alasan dengan seluruh anggota sebagai penanggung jawab; setelah admin mengonfirmasi, pengaju dan anggota diblokir 14 hari (admin boleh membebaskan untuk alasan darurat). Blokir bertumpuk memakai tanggal berakhir paling lambat, tercatat di riwayat, dan bisa dicabut admin dengan catatan.
 
 **Sedang dikerjakan**
 
@@ -74,10 +75,10 @@ php artisan test
 
 ## Struktur penting
 
-| Lokasi                       | Isi                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, PengajuanPeminjaman, AlurStatus, ImporMahasiswa |
-| `app/Http/Controllers/Admin` | Halaman admin                                                                                           |
-| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                                                 |
-| `resources/js/pages`         | Halaman React (landing, auth, admin)                                                                    |
-| `tests/Feature`              | Tes per fitur                                                                                           |
+| Lokasi                       | Isi                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, PengajuanPeminjaman, AlurStatus, Sanksi, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin                                                                                                   |
+| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                                                         |
+| `resources/js/pages`         | Halaman React (landing, auth, admin)                                                                            |
+| `tests/Feature`              | Tes per fitur                                                                                                   |

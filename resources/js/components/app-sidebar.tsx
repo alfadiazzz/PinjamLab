@@ -3,6 +3,7 @@ import {
     CalendarDays,
     CalendarOff,
     ClipboardList,
+    ClipboardX,
     Clock,
     LayoutGrid,
     Monitor,
@@ -26,6 +27,7 @@ import { index as jadwalRutin } from '@/routes/admin/jadwal-rutin';
 import { index as kalender } from '@/routes/admin/kalender';
 import { index as lab } from '@/routes/admin/lab';
 import { index as mahasiswa } from '@/routes/admin/mahasiswa';
+import { index as pembatalan } from '@/routes/admin/pembatalan';
 import { index as pengajuan } from '@/routes/admin/pengajuan';
 import { edit as pengaturan } from '@/routes/admin/pengaturan';
 import { index as sesi } from '@/routes/admin/sesi';
@@ -44,6 +46,11 @@ const adminNavItems: NavItem[] = [
         title: 'Pengajuan',
         href: pengajuan(),
         icon: ClipboardList,
+    },
+    {
+        title: 'Pembatalan',
+        href: pembatalan(),
+        icon: ClipboardX,
     },
     {
         title: 'Mahasiswa',
