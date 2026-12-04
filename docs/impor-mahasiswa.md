@@ -6,12 +6,12 @@ Menu **Mahasiswa → Impor Data**. Diproses oleh `App\Services\ImporMahasiswa`, 
 
 `.csv` (pemisah koma atau titik koma) atau `.xlsx`, dengan baris judul:
 
-| Kolom | Wajib | Aturan |
-| --- | --- | --- |
-| `nim` | ya | maks. 30 karakter, tidak boleh dobel di file yang sama |
-| `nama` | ya | maks. 255 karakter |
-| `email` | ya | format email |
-| `password` | tidak | kosong = dibuatkan password acak 10 karakter |
+| Kolom      | Wajib | Aturan                                                 |
+| ---------- | ----- | ------------------------------------------------------ |
+| `nim`      | ya    | maks. 30 karakter, tidak boleh dobel di file yang sama |
+| `nama`     | ya    | maks. 255 karakter                                     |
+| `email`    | ya    | format email                                           |
+| `password` | tidak | kosong = dibuatkan password acak 10 karakter           |
 
 Contoh:
 

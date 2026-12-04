@@ -9,15 +9,15 @@ Layanan `App\Services\HariKerja` menentukan rentang tanggal yang boleh dipilih.
 
 Mengajukan **Senin, 30 November 2026**:
 
-| Hitungan | Tanggal |
-| --- | --- |
-| 1 | Selasa, 1 Des |
-| 2 | Rabu, 2 Des |
-| 3 | Kamis, 3 Des |
-| 4 | Jumat, 4 Des |
-| — | Sabtu–Minggu dilewati |
-| 5 | Senin, 7 Des |
-| 6 | Selasa, 8 Des |
-| 7 | **Rabu, 9 Des** ← paling cepat |
+| Hitungan | Tanggal                        |
+| -------- | ------------------------------ |
+| 1        | Selasa, 1 Des                  |
+| 2        | Rabu, 2 Des                    |
+| 3        | Kamis, 3 Des                   |
+| 4        | Jumat, 4 Des                   |
+| —        | Sabtu–Minggu dilewati          |
+| 5        | Senin, 7 Des                   |
+| 6        | Selasa, 8 Des                  |
+| 7        | **Rabu, 9 Des** ← paling cepat |
 
 Kalau ada hari libur di tengah rentang itu, tanggal paling cepat mundur satu hari kerja lagi.
