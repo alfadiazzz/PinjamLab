@@ -20,10 +20,11 @@ Saat ini peminjam harus datang ke lab, memindai barcode, lalu mengisi formulir d
 - Layanan **HariKerja**: menghitung tanggal pemakaian paling cepat (hari kerja, tanpa libur) dan paling jauh.
 - **Jadwal Lab** untuk mahasiswa: status setiap sesi per minggu (Kosong, Diajukan, Dipinjam, Terpakai, Ditutup) tanpa menampilkan siapa peminjamnya.
 - **Pengajuan peminjaman**: pilih 1–3 sesi berurutan langsung di jadwal, isi keperluan, anggota (NIM), dan surat BEM. Sesi terkunci saat itu juga; kiriman bersamaan untuk sesi yang sama hanya satu yang berhasil. Surat disimpan privat dan hanya bisa diunduh admin dan pengajunya.
+- **Alur persetujuan**: admin wajib Tinjau dulu, lalu Setujui atau Tolak (dengan alasan). Mahasiswa memantau status di halaman Pengajuan Saya dan bisa membatalkan selama masih Menunggu. Pengajuan yang belum diputuskan otomatis Kedaluwarsa tepat saat sesi pertamanya dimulai (WIB), lewat penjadwal Laravel.
 
 **Sedang dikerjakan**
 
-- Alur persetujuan, kedaluwarsa otomatis, pembatalan, dan sanksi blokir
+- Pembatalan setelah disetujui dan sanksi blokir
 - Peminjaman hari ini, notifikasi di dalam web, dan beranda
 
 ## Teknologi
@@ -57,6 +58,8 @@ composer run dev
 
 Buka alamat yang ditampilkan `composer run dev`.
 
+Kedaluwarsa otomatis memakai penjadwal Laravel. Di komputer sendiri jalankan `php artisan schedule:work`; di server pasang cron `* * * * * php artisan schedule:run`.
+
 ### Akun admin awal
 
 Seeder membuat satu akun admin dari nilai `ADMIN_NIM` dan `ADMIN_PASSWORD` di `.env`. Password ini wajib diganti saat login pertama. Akun mahasiswa dibuat lewat menu **Mahasiswa → Impor Data**.
@@ -71,10 +74,10 @@ php artisan test
 
 ## Struktur penting
 
-| Lokasi                       | Isi                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, PengajuanPeminjaman, ImporMahasiswa |
-| `app/Http/Controllers/Admin` | Halaman admin                                                                               |
-| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                                     |
-| `resources/js/pages`         | Halaman React (landing, auth, admin)                                                        |
-| `tests/Feature`              | Tes per fitur                                                                               |
+| Lokasi                       | Isi                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `app/Services`               | Aturan bisnis: Pengaturan, HariKerja, KetersediaanSesi, PengajuanPeminjaman, AlurStatus, ImporMahasiswa |
+| `app/Http/Controllers/Admin` | Halaman admin                                                                                           |
+| `app/Http/Middleware`        | Peran, akun aktif, wajib ganti password                                                                 |
+| `resources/js/pages`         | Halaman React (landing, auth, admin)                                                                    |
+| `tests/Feature`              | Tes per fitur                                                                                           |

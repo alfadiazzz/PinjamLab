@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\JadwalRutinController;
 use App\Http\Controllers\Admin\KalenderController;
 use App\Http\Controllers\Admin\LabController;
 use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\SesiController;
 use App\Http\Controllers\GantiPasswordController;
@@ -32,11 +33,20 @@ Route::middleware(['auth', 'mahasiswa'])->group(function () {
     Route::get('jadwal', JadwalController::class)->name('jadwal');
     Route::get('pengajuan/buat', [PengajuanController::class, 'create'])->name('pengajuan.create');
     Route::post('pengajuan', [PengajuanController::class, 'store'])->middleware('throttle:10,1')->name('pengajuan.store');
+    Route::get('pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
+    Route::get('pengajuan/{peminjaman}', [PengajuanController::class, 'show'])->whereNumber('peminjaman')->name('pengajuan.show');
+    Route::post('pengajuan/{peminjaman}/batal', [PengajuanController::class, 'batal'])->name('pengajuan.batal');
 });
 
 Route::get('pengajuan/{peminjaman}/surat', [PengajuanController::class, 'surat'])->middleware('auth')->name('pengajuan.surat');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan.index');
+    Route::get('pengajuan/{peminjaman}', [AdminPengajuanController::class, 'show'])->name('pengajuan.show');
+    Route::post('pengajuan/{peminjaman}/tinjau', [AdminPengajuanController::class, 'tinjau'])->name('pengajuan.tinjau');
+    Route::post('pengajuan/{peminjaman}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
+    Route::post('pengajuan/{peminjaman}/tolak', [AdminPengajuanController::class, 'tolak'])->name('pengajuan.tolak');
+
     Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan.edit');
     Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 

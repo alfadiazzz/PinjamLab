@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     CalendarDays,
     CalendarOff,
+    ClipboardList,
     Clock,
     LayoutGrid,
     Monitor,
@@ -25,6 +26,7 @@ import { index as jadwalRutin } from '@/routes/admin/jadwal-rutin';
 import { index as kalender } from '@/routes/admin/kalender';
 import { index as lab } from '@/routes/admin/lab';
 import { index as mahasiswa } from '@/routes/admin/mahasiswa';
+import { index as pengajuan } from '@/routes/admin/pengajuan';
 import { edit as pengaturan } from '@/routes/admin/pengaturan';
 import { index as sesi } from '@/routes/admin/sesi';
 import type { Auth, NavItem } from '@/types';
@@ -38,6 +40,11 @@ const mainNavItems: NavItem[] = [
 ];
 
 const adminNavItems: NavItem[] = [
+    {
+        title: 'Pengajuan',
+        href: pengajuan(),
+        icon: ClipboardList,
+    },
     {
         title: 'Mahasiswa',
         href: mahasiswa(),

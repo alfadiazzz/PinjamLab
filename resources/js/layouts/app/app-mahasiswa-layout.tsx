@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, ChevronDown, Home } from 'lucide-react';
+import { CalendarDays, ChevronDown, ClipboardList, Home } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
     DropdownMenu,
@@ -10,12 +10,14 @@ import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, jadwal } from '@/routes';
+import { index as pengajuan } from '@/routes/pengajuan';
 import type { Auth } from '@/types';
 
-// Pengajuan & Notifikasi menyusul di Tugas 7 dan 11.
+// Notifikasi menyusul di Tugas 11.
 const MENU = [
     { judul: 'Beranda', href: dashboard(), ikon: Home },
     { judul: 'Jadwal Lab', href: jadwal(), ikon: CalendarDays },
+    { judul: 'Pengajuan', href: pengajuan(), ikon: ClipboardList },
 ];
 
 /** Kerangka halaman mahasiswa: navbar pil mengambang, adegan 3D samar di header, bottom nav di HP. */
@@ -25,7 +27,7 @@ export default function AppMahasiswaLayout({
     children: ReactNode;
 }) {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <div className="relative min-h-svh bg-krem text-navy">
@@ -57,7 +59,7 @@ export default function AppMahasiswaLayout({
                                 href={m.href}
                                 className={cn(
                                     'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
-                                    isCurrentUrl(m.href)
+                                    isCurrentOrParentUrl(m.href)
                                         ? 'bg-biru text-white shadow-sm'
                                         : 'text-navy/70 hover:bg-white hover:text-navy',
                                 )}
@@ -100,7 +102,7 @@ export default function AppMahasiswaLayout({
                         href={m.href}
                         className={cn(
                             'flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold',
-                            isCurrentUrl(m.href)
+                            isCurrentOrParentUrl(m.href)
                                 ? 'bg-biru text-white'
                                 : 'text-navy/60',
                         )}

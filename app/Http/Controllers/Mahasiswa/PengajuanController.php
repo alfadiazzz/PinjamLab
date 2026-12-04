@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lab;
 use App\Models\Peminjaman;
 use App\Models\Sesi;
+use App\Services\AlurStatus;
 use App\Services\PengajuanPeminjaman;
 use App\Services\Pengaturan;
 use Carbon\CarbonImmutable;
@@ -19,6 +20,39 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PengajuanController extends Controller
 {
+    /** Riwayat pengajuan: sebagai pengaju maupun anggota. */
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('mahasiswa/pengajuan/index', [
+            'pengajuan' => Peminjaman::with(['lab:id,nama', 'sesi:id,nama,jam_mulai,jam_selesai'])
+                ->where(fn ($q) => $q->where('pengaju_id', $user->id)->orWhereHas('anggota', fn ($a) => $a->whereKey($user->id)))
+                ->latest('id')
+                ->get(['id', 'pengaju_id', 'lab_id', 'tanggal', 'status', 'created_at']),
+        ]);
+    }
+
+    public function show(Request $request, Peminjaman $peminjaman): Response
+    {
+        $user = $request->user();
+        abort_unless($peminjaman->pengaju_id === $user->id || $peminjaman->anggota()->whereKey($user->id)->exists(), 403);
+
+        return Inertia::render('mahasiswa/pengajuan/show', [
+            'pengajuan' => $peminjaman->load(['lab:id,nama', 'sesi:id,nama,jam_mulai,jam_selesai', 'anggota:id,nim,name']),
+            'sayaPengaju' => $peminjaman->pengaju_id === $user->id,
+        ]);
+    }
+
+    public function batal(Request $request, Peminjaman $peminjaman, AlurStatus $alur): RedirectResponse
+    {
+        $alur->batalkanOlehMahasiswa($peminjaman, $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengajuan dibatalkan dan sesinya dibuka kembali.']);
+
+        return back();
+    }
+
     /** Form pengajuan untuk lab, tanggal, dan sesi yang dipilih di halaman jadwal. */
     public function create(Request $request, Pengaturan $pengaturan): Response|RedirectResponse
     {
@@ -62,7 +96,7 @@ class PengajuanController extends Controller
 
         $lab = Lab::where('aktif', true)->findOrFail($request->integer('lab_id'));
 
-        $pengajuan->ajukan(
+        $peminjaman = $pengajuan->ajukan(
             $request->user(),
             $lab,
             CarbonImmutable::parse($data['tanggal']),
@@ -74,7 +108,7 @@ class PengajuanController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Pengajuan terkirim. Sesimu sudah dikunci sambil menunggu ditinjau admin.']);
 
-        return to_route('jadwal', ['lab' => $lab->id, 'minggu' => $data['tanggal']]);
+        return to_route('pengajuan.show', $peminjaman);
     }
 
     /** Surat BEM hanya untuk pengajunya dan admin. */

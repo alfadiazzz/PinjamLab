@@ -23,7 +23,7 @@ class JadwalRutin extends Model
 
     protected function casts(): array
     {
-        return ['hari' => 'integer', 'berlaku_mulai' => 'date', 'berlaku_sampai' => 'date'];
+        return ['hari' => 'integer', 'berlaku_mulai' => 'date:Y-m-d', 'berlaku_sampai' => 'date:Y-m-d'];
     }
 
     /** @return BelongsTo<Lab, $this> */

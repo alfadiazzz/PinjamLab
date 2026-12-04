@@ -1,6 +1,7 @@
 import { Form, Head, router } from '@inertiajs/react';
 import KalenderController from '@/actions/App/Http/Controllers/Admin/KalenderController';
 import Heading from '@/components/heading';
+import { dariInputTanggal } from '@/lib/hari-kerja';
 import InputError from '@/components/input-error';
 import { Pilihan } from '@/components/pilihan';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ type Props = {
 };
 
 const tanggal = (t: string) =>
-    new Date(t).toLocaleDateString('id-ID', {
+    dariInputTanggal(t).toLocaleDateString('id-ID', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',

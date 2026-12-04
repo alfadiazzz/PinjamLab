@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\StatusPeminjaman;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,15 +18,29 @@ use Illuminate\Support\Carbon;
  * @property string $keperluan
  * @property string|null $surat_path
  * @property StatusPeminjaman $status
+ * @property string|null $alasan_tolak
+ * @property Carbon|null $ditinjau_pada
+ * @property Carbon|null $disetujui_pada
+ * @property Carbon|null $ditolak_pada
+ * @property Carbon|null $dibatalkan_pada
+ * @property Carbon|null $kedaluwarsa_pada
  */
-#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status'])]
+#[Fillable(['pengaju_id', 'lab_id', 'tanggal', 'keperluan', 'surat_path', 'status', 'alasan_tolak', 'ditinjau_pada', 'disetujui_pada', 'ditolak_pada', 'dibatalkan_pada', 'kedaluwarsa_pada'])]
 class Peminjaman extends Model
 {
     protected $table = 'peminjaman';
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date', 'status' => StatusPeminjaman::class];
+        return [
+            'tanggal' => 'date:Y-m-d',
+            'status' => StatusPeminjaman::class,
+            'ditinjau_pada' => 'datetime',
+            'disetujui_pada' => 'datetime',
+            'ditolak_pada' => 'datetime',
+            'dibatalkan_pada' => 'datetime',
+            'kedaluwarsa_pada' => 'datetime',
+        ];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -50,5 +65,11 @@ class Peminjaman extends Model
     public function sesi(): BelongsToMany
     {
         return $this->belongsToMany(Sesi::class, 'peminjaman_sesi');
+    }
+
+    /** Waktu sesi pertama dimulai, menurut zona waktu aplikasi (WIB). */
+    public function mulaiPada(): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->tanggal->toDateString().' '.$this->sesi->min('jam_mulai'));
     }
 }

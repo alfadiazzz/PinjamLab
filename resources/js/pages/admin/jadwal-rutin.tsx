@@ -6,7 +6,7 @@ import { Pilihan } from '@/components/pilihan';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NAMA_HARI } from '@/lib/hari-kerja';
+import { dariInputTanggal, NAMA_HARI } from '@/lib/hari-kerja';
 import { index } from '@/routes/admin/jadwal-rutin';
 
 type Sesi = {
@@ -35,7 +35,7 @@ type Props = {
 const jam = (s: Sesi) =>
     `${s.jam_mulai.slice(0, 5)}–${s.jam_selesai.slice(0, 5)}`;
 const tanggal = (t: string) =>
-    new Date(t).toLocaleDateString('id-ID', {
+    dariInputTanggal(t).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
