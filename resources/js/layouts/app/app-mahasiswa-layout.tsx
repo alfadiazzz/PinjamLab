@@ -1,23 +1,35 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, ChevronDown, ClipboardList, Home } from 'lucide-react';
+import {
+    Bell,
+    CalendarDays,
+    ChevronDown,
+    ClipboardList,
+    Home,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Badge, LoncengNotifikasi } from '@/components/lonceng-notifikasi';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, jadwal } from '@/routes';
+import { index as notifikasi } from '@/routes/notifikasi';
 import { index as pengajuan } from '@/routes/pengajuan';
 import type { Auth } from '@/types';
 
-// Notifikasi menyusul di Tugas 11.
 const MENU = [
     { judul: 'Beranda', href: dashboard(), ikon: Home },
     { judul: 'Jadwal Lab', href: jadwal(), ikon: CalendarDays },
     { judul: 'Pengajuan', href: pengajuan(), ikon: ClipboardList },
+];
+// Di HP notifikasi menjadi menu keempat; di layar lebar berupa lonceng.
+const MENU_HP = [
+    ...MENU,
+    { judul: 'Notifikasi', href: notifikasi(), ikon: Bell },
 ];
 
 /** Kerangka halaman mahasiswa: navbar pil mengambang, adegan 3D samar di header, bottom nav di HP. */
@@ -26,7 +38,7 @@ export default function AppMahasiswaLayout({
 }: {
     children: ReactNode;
 }) {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, notifikasiBelumDibaca } = usePage<{ auth: Auth }>().props;
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
@@ -69,25 +81,28 @@ export default function AppMahasiswaLayout({
                         ))}
                     </nav>
 
-                    <DropdownMenu>
-                        <DropdownMenuTrigger className="flex items-center gap-2 rounded-full bg-krem py-1 pr-3 pl-1 text-left transition-colors hover:bg-langit/30">
-                            <span className="flex size-8 items-center justify-center rounded-full bg-biru-muda text-sm font-bold text-white">
-                                {auth.user.name.charAt(0)}
-                            </span>
-                            <span className="hidden flex-col leading-tight sm:flex">
-                                <span className="text-sm font-semibold">
-                                    {auth.user.name}
+                    <div className="flex items-center gap-2">
+                        <LoncengNotifikasi className="hidden bg-krem md:grid" />
+                        <DropdownMenu>
+                            <DropdownMenuTrigger className="flex items-center gap-2 rounded-full bg-krem py-1 pr-3 pl-1 text-left transition-colors hover:bg-langit/30">
+                                <span className="flex size-8 items-center justify-center rounded-full bg-biru-muda text-sm font-bold text-white">
+                                    {auth.user.name.charAt(0)}
                                 </span>
-                                <span className="text-xs text-navy/60">
-                                    {auth.user.nim}
+                                <span className="hidden flex-col leading-tight sm:flex">
+                                    <span className="text-sm font-semibold">
+                                        {auth.user.name}
+                                    </span>
+                                    <span className="text-xs text-navy/60">
+                                        {auth.user.nim}
+                                    </span>
                                 </span>
-                            </span>
-                            <ChevronDown className="size-4 text-navy/60" />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56" align="end">
-                            <UserMenuContent user={auth.user} />
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                                <ChevronDown className="size-4 text-navy/60" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-56" align="end">
+                                <UserMenuContent user={auth.user} />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
                 </div>
             </header>
 
@@ -96,12 +111,12 @@ export default function AppMahasiswaLayout({
             </main>
 
             <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full bg-white/95 p-1.5 shadow-float backdrop-blur-md md:hidden">
-                {MENU.map((m) => (
+                {MENU_HP.map((m) => (
                     <Link
                         key={m.judul}
                         href={m.href}
                         className={cn(
-                            'flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold',
+                            'relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold',
                             isCurrentOrParentUrl(m.href)
                                 ? 'bg-biru text-white'
                                 : 'text-navy/60',
@@ -109,6 +124,12 @@ export default function AppMahasiswaLayout({
                     >
                         <m.ikon className="size-5" />
                         {m.judul}
+                        {m.judul === 'Notifikasi' &&
+                            notifikasiBelumDibaca > 0 && (
+                                <span className="absolute top-0 right-1/4">
+                                    <Badge jumlah={notifikasiBelumDibaca} />
+                                </span>
+                            )}
                     </Link>
                 ))}
             </nav>

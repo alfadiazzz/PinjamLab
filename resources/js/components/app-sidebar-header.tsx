@@ -1,5 +1,6 @@
 import { CalendarDays } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { LoncengNotifikasi } from '@/components/lonceng-notifikasi';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -21,9 +22,12 @@ export function AppSidebarHeader({
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
-            <div className="hidden items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-biru-muda shadow-sm md:flex">
-                <CalendarDays className="size-4" />
-                <span>{hariIni}</span>
+            <div className="flex items-center gap-3">
+                <div className="hidden items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-biru-muda shadow-sm md:flex">
+                    <CalendarDays className="size-4" />
+                    <span>{hariIni}</span>
+                </div>
+                <LoncengNotifikasi />
             </div>
         </header>
     );

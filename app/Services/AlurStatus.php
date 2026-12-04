@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\Peran;
 use App\Enums\StatusPeminjaman;
 use App\Models\KunciSesi;
 use App\Models\Peminjaman;
 use App\Models\User;
+use App\Notifications\PembatalanBaru;
+use App\Notifications\StatusPengajuanBerubah;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -24,11 +28,11 @@ class AlurStatus
 
     public function setujui(Peminjaman $peminjaman): Peminjaman
     {
-        return $this->pindah($peminjaman, [StatusPeminjaman::Ditinjau], StatusPeminjaman::Disetujui, ['disetujui_pada' => now()], function (Peminjaman $p) {
+        return $this->kabariPengaju($this->pindah($peminjaman, [StatusPeminjaman::Ditinjau], StatusPeminjaman::Disetujui, ['disetujui_pada' => now()], function (Peminjaman $p) {
             if ($p->mulaiPada()->lte(now())) {
                 throw ValidationException::withMessages(['status' => 'Sesi pengajuan ini sudah dimulai, jadi tidak bisa disetujui lagi.']);
             }
-        });
+        }));
     }
 
     public function tolak(Peminjaman $peminjaman, string $alasan): Peminjaman
@@ -37,7 +41,7 @@ class AlurStatus
             throw ValidationException::withMessages(['alasan' => 'Alasan penolakan wajib diisi.']);
         }
 
-        return $this->pindah($peminjaman, [StatusPeminjaman::Ditinjau], StatusPeminjaman::Ditolak, ['ditolak_pada' => now(), 'alasan_tolak' => trim($alasan)]);
+        return $this->kabariPengaju($this->pindah($peminjaman, [StatusPeminjaman::Ditinjau], StatusPeminjaman::Ditolak, ['ditolak_pada' => now(), 'alasan_tolak' => trim($alasan)]));
     }
 
     public function batalkanOlehMahasiswa(Peminjaman $peminjaman, User $oleh): Peminjaman
@@ -56,7 +60,7 @@ class AlurStatus
             throw ValidationException::withMessages(['alasan' => 'Alasan pembatalan wajib diisi.']);
         }
 
-        return $this->pindah($peminjaman, [StatusPeminjaman::Disetujui], StatusPeminjaman::PembatalanDiajukan, [
+        $p = $this->pindah($peminjaman, [StatusPeminjaman::Disetujui], StatusPeminjaman::PembatalanDiajukan, [
             'alasan_batal' => trim($alasan),
             'pembatalan_diajukan_pada' => now(),
         ], function (Peminjaman $p) {
@@ -64,12 +68,16 @@ class AlurStatus
                 throw ValidationException::withMessages(['status' => 'Sesi pertama sudah dimulai, jadi pembatalan tidak bisa diajukan lagi.']);
             }
         });
+
+        Notification::send(User::where('peran', Peran::Admin)->get(), new PembatalanBaru($p));
+
+        return $p;
     }
 
     /** Pembatalan diajukan → Dibatalkan; dengan sanksi, pengaju dan semua anggota diblokir. */
     public function konfirmasiPembatalan(Peminjaman $peminjaman, bool $denganSanksi): Peminjaman
     {
-        return $this->pindah($peminjaman, [StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
+        return $this->kabariPengaju($this->pindah($peminjaman, [StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
             'dibatalkan_pada' => now(),
             'dibatalkan_dengan_sanksi' => $denganSanksi,
         ], function (Peminjaman $p) use ($denganSanksi) {
@@ -82,7 +90,7 @@ class AlurStatus
             foreach ($p->anggota as $anggota) {
                 $this->sanksi->blokir($anggota, $hari, "Membatalkan peminjaman #{$p->id} yang sudah disetujui.", $p);
             }
-        });
+        }));
     }
 
     /** Hari-H: kartu akses sudah dikembalikan. Boleh sejak sesi pertama dimulai. */
@@ -118,21 +126,28 @@ class AlurStatus
             throw ValidationException::withMessages(['alasan' => 'Alasan pembatalan wajib diisi.']);
         }
 
-        return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau, StatusPeminjaman::Disetujui, StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
+        return $this->kabariPengaju($this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau, StatusPeminjaman::Disetujui, StatusPeminjaman::PembatalanDiajukan], StatusPeminjaman::Dibatalkan, [
             'alasan_batal' => trim($alasan),
             'dibatalkan_oleh_admin' => true,
             'dibatalkan_dengan_sanksi' => false,
             'dibatalkan_pada' => now(),
-        ]);
+        ]));
     }
 
     public function kedaluwarsakan(Peminjaman $peminjaman): Peminjaman
     {
-        return $this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau], StatusPeminjaman::Kedaluwarsa, ['kedaluwarsa_pada' => now()], function (Peminjaman $p) {
+        return $this->kabariPengaju($this->pindah($peminjaman, [StatusPeminjaman::Menunggu, StatusPeminjaman::Ditinjau], StatusPeminjaman::Kedaluwarsa, ['kedaluwarsa_pada' => now()], function (Peminjaman $p) {
             if ($p->mulaiPada()->gt(now())) {
                 throw ValidationException::withMessages(['status' => 'Sesinya belum dimulai.']);
             }
-        });
+        }));
+    }
+
+    private function kabariPengaju(Peminjaman $p): Peminjaman
+    {
+        $p->pengaju->notify(new StatusPengajuanBerubah($p));
+
+        return $p;
     }
 
     /**

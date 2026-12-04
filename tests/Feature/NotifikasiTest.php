@@ -1,0 +1,134 @@
+<?php
+
+use App\Enums\StatusPeminjaman;
+use App\Models\KunciSesi;
+use App\Models\Lab;
+use App\Models\Peminjaman;
+use App\Models\Sesi;
+use App\Models\User;
+use App\Notifications\AkunDiblokir;
+use App\Notifications\BlokirDicabut;
+use App\Notifications\PembatalanBaru;
+use App\Notifications\PengajuanBaru;
+use App\Notifications\StatusPengajuanBerubah;
+use App\Services\AlurStatus;
+use App\Services\PengajuanPeminjaman;
+use App\Services\Sanksi;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    Storage::fake('local');
+    $this->travelTo(CarbonImmutable::parse('2026-11-30 10:00'));
+    $this->lab = Lab::create(['nama' => 'Lab Komputer 1', 'kapasitas' => 40, 'hari_operasional' => [1, 2, 3, 4, 5]]);
+    $this->sesi = Sesi::orderBy('urutan')->get();
+    $this->pengaju = User::factory()->create();
+    $this->teman = User::factory()->create();
+    $this->admin = User::factory()->admin()->create();
+    $this->alur = app(AlurStatus::class);
+});
+
+function pinjamanNotif(StatusPeminjaman $status, string $tanggal = '2026-12-10'): Peminjaman
+{
+    $t = test();
+    $p = Peminjaman::create([
+        'pengaju_id' => $t->pengaju->id, 'lab_id' => $t->lab->id, 'tanggal' => $tanggal,
+        'keperluan' => 'Latihan lomba', 'status' => $status,
+    ]);
+    $p->anggota()->attach([$t->pengaju->id, $t->teman->id]);
+    $p->sesi()->attach($t->sesi[0]);
+    KunciSesi::create(['lab_id' => $t->lab->id, 'tanggal' => $tanggal, 'sesi_id' => $t->sesi[0]->id, 'peminjaman_id' => $p->id]);
+
+    return $p;
+}
+
+test('pengaju menerima notifikasi saat status pengajuannya diputuskan', function (StatusPeminjaman $asal, Closure $aksi, string $tujuan) {
+    $p = pinjamanNotif($asal);
+
+    $aksi($this->alur, $p);
+
+    $notif = $this->pengaju->notifications()->sole();
+    expect($notif->type)->toBe(StatusPengajuanBerubah::class)
+        ->and($notif->data['status'])->toBe($tujuan)
+        ->and($notif->data['peminjaman_id'])->toBe($p->id)
+        ->and($notif->data['judul'])->not->toBeEmpty()
+        ->and($this->teman->notifications()->count())->toBe(0);
+})->with([
+    'Disetujui' => [StatusPeminjaman::Ditinjau, fn ($alur, $p) => $alur->setujui($p), 'disetujui'],
+    'Ditolak' => [StatusPeminjaman::Ditinjau, fn ($alur, $p) => $alur->tolak($p, 'Surat tidak terbaca'), 'ditolak'],
+    'Dibatalkan admin' => [StatusPeminjaman::Disetujui, fn ($alur, $p) => $alur->batalkanOlehAdmin($p, 'Lab rusak'), 'dibatalkan'],
+    'Konfirmasi pembatalan tanpa sanksi' => [StatusPeminjaman::PembatalanDiajukan, fn ($alur, $p) => $alur->konfirmasiPembatalan($p, false), 'dibatalkan'],
+]);
+
+test('pengaju menerima notifikasi saat pengajuannya kedaluwarsa', function () {
+    $p = pinjamanNotif(StatusPeminjaman::Menunggu);
+    $this->travelTo(CarbonImmutable::parse('2026-12-10 07:00'));
+
+    $this->artisan('pinjamlab:kedaluwarsakan')->assertSuccessful();
+
+    expect($this->pengaju->notifications()->sole()->data['status'])->toBe('kedaluwarsa');
+});
+
+test('pembatalan oleh mahasiswa sendiri tidak membuat notifikasi untuknya', function () {
+    $p = pinjamanNotif(StatusPeminjaman::Menunggu);
+
+    $this->alur->batalkanOlehMahasiswa($p, $this->pengaju);
+
+    expect($this->pengaju->notifications()->count())->toBe(0);
+});
+
+test('setiap mahasiswa yang diblokir menerima tanggal berakhirnya, dan diberi tahu saat dicabut', function () {
+    $p = pinjamanNotif(StatusPeminjaman::PembatalanDiajukan);
+
+    $this->alur->konfirmasiPembatalan($p, true);
+
+    foreach ([$this->pengaju, $this->teman] as $mhs) {
+        $blokir = $mhs->notifications()->where('type', AkunDiblokir::class)->sole();
+        expect($blokir->data['diblokir_sampai'])->toBe('2026-12-14 10:00:00');
+    }
+
+    app(Sanksi::class)->cabutBlokir($this->teman, $this->admin, 'Alasan darurat');
+
+    expect($this->teman->notifications()->where('type', BlokirDicabut::class)->count())->toBe(1)
+        ->and($this->pengaju->notifications()->where('type', BlokirDicabut::class)->count())->toBe(0);
+});
+
+test('admin menerima notifikasi untuk pengajuan baru dan pembatalan baru', function () {
+    $adminLain = User::factory()->admin()->create();
+
+    $p = app(PengajuanPeminjaman::class)->ajukan(
+        $this->pengaju, $this->lab, CarbonImmutable::parse('2026-12-09'), [$this->sesi[0]->id],
+        'Latihan lomba', [], UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
+    );
+
+    expect($this->admin->notifications()->sole()->type)->toBe(PengajuanBaru::class)
+        ->and($adminLain->notifications()->count())->toBe(1)
+        ->and($this->pengaju->notifications()->count())->toBe(0);
+
+    $p->update(['status' => StatusPeminjaman::Disetujui]);
+    $this->alur->ajukanPembatalan($p, $this->pengaju, 'Lomba diundur');
+
+    expect($this->admin->notifications()->where('type', PembatalanBaru::class)->count())->toBe(1);
+});
+
+test('notifikasi bisa ditandai dibaca, dan jumlah belum dibaca berkurang', function () {
+    $this->alur->setujui(pinjamanNotif(StatusPeminjaman::Ditinjau));
+    $this->alur->tolak(pinjamanNotif(StatusPeminjaman::Ditinjau, '2026-12-11'), 'Bentrok');
+    $pertama = $this->pengaju->notifications()->oldest()->first();
+
+    $this->actingAs($this->pengaju)->get(route('notifikasi.index'))
+        ->assertInertia(fn (Assert $page) => $page->component('notifikasi')
+            ->has('notifikasi.data', 2)
+            ->where('notifikasiBelumDibaca', 2));
+
+    $this->actingAs($this->pengaju)->post(route('notifikasi.baca', $pertama->id))
+        ->assertRedirect($pertama->data['url']);
+    expect($this->pengaju->unreadNotifications()->count())->toBe(1);
+
+    $this->actingAs($this->teman)->post(route('notifikasi.baca', $pertama->id))->assertNotFound();
+
+    $this->actingAs($this->pengaju)->post(route('notifikasi.baca-semua'));
+    expect($this->pengaju->unreadNotifications()->count())->toBe(0);
+});

@@ -12,6 +12,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            notifikasiBelumDibaca: number;
             [key: string]: unknown;
         };
     }

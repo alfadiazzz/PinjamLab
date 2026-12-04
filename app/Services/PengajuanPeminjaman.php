@@ -10,12 +10,14 @@ use App\Models\Lab;
 use App\Models\Peminjaman;
 use App\Models\Sesi;
 use App\Models\User;
+use App\Notifications\PengajuanBaru;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -47,7 +49,7 @@ class PengajuanPeminjaman
         $path = null;
 
         try {
-            return DB::transaction(function () use ($pengaju, $lab, $tanggal, $sesi, $keperluan, $anggota, $surat, &$path) {
+            $peminjaman = DB::transaction(function () use ($pengaju, $lab, $tanggal, $sesi, $keperluan, $anggota, $surat, &$path) {
                 // Kiriman bersamaan dari pengaju yang sama antre di sini, lalu menghitung ulang batasnya.
                 User::whereKey($pengaju->id)->lockForUpdate()->first();
                 $this->cekBatasAktif($pengaju);
@@ -85,6 +87,10 @@ class PengajuanPeminjaman
 
             throw $e;
         }
+
+        Notification::send(User::where('peran', Peran::Admin)->get(), new PengajuanBaru($peminjaman));
+
+        return $peminjaman;
     }
 
     private function cekTanggal(CarbonImmutable $tanggal): void

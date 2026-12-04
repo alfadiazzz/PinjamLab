@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Peminjaman;
 use App\Models\RiwayatBlokir;
 use App\Models\User;
+use App\Notifications\AkunDiblokir;
+use App\Notifications\BlokirDicabut;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -28,6 +30,8 @@ class Sanksi
                 $user->forceFill(['diblokir_sampai' => $sampai])->save();
             }
 
+            $user->notify(new AkunDiblokir($alasan));
+
             return $riwayat;
         });
     }
@@ -46,6 +50,8 @@ class Sanksi
 
             $mahasiswa->forceFill(['diblokir_sampai' => null])->save();
         });
+
+        $mahasiswa->notify(new BlokirDicabut(trim($catatan)));
     }
 
     public function sedangDiblokir(User $mahasiswa): bool

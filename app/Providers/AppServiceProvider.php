@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Carbon\Carbon as CarbonBase;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        CarbonBase::setLocale('id'); // nama hari dan bulan di teks notifikasi
     }
 
     /**

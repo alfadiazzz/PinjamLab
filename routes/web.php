@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\SesiController;
 use App\Http\Controllers\GantiPasswordController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
+use App\Http\Controllers\NotifikasiController;
 use App\Services\Pengaturan;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -22,6 +23,9 @@ Route::get('/', fn (Pengaturan $pengaturan) => Inertia::render('welcome', [
 
 Route::middleware('auth')->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::post('notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 });
 
 Route::middleware('auth')->group(function () {
