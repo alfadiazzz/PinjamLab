@@ -70,3 +70,13 @@ test('admin mencabut blokir dari halaman mahasiswa', function () {
 
     expect($this->mhs->fresh()->diblokir_sampai)->toBeNull();
 });
+
+test('cabut blokir tetap berhasil walau objek mahasiswa dimuat sebelum diblokir', function () {
+    $lama = User::find($this->mhs->id); // diblokir_sampai masih null di objek ini
+    $this->sanksi->blokir($this->mhs, 14, 'Tidak hadir.');
+
+    $this->sanksi->cabutBlokir($lama, User::factory()->admin()->create(), 'Alasan darurat');
+
+    expect($this->mhs->fresh()->diblokir_sampai)->toBeNull()
+        ->and($lama->diblokir_sampai)->toBeNull();
+});

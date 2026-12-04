@@ -48,7 +48,9 @@ class Sanksi
                 ->where('berlaku_sampai', '>', now())
                 ->update(['dicabut_oleh' => $admin->id, 'dicabut_pada' => now(), 'catatan_cabut' => trim($catatan)]);
 
-            $mahasiswa->forceFill(['diblokir_sampai' => null])->save();
+            // Update langsung: objek yang dimuat sebelum diblokir menganggap kolomnya sudah null, jadi save() tidak menulis apa-apa.
+            User::whereKey($mahasiswa->id)->update(['diblokir_sampai' => null]);
+            $mahasiswa->forceFill(['diblokir_sampai' => null])->syncOriginalAttribute('diblokir_sampai');
         });
 
         $mahasiswa->notify(new BlokirDicabut(trim($catatan)));
