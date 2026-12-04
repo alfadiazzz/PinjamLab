@@ -8,8 +8,8 @@ Tabel `labs`: nama unik, `kapasitas` (batas jumlah anggota satu pengajuan), `har
 
 Semua lab memakai 4 sesi tetap (tabel `sesi`, diurutkan dengan kolom `urutan`):
 
-| Sesi | Jam default |
-| --- | --- |
+| Sesi   | Jam default |
+| ------ | ----------- |
 | Sesi 1 | 07.00–09.30 |
 | Sesi 2 | 09.30–12.00 |
 | Sesi 3 | 12.30–15.00 |

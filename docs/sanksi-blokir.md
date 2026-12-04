@@ -2,11 +2,11 @@
 
 Dikelola `App\Services\Sanksi`. Setiap blokir dicatat di tabel `riwayat_blokir`; tanggal berakhir yang berlaku disimpan di `users.diblokir_sampai`.
 
-| Penyebab | Lama (default) | Yang diblokir |
-| --- | --- | --- |
-| Batal setelah Disetujui, dikonfirmasi admin | 14 hari | Pengaju + semua anggota |
-| Tidak hadir | 30 hari | Pengaju + semua anggota |
-| Dibatalkan admin (lab rusak/bentrok) | tanpa sanksi | — |
+| Penyebab                                    | Lama (default) | Yang diblokir           |
+| ------------------------------------------- | -------------- | ----------------------- |
+| Batal setelah Disetujui, dikonfirmasi admin | 14 hari        | Pengaju + semua anggota |
+| Tidak hadir                                 | 30 hari        | Pengaju + semua anggota |
+| Dibatalkan admin (lab rusak/bentrok)        | tanpa sanksi   | —                       |
 
 - Saat mengonfirmasi pembatalan, admin boleh **membebaskan** sanksi untuk alasan darurat.
 - **Bertumpuk:** kalau sudah diblokir, yang dipakai tanggal berakhir paling lambat, bukan dijumlahkan.

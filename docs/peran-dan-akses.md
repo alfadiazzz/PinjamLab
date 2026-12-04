@@ -4,12 +4,12 @@ Kolom `users.peran` berisi salah satu nilai enum `App\Enums\Peran`: `mahasiswa` 
 
 ## Middleware
 
-| Middleware | Kelas | Fungsi |
-| --- | --- | --- |
-| `mahasiswa` | `HanyaMahasiswa` | Hanya peran mahasiswa |
-| `admin` | `HanyaAdmin` | Hanya peran admin |
-| — | `AkunAktif` | Akun dengan `aktif = false` langsung dikeluarkan dari sesinya |
-| — | `WajibGantiPassword` | Mengarahkan ke `/ganti-password` selama `wajib_ganti_password = true` |
+| Middleware  | Kelas                | Fungsi                                                                |
+| ----------- | -------------------- | --------------------------------------------------------------------- |
+| `mahasiswa` | `HanyaMahasiswa`     | Hanya peran mahasiswa                                                 |
+| `admin`     | `HanyaAdmin`         | Hanya peran admin                                                     |
+| —           | `AkunAktif`          | Akun dengan `aktif = false` langsung dikeluarkan dari sesinya         |
+| —           | `WajibGantiPassword` | Mengarahkan ke `/ganti-password` selama `wajib_ganti_password = true` |
 
 ## Pembagian halaman
 
