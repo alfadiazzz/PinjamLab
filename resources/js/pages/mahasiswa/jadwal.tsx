@@ -332,15 +332,17 @@ export default function JadwalPage({
                                         {tanggalPanjang(hariHpAktif)}
                                     </h2>
                                     <span className="text-xs font-semibold text-navy/60">
-                                        {
-                                            sesi.filter(
-                                                (s) =>
-                                                    jadwal[hariHpAktif][
-                                                        s.id
-                                                    ] === 'kosong',
-                                            ).length
-                                        }{' '}
-                                        kosong
+                                        {hariHpAktif >= palingCepat &&
+                                        hariHpAktif <= palingJauh &&
+                                        !blokir
+                                            ? sesi.filter(
+                                                  (s) =>
+                                                      jadwal[hariHpAktif][
+                                                          s.id
+                                                      ] === 'kosong',
+                                              ).length
+                                            : 0}{' '}
+                                        bisa dipilih
                                     </span>
                                 </div>
 
@@ -406,37 +408,41 @@ export default function JadwalPage({
                                                 </div>
 
                                                 <div className="flex flex-col items-end gap-1">
-                                                    <div className="flex items-center gap-1.5">
-                                                        {terkunciPilih &&
-                                                            status ===
-                                                                'kosong' && (
-                                                                <Lock
-                                                                    className="size-3.5 text-navy/50"
-                                                                    aria-label={
-                                                                        blokir
-                                                                            ? 'Akun sedang diblokir'
-                                                                            : 'Di luar rentang pengajuan'
-                                                                    }
-                                                                />
-                                                            )}
-                                                        <StatusPil
-                                                            warna={
-                                                                STATUS[status]
-                                                                    .warna
-                                                            }
-                                                        >
-                                                            {
-                                                                STATUS[status]
-                                                                    .label
-                                                            }
-                                                        </StatusPil>
-                                                    </div>
+                                                    {!dipilih && (
+                                                        <div className="flex items-center gap-1.5">
+                                                            {terkunciPilih &&
+                                                                status ===
+                                                                    'kosong' && (
+                                                                    <Lock
+                                                                        className="size-3.5 text-navy/50"
+                                                                        aria-label={
+                                                                            blokir
+                                                                                ? 'Akun sedang diblokir'
+                                                                                : 'Di luar rentang pengajuan'
+                                                                        }
+                                                                    />
+                                                                )}
+                                                            <StatusPil
+                                                                warna={
+                                                                    STATUS[
+                                                                        status
+                                                                    ].warna
+                                                                }
+                                                            >
+                                                                {
+                                                                    STATUS[
+                                                                        status
+                                                                    ].label
+                                                                }
+                                                            </StatusPil>
+                                                        </div>
+                                                    )}
                                                     {bisaDipilih && (
                                                         <span
                                                             className={cn(
                                                                 'text-xs font-semibold',
                                                                 dipilih
-                                                                    ? 'text-white'
+                                                                    ? 'rounded-full bg-white/20 px-3 py-1 text-white'
                                                                     : 'text-status-hijau',
                                                             )}
                                                         >
