@@ -1,0 +1,29 @@
+# Pengujian
+
+Tes ditulis dengan Pest dan berjalan di MariaDB, database `pinjamlab_test` (diatur di `phpunit.xml`). Server database harus menyala.
+
+```bash
+php artisan test
+php artisan test --filter=PengajuanTest
+```
+
+## Tes per fitur (`tests/Feature`)
+
+| File                   | Yang diuji                                                    |
+| ---------------------- | ------------------------------------------------------------- |
+| `AutentikasiTest`      | Login NIM, akun nonaktif, ganti password wajib                |
+| `ImporMahasiswaTest`   | Impor `.csv`/`.xlsx`, baris gagal, password acak sekali unduh |
+| `PengaturanTest`       | Simpan dan baca angka aturan                                  |
+| `LabSesiTest`          | Lab, kapasitas, jam sesi tidak tumpang tindih                 |
+| `KalenderTest`         | Jadwal rutin, penutupan, hari libur                           |
+| `HariKerjaTest`        | Tanggal paling cepat dan paling jauh                          |
+| `KetersediaanSesiTest` | Lima status sesi                                              |
+| `PengajuanTest`        | Syarat pengajuan dan kunci sesi                               |
+| `AlurStatusTest`       | Transisi status dan kedaluwarsa                               |
+| `PembatalanTest`       | Pembatalan setelah disetujui                                  |
+| `SanksiTest`           | Blokir bertumpuk dan pencabutan                               |
+| `HariHTest`            | Selesai, Tidak Hadir, pembatalan admin                        |
+| `NotifikasiTest`       | Notifikasi ke pengaju, mahasiswa, dan admin                   |
+| `BerandaTest`          | Isi beranda mahasiswa dan admin                               |
+
+Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fiturnya dibuat.
