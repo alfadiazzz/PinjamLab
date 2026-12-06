@@ -9,21 +9,22 @@ php artisan test --filter=PengajuanTest
 
 ## Tes per fitur (`tests/Feature`)
 
-| File                   | Yang diuji                                                    |
-| ---------------------- | ------------------------------------------------------------- |
-| `AutentikasiTest`      | Login NIM, akun nonaktif, ganti password wajib                |
-| `ImporMahasiswaTest`   | Impor `.csv`/`.xlsx`, baris gagal, password acak sekali unduh |
-| `PengaturanTest`       | Simpan dan baca angka aturan                                  |
-| `LabSesiTest`          | Lab, kapasitas, jam sesi tidak tumpang tindih                 |
-| `KalenderTest`         | Jadwal rutin, penutupan, hari libur                           |
-| `HariKerjaTest`        | Tanggal paling cepat dan paling jauh                          |
-| `KetersediaanSesiTest` | Lima status sesi                                              |
-| `PengajuanTest`        | Syarat pengajuan dan kunci sesi                               |
-| `AlurStatusTest`       | Transisi status dan kedaluwarsa                               |
-| `PembatalanTest`       | Pembatalan setelah disetujui                                  |
-| `SanksiTest`           | Blokir bertumpuk dan pencabutan                               |
-| `HariHTest`            | Selesai, Tidak Hadir, pembatalan admin                        |
-| `NotifikasiTest`       | Notifikasi ke pengaju, mahasiswa, dan admin                   |
-| `BerandaTest`          | Isi beranda mahasiswa dan admin                               |
+| File                   | Yang diuji                                                           |
+| ---------------------- | -------------------------------------------------------------------- |
+| `AutentikasiTest`      | Login NIM, akun nonaktif, ganti password wajib                       |
+| `ImporMahasiswaTest`   | Impor `.csv`/`.xlsx`, baris gagal, password acak sekali unduh        |
+| `PengaturanTest`       | Simpan dan baca angka aturan                                         |
+| `LabSesiTest`          | Lab, kapasitas, jam sesi tidak tumpang tindih                        |
+| `KalenderTest`         | Jadwal rutin, penutupan, hari libur                                  |
+| `HariKerjaTest`        | Tanggal paling cepat dan paling jauh                                 |
+| `KetersediaanSesiTest` | Lima status sesi                                                     |
+| `PengajuanTest`        | Syarat pengajuan dan kunci sesi                                      |
+| `AlurStatusTest`       | Transisi status dan kedaluwarsa                                      |
+| `PembatalanTest`       | Pembatalan setelah disetujui                                         |
+| `SanksiTest`           | Blokir bertumpuk dan pencabutan                                      |
+| `HariHTest`            | Selesai, Tidak Hadir, pembatalan admin                               |
+| `NotifikasiTest`       | Notifikasi ke pengaju, mahasiswa, dan admin                          |
+| `BerandaTest`          | Isi beranda mahasiswa dan admin                                      |
+| `ValidasiBahasaTest`   | Locale `id` dan pesan validasi serta autentikasi berbahasa Indonesia |
 
-Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fiturnya dibuat. Selain 14 file fitur utama di atas, `php artisan test` juga menjalankan tes bawaan autentikasi dan pengaturan akun (`tests/Feature/Auth`, `tests/Feature/Settings`, `DashboardTest`, `ExampleTest`, dan `tests/Unit/ExampleTest`).
+Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fiturnya dibuat. Selain 15 file fitur utama di atas, `php artisan test` juga menjalankan tes bawaan autentikasi dan pengaturan akun (`tests/Feature/Auth`, `tests/Feature/Settings`, `DashboardTest`, `ExampleTest`, dan `tests/Unit/ExampleTest`).
