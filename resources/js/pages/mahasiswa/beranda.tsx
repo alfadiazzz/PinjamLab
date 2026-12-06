@@ -31,11 +31,19 @@ type Aktif = {
     sesi: SesiRingkas[];
 };
 
+type JadwalTerdekat = {
+    lab: { id: number; nama: string; kapasitas: number };
+    tanggal: string;
+    minggu: string;
+    sesiKosong: SesiRingkas[];
+};
+
 type Props = {
     aktif: Aktif[];
     kuota: { terpakai: number; maks: number };
     blokir: { sampai: string; alasan: string | null } | null;
     palingCepat: string;
+    jadwalTerdekat: JadwalTerdekat[];
 };
 
 const hariIni = new Date().toLocaleDateString('id-ID', {
@@ -50,6 +58,7 @@ export default function BerandaMahasiswa({
     kuota,
     blokir,
     palingCepat,
+    jadwalTerdekat,
 }: Props) {
     const { auth } = usePage().props;
     const penuh = kuota.terpakai >= kuota.maks;
@@ -224,8 +233,100 @@ export default function BerandaMahasiswa({
                         </div>
                     )}
                 </section>
+
+                <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-2xl font-extrabold tracking-tight">
+                                Jadwal Terdekat
+                            </h2>
+                            <span className="rounded-full bg-status-hijau/15 px-3 py-0.5 text-xs font-bold text-status-hijau">
+                                {jadwalTerdekat.length} lab
+                            </span>
+                        </div>
+                        <Link
+                            href={jadwal()}
+                            className="inline-flex items-center gap-1 text-sm font-bold text-biru hover:underline"
+                        >
+                            Lihat semua jadwal <ArrowRight className="size-4" />
+                        </Link>
+                    </div>
+
+                    {jadwalTerdekat.length === 0 ? (
+                        <div className="rounded-3xl bg-white p-10 text-center shadow-card">
+                            <p className="font-semibold">
+                                Belum ada sesi kosong terdekat.
+                            </p>
+                            <p className="mt-1 text-sm text-navy/60">
+                                Semua lab penuh atau ditutup dalam rentang
+                                peminjaman saat ini. Cek kembali di Jadwal Lab.
+                            </p>
+                            <Link
+                                href={jadwal()}
+                                className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-biru hover:underline"
+                            >
+                                Buka Jadwal Lab{' '}
+                                <ArrowRight className="size-4" />
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="grid gap-4 md:grid-cols-2">
+                            {jadwalTerdekat.map((item) => (
+                                <KartuJadwalTerdekat
+                                    key={item.lab.id}
+                                    item={item}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </section>
             </div>
         </>
+    );
+}
+
+function KartuJadwalTerdekat({ item }: { item: JadwalTerdekat }) {
+    return (
+        <article className="flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-card">
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <p className="text-xs font-bold tracking-widest text-navy/50 uppercase">
+                        Kapasitas {item.lab.kapasitas} kursi
+                    </p>
+                    <h3 className="text-lg font-extrabold">{item.lab.nama}</h3>
+                </div>
+                <StatusPil warna="hijau">
+                    {item.sesiKosong.length} sesi kosong
+                </StatusPil>
+            </div>
+
+            <div className="space-y-3 rounded-2xl bg-krem/60 p-4 text-sm">
+                <div className="flex items-center gap-2 font-semibold">
+                    <CalendarDays className="size-4 shrink-0 text-biru-muda" />
+                    <span>{tanggalLengkap(item.tanggal)}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    {item.sesiKosong.map((s) => (
+                        <span
+                            key={s.id}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy shadow-xs"
+                        >
+                            <Clock className="size-3 text-status-hijau" />
+                            {s.nama} · {jam(s.jam_mulai)}–{jam(s.jam_selesai)}
+                        </span>
+                    ))}
+                </div>
+            </div>
+
+            <Link
+                href={jadwal({
+                    query: { lab: item.lab.id, minggu: item.minggu },
+                })}
+                className="mt-auto inline-flex items-center gap-1 self-end text-sm font-bold text-biru hover:underline"
+            >
+                Pilih di Jadwal Lab <ArrowRight className="size-4" />
+            </Link>
+        </article>
     );
 }
 

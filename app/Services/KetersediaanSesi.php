@@ -40,6 +40,81 @@ class KetersediaanSesi
         return $this->jadwal($lab, $senin, $senin->addDays(6));
     }
 
+    /**
+     * Slot kosong terdekat untuk setiap lab aktif dalam rentang [$dari, $sampai],
+     * diurutkan dari tanggal paling cepat lalu nama lab. Tanpa data peminjam.
+     *
+     * @return list<array{
+     *     lab: array{id: int, nama: string, kapasitas: int},
+     *     tanggal: string,
+     *     minggu: string,
+     *     sesiKosong: list<array{id: int, nama: string, jam_mulai: string, jam_selesai: string}>,
+     * }>
+     */
+    public function jadwalTerdekat(CarbonInterface $dari, CarbonInterface $sampai): array
+    {
+        $mulai = CarbonImmutable::instance($dari)->startOfDay();
+        $akhir = CarbonImmutable::instance($sampai)->startOfDay();
+
+        if ($mulai->gt($akhir)) {
+            return [];
+        }
+
+        $labs = Lab::where('aktif', true)
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'kapasitas', 'hari_operasional', 'aktif']);
+        $sesi = Sesi::orderBy('urutan')->get(['id', 'nama', 'jam_mulai', 'jam_selesai']);
+
+        if ($labs->isEmpty() || $sesi->isEmpty()) {
+            return [];
+        }
+
+        $hasil = [];
+
+        foreach ($labs as $lab) {
+            $grid = $this->jadwal($lab, $mulai, $akhir);
+
+            foreach ($grid as $tanggal => $statusPerSesi) {
+                $sesiKosong = [];
+
+                foreach ($sesi as $s) {
+                    if (($statusPerSesi[$s->id] ?? null) === StatusSesi::Kosong) {
+                        $sesiKosong[] = [
+                            'id' => $s->id,
+                            'nama' => $s->nama,
+                            'jam_mulai' => $s->jam_mulai,
+                            'jam_selesai' => $s->jam_selesai,
+                        ];
+                    }
+                }
+
+                if ($sesiKosong !== []) {
+                    $hasil[] = [
+                        'lab' => [
+                            'id' => $lab->id,
+                            'nama' => $lab->nama,
+                            'kapasitas' => $lab->kapasitas,
+                        ],
+                        'tanggal' => $tanggal,
+                        'minggu' => CarbonImmutable::parse($tanggal)
+                            ->startOfWeek(CarbonInterface::MONDAY)
+                            ->toDateString(),
+                        'sesiKosong' => $sesiKosong,
+                    ];
+
+                    break;
+                }
+            }
+        }
+
+        usort(
+            $hasil,
+            fn (array $a, array $b): int => [$a['tanggal'], $a['lab']['nama']] <=> [$b['tanggal'], $b['lab']['nama']],
+        );
+
+        return $hasil;
+    }
+
     /** @return array<string, array<int, StatusSesi>> */
     private function jadwal(Lab $lab, CarbonImmutable $dari, CarbonImmutable $sampai): array
     {

@@ -8,6 +8,7 @@ use App\Models\Peminjaman;
 use App\Models\RiwayatBlokir;
 use App\Models\User;
 use App\Services\HariKerja;
+use App\Services\KetersediaanSesi;
 use App\Services\PengajuanPeminjaman;
 use App\Services\Pengaturan;
 use App\Services\Sanksi;
@@ -41,6 +42,10 @@ class BerandaController extends Controller
                 ->value('alasan'),
         ] : null;
 
+        $hariKerja = app(HariKerja::class);
+        $palingCepat = $hariKerja->tanggalPalingCepat(now());
+        $palingJauh = $hariKerja->tanggalPalingJauh(now());
+
         return Inertia::render('mahasiswa/beranda', [
             'aktif' => Peminjaman::with(self::RINGKAS)
                 ->withCount('anggota')
@@ -54,7 +59,8 @@ class BerandaController extends Controller
                 'maks' => app(Pengaturan::class)->maksPengajuanAktif(),
             ],
             'blokir' => $blokir,
-            'palingCepat' => app(HariKerja::class)->tanggalPalingCepat(now())->toDateString(),
+            'palingCepat' => $palingCepat->toDateString(),
+            'jadwalTerdekat' => app(KetersediaanSesi::class)->jadwalTerdekat($palingCepat, $palingJauh),
         ]);
     }
 
