@@ -70,7 +70,7 @@ export default function AppMahasiswaLayout({
                                 key={m.judul}
                                 href={m.href}
                                 className={cn(
-                                    'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                                    'rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
                                     isCurrentOrParentUrl(m.href)
                                         ? 'bg-biru text-white shadow-sm'
                                         : 'text-navy/70 hover:bg-white hover:text-navy',
