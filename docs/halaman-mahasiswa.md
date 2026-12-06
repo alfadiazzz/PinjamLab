@@ -4,7 +4,7 @@ Berkas React ada di `resources/js/pages/mahasiswa`. Di HP, navigasinya memakai b
 
 | Halaman          | Berkas                | Isi                                                                                       |
 | ---------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| Beranda          | `beranda.tsx`         | Pengajuan aktif, sisa kuota, tanggal paling cepat, banner blokir                          |
+| Beranda          | `beranda.tsx`         | Pengajuan aktif, jadwal terdekat, sisa kuota, tanggal paling cepat, banner blokir         |
 | Jadwal Lab       | `jadwal.tsx`          | Status sesi per minggu; pilih 1–3 sesi berurutan yang Kosong; banner blokir saat diblokir |
 | Buat Pengajuan   | `pengajuan/buat.tsx`  | Keperluan, anggota (NIM), unggah surat BEM                                                |
 | Pengajuan Saya   | `pengajuan/index.tsx` | Daftar pengajuan sebagai pengaju maupun anggota                                           |
