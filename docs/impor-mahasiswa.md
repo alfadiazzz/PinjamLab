@@ -21,6 +21,8 @@ nim,nama,email,password
 245150200111002,Sari Dewi,sari@student.ub.ac.id,rahasia123
 ```
 
+File contoh siap impor (18 mahasiswa fiktif, password uji `pinjamlab123`, dua baris tanpa password untuk mencoba password acak): [contoh-mahasiswa.csv](contoh-mahasiswa.csv).
+
 ## Hasil
 
 - NIM baru dibuat, NIM yang sudah ada diperbarui nama dan emailnya.
