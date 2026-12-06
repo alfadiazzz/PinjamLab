@@ -11,7 +11,7 @@ Satu pengajuan = **1 lab, 1 tanggal, 1–3 sesi berurutan**, ditambah keperluan,
 3. Anggota adalah NIM terdaftar dan aktif. Pengaju otomatis ikut. Jumlah anggota ≤ kapasitas lab.
 4. Pengaju punya kurang dari 2 pengajuan aktif (Menunggu, Ditinjau, Disetujui). Hanya dihitung sebagai pengaju, bukan sebagai anggota.
 5. Pengaju dan anggota tidak sedang diblokir atau nonaktif.
-6. Anggota tidak ada di pengajuan aktif lain yang waktunya bertumpuk.
+6. Pengaju dan anggota tidak ada di pengajuan lain yang masih mengunci sesi (Menunggu, Ditinjau, Disetujui, atau Pembatalan diajukan) pada tanggal dan sesi yang sama.
 7. Surat BEM wajib. Lihat [surat-bem.md](surat-bem.md).
 
 Kiriman form dibatasi 10 kali per menit per pengguna.

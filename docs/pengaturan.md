@@ -11,6 +11,6 @@ Angka aturan disimpan di tabel `pengaturan` (kunci + nilai JSON) dan selalu diba
 | Blokir karena batal setelah disetujui | 14 hari          |
 | Blokir karena tidak hadir             | 30 hari          |
 | Ukuran maksimal surat BEM             | 5 MB             |
-| Hari operasional                      | Senin–Jumat      |
+| Hari operasional default (lab baru)   | Senin–Jumat      |
 
 Perubahan **tidak berlaku surut**: pengajuan dan blokir yang sudah ada tetap memakai angka saat dibuat. Landing page juga membaca angka dari sini, jadi teks aturannya ikut berubah.

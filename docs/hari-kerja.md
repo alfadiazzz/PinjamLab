@@ -2,7 +2,7 @@
 
 Layanan `App\Services\HariKerja` menentukan rentang tanggal yang boleh dipilih.
 
-- **Paling cepat:** maju N hari kerja (default 7) dari hari pengajuan. Hari pengajuan tidak dihitung. Hari kerja = hari operasional (default Senin–Jumat) yang bukan hari libur.
+- **Paling cepat:** maju N hari kerja (default 7) dari hari pengajuan. Hari pengajuan tidak dihitung. Hari kerja = Senin–Jumat yang bukan hari libur.
 - **Paling jauh:** hari pengajuan + N hari kalender (default 30).
 
 ## Contoh

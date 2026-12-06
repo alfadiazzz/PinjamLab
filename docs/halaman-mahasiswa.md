@@ -1,6 +1,6 @@
 # Halaman mahasiswa
 
-Berkas React ada di `resources/js/pages/mahasiswa`. Di HP, navigasinya memakai bottom nav: Beranda, Jadwal, Pengajuan, Notifikasi.
+Berkas React ada di `resources/js/pages/mahasiswa`. Di HP, navigasinya memakai bottom nav: Beranda, Jadwal Lab, Pengajuan, Notifikasi.
 
 | Halaman          | Berkas                | Isi                                                              |
 | ---------------- | --------------------- | ---------------------------------------------------------------- |

@@ -26,4 +26,4 @@ php artisan test --filter=PengajuanTest
 | `NotifikasiTest`       | Notifikasi ke pengaju, mahasiswa, dan admin                   |
 | `BerandaTest`          | Isi beranda mahasiswa dan admin                               |
 
-Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fiturnya dibuat.
+Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fiturnya dibuat. Selain 14 file fitur utama di atas, `php artisan test` juga menjalankan tes bawaan autentikasi dan pengaturan akun (`tests/Feature/Auth`, `tests/Feature/Settings`, `DashboardTest`, `ExampleTest`, dan `tests/Unit/ExampleTest`).

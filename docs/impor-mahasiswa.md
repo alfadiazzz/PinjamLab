@@ -1,17 +1,17 @@
 # Impor data mahasiswa
 
-Menu **Mahasiswa → Impor Data**. Diproses oleh `App\Services\ImporMahasiswa`, dibaca dengan OpenSpout.
+Menu **Mahasiswa → Impor Data Mahasiswa**. Diproses oleh `App\Services\ImporMahasiswa`, dibaca dengan OpenSpout.
 
 ## Format file
 
-`.csv` (pemisah koma atau titik koma) atau `.xlsx`, dengan baris judul:
+`.csv` (pemisah koma atau titik koma) atau `.xlsx`, ukuran maksimal **2 MB**, dengan baris judul:
 
-| Kolom      | Wajib | Aturan                                                 |
-| ---------- | ----- | ------------------------------------------------------ |
-| `nim`      | ya    | maks. 30 karakter, tidak boleh dobel di file yang sama |
-| `nama`     | ya    | maks. 255 karakter                                     |
-| `email`    | ya    | format email                                           |
-| `password` | tidak | kosong = dibuatkan password acak 10 karakter           |
+| Kolom      | Wajib | Aturan                                                                      |
+| ---------- | ----- | --------------------------------------------------------------------------- |
+| `nim`      | ya    | maks. 30 karakter, tidak boleh dobel di file yang sama, bukan milik admin   |
+| `nama`     | ya    | maks. 255 karakter                                                          |
+| `email`    | ya    | format email, maks. 255 karakter, belum dipakai NIM lain                    |
+| `password` | tidak | kosong = dibuatkan password acak 10 karakter (huruf dan angka tanpa simbol) |
 
 Contoh:
 
@@ -27,4 +27,4 @@ File contoh siap impor (18 mahasiswa fiktif, password uji `pinjamlab123`, dua ba
 
 - NIM baru dibuat, NIM yang sudah ada diperbarui nama dan emailnya.
 - Baris gagal dilaporkan dengan nomor baris, NIM, dan alasannya; baris lain tetap diproses.
-- Password acak disimpan terenkripsi di cache selama 1 jam dan **hanya bisa diunduh sekali**. Unduhan kedua kosong.
+- Password acak disimpan terenkripsi di cache selama 1 jam dan **hanya bisa diunduh sekali**. Unduhan kedua mengembalikan `404` (tautan tidak berlaku lagi).
