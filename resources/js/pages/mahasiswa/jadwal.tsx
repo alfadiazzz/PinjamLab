@@ -154,6 +154,28 @@ export default function JadwalPage({
     const ke = (minggu: string) =>
         rute({ query: { lab: labDipilih?.id, minggu } });
 
+    // Satu sumber aturan pemilihan sesi untuk tampilan HP dan desktop.
+    const keadaanSesi = (tanggal: string, sesiId: number) => {
+        const status = jadwal[tanggal][sesiId];
+        const diLuarRentang = tanggal < palingCepat || tanggal > palingJauh;
+        const terkunci = diLuarRentang || Boolean(blokir);
+        const bisaDipilih = status === 'kosong' && !terkunci;
+        const dipilih =
+            aktif?.tanggal === tanggal && aktif.sesi.includes(sesiId);
+        const tampilGembok = terkunci && status === 'kosong';
+        const labelGembok = blokir
+            ? 'Akun sedang diblokir'
+            : 'Di luar rentang pengajuan';
+
+        return {
+            status,
+            bisaDipilih,
+            dipilih,
+            tampilGembok,
+            labelGembok,
+        };
+    };
+
     return (
         <>
             <Head title="Jadwal Lab" />
@@ -268,12 +290,9 @@ export default function JadwalPage({
                                     const terpilih = t === hariHpAktif;
                                     const diRentang =
                                         t >= palingCepat && t <= palingJauh;
-                                    const adaKosong =
-                                        diRentang &&
-                                        !blokir &&
-                                        sesi.some(
-                                            (s) => jadwal[t][s.id] === 'kosong',
-                                        );
+                                    const adaKosong = sesi.some(
+                                        (s) => keadaanSesi(t, s.id).bisaDipilih,
+                                    );
                                     const adaPilihan = aktif?.tanggal === t;
 
                                     return (
@@ -332,35 +351,28 @@ export default function JadwalPage({
                                         {tanggalPanjang(hariHpAktif)}
                                     </h2>
                                     <span className="text-xs font-semibold text-navy/60">
-                                        {hariHpAktif >= palingCepat &&
-                                        hariHpAktif <= palingJauh &&
-                                        !blokir
-                                            ? sesi.filter(
-                                                  (s) =>
-                                                      jadwal[hariHpAktif][
-                                                          s.id
-                                                      ] === 'kosong',
-                                              ).length
-                                            : 0}{' '}
+                                        {
+                                            sesi.filter(
+                                                (s) =>
+                                                    keadaanSesi(
+                                                        hariHpAktif,
+                                                        s.id,
+                                                    ).bisaDipilih,
+                                            ).length
+                                        }{' '}
                                         bisa dipilih
                                     </span>
                                 </div>
 
                                 <div className="space-y-2.5">
                                     {sesi.map((s) => {
-                                        const status =
-                                            jadwal[hariHpAktif][s.id];
-                                        const terkunci =
-                                            hariHpAktif < palingCepat ||
-                                            hariHpAktif > palingJauh;
-                                        const terkunciPilih =
-                                            terkunci || Boolean(blokir);
-                                        const bisaDipilih =
-                                            status === 'kosong' &&
-                                            !terkunciPilih;
-                                        const dipilih =
-                                            aktif?.tanggal === hariHpAktif &&
-                                            aktif.sesi.includes(s.id);
+                                        const {
+                                            status,
+                                            bisaDipilih,
+                                            dipilih,
+                                            tampilGembok,
+                                            labelGembok,
+                                        } = keadaanSesi(hariHpAktif, s.id);
 
                                         return (
                                             <button
@@ -378,8 +390,7 @@ export default function JadwalPage({
                                                         'cursor-pointer active:scale-[0.99]',
                                                     dipilih &&
                                                         'bg-biru text-white ring-4 ring-biru/20',
-                                                    terkunciPilih &&
-                                                        status === 'kosong' &&
+                                                    tampilGembok &&
                                                         'opacity-55',
                                                 )}
                                             >
@@ -410,18 +421,14 @@ export default function JadwalPage({
                                                 <div className="flex flex-col items-end gap-1">
                                                     {!dipilih && (
                                                         <div className="flex items-center gap-1.5">
-                                                            {terkunciPilih &&
-                                                                status ===
-                                                                    'kosong' && (
-                                                                    <Lock
-                                                                        className="size-3.5 text-navy/50"
-                                                                        aria-label={
-                                                                            blokir
-                                                                                ? 'Akun sedang diblokir'
-                                                                                : 'Di luar rentang pengajuan'
-                                                                        }
-                                                                    />
-                                                                )}
+                                                            {tampilGembok && (
+                                                                <Lock
+                                                                    className="size-3.5 text-navy/50"
+                                                                    aria-label={
+                                                                        labelGembok
+                                                                    }
+                                                                />
+                                                            )}
                                                             <StatusPil
                                                                 warna={
                                                                     STATUS[
@@ -500,18 +507,13 @@ export default function JadwalPage({
                                         </span>
                                     </div>
                                     {hariTampil.map((t) => {
-                                        const status = jadwal[t][s.id];
-                                        const terkunci =
-                                            t < palingCepat || t > palingJauh;
-                                        const terkunciPilih =
-                                            terkunci || Boolean(blokir);
-
-                                        const bisaDipilih =
-                                            status === 'kosong' &&
-                                            !terkunciPilih;
-                                        const dipilih =
-                                            aktif?.tanggal === t &&
-                                            aktif.sesi.includes(s.id);
+                                        const {
+                                            status,
+                                            bisaDipilih,
+                                            dipilih,
+                                            tampilGembok,
+                                            labelGembok,
+                                        } = keadaanSesi(t, s.id);
 
                                         return (
                                             <button
@@ -527,8 +529,7 @@ export default function JadwalPage({
                                                         'cursor-pointer hover:ring-2 hover:ring-status-hijau/40',
                                                     dipilih &&
                                                         'bg-biru text-white ring-4 ring-biru/20 hover:ring-biru/20',
-                                                    terkunciPilih &&
-                                                        status === 'kosong' &&
+                                                    tampilGembok &&
                                                         'opacity-55',
                                                 )}
                                             >
@@ -540,17 +541,14 @@ export default function JadwalPage({
                                                     >
                                                         {STATUS[status].label}
                                                     </StatusPil>
-                                                    {terkunciPilih &&
-                                                        status === 'kosong' && (
-                                                            <Lock
-                                                                className="size-3.5 text-navy/50"
-                                                                aria-label={
-                                                                    blokir
-                                                                        ? 'Akun sedang diblokir'
-                                                                        : 'Di luar rentang pengajuan'
-                                                                }
-                                                            />
-                                                        )}
+                                                    {tampilGembok && (
+                                                        <Lock
+                                                            className="size-3.5 text-navy/50"
+                                                            aria-label={
+                                                                labelGembok
+                                                            }
+                                                        />
+                                                    )}
                                                 </div>
                                                 {bisaDipilih && (
                                                     <span
