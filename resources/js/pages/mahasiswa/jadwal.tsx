@@ -60,6 +60,14 @@ const STATUS: Record<
 };
 
 const jam = (j: string) => j.slice(0, 5).replace(':', '.');
+const hariPendek = (t: string) =>
+    dariInputTanggal(t).toLocaleDateString('id-ID', {
+        weekday: 'short',
+    });
+const angkaTanggal = (t: string) =>
+    dariInputTanggal(t).toLocaleDateString('id-ID', {
+        day: 'numeric',
+    });
 const tanggalPendek = (t: string) =>
     dariInputTanggal(t).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -95,6 +103,7 @@ export default function JadwalPage({
         tanggal: string;
         sesi: number[];
     } | null>(null);
+    const [hariHp, setHariHp] = useState<string | null>(null);
     // Pilihan dari lab atau minggu lain tidak berlaku lagi.
     const aktif =
         pilihan && pilihan.lab === labDipilih?.id && pilihan.tanggal in jadwal
@@ -136,6 +145,12 @@ export default function JadwalPage({
 
         return labDipilih?.hari_operasional.includes(iso);
     });
+    const hariHpDefault =
+        hariTampil.find((t) => t >= palingCepat && t <= palingJauh) ??
+        hariTampil[0] ??
+        null;
+    const hariHpAktif =
+        hariHp && hariTampil.includes(hariHp) ? hariHp : hariHpDefault;
     const ke = (minggu: string) =>
         rute({ query: { lab: labDipilih?.id, minggu } });
 
@@ -187,7 +202,7 @@ export default function JadwalPage({
                             ))}
                         </div>
 
-                        <div className="flex items-center gap-2 self-start lg:self-auto">
+                        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start lg:self-auto">
                             <div className="flex items-center rounded-full bg-white p-1 shadow-soft">
                                 <Link
                                     href={ke(geserMinggu(senin, -1))}
@@ -197,7 +212,7 @@ export default function JadwalPage({
                                 >
                                     <ChevronLeft className="size-5" />
                                 </Link>
-                                <span className="px-3 text-sm font-semibold select-none">
+                                <span className="px-2.5 text-sm font-semibold whitespace-nowrap select-none sm:px-3">
                                     {tanggalPendek(senin)} –{' '}
                                     {tanggalPendek(hariTampil.at(-1) ?? senin)}
                                 </span>
@@ -213,7 +228,7 @@ export default function JadwalPage({
                             <Link
                                 href={rute({ query: { lab: labDipilih.id } })}
                                 preserveScroll
-                                className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-biru shadow-soft hover:bg-langit/30"
+                                className="rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-biru shadow-soft hover:bg-langit/30"
                             >
                                 Minggu Ini
                             </Link>
@@ -241,7 +256,206 @@ export default function JadwalPage({
                         ))}
                     </div>
 
-                    <div className="overflow-x-auto rounded-3xl bg-white p-4 shadow-card lg:p-6">
+                    {/* Tata letak khusus HP: pilih hari lalu daftar sesi vertikal */}
+                    {hariHpAktif && (
+                        <div className="space-y-4 md:hidden">
+                            <div
+                                role="tablist"
+                                aria-label="Pilih hari"
+                                className="flex gap-2 overflow-x-auto pb-1"
+                            >
+                                {hariTampil.map((t) => {
+                                    const terpilih = t === hariHpAktif;
+                                    const diRentang =
+                                        t >= palingCepat && t <= palingJauh;
+                                    const adaKosong =
+                                        diRentang &&
+                                        !blokir &&
+                                        sesi.some(
+                                            (s) => jadwal[t][s.id] === 'kosong',
+                                        );
+                                    const adaPilihan = aktif?.tanggal === t;
+
+                                    return (
+                                        <button
+                                            key={t}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={terpilih}
+                                            onClick={() => setHariHp(t)}
+                                            className={cn(
+                                                'flex min-w-16 flex-1 flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 text-center transition',
+                                                terpilih
+                                                    ? 'bg-biru text-white shadow-sm'
+                                                    : 'bg-white text-navy shadow-soft hover:bg-langit/20',
+                                                !diRentang &&
+                                                    !terpilih &&
+                                                    'opacity-65',
+                                            )}
+                                        >
+                                            <span
+                                                className={cn(
+                                                    'text-[11px] font-bold uppercase',
+                                                    terpilih
+                                                        ? 'text-white/80'
+                                                        : 'text-navy/50',
+                                                )}
+                                            >
+                                                {hariPendek(t)}
+                                            </span>
+                                            <span className="text-lg leading-tight font-extrabold">
+                                                {angkaTanggal(t)}
+                                            </span>
+                                            <span
+                                                aria-hidden
+                                                className={cn(
+                                                    'mt-0.5 size-1.5 rounded-full',
+                                                    adaPilihan
+                                                        ? terpilih
+                                                            ? 'bg-white'
+                                                            : 'bg-biru'
+                                                        : adaKosong
+                                                          ? terpilih
+                                                              ? 'bg-langit'
+                                                              : 'bg-status-hijau'
+                                                          : 'bg-transparent',
+                                                )}
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="space-y-3 rounded-3xl bg-white p-4 shadow-card">
+                                <div className="flex items-center justify-between gap-2 border-b border-navy/10 pb-3">
+                                    <h2 className="font-extrabold">
+                                        {tanggalPanjang(hariHpAktif)}
+                                    </h2>
+                                    <span className="text-xs font-semibold text-navy/60">
+                                        {
+                                            sesi.filter(
+                                                (s) =>
+                                                    jadwal[hariHpAktif][
+                                                        s.id
+                                                    ] === 'kosong',
+                                            ).length
+                                        }{' '}
+                                        kosong
+                                    </span>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    {sesi.map((s) => {
+                                        const status =
+                                            jadwal[hariHpAktif][s.id];
+                                        const terkunci =
+                                            hariHpAktif < palingCepat ||
+                                            hariHpAktif > palingJauh;
+                                        const terkunciPilih =
+                                            terkunci || Boolean(blokir);
+                                        const bisaDipilih =
+                                            status === 'kosong' &&
+                                            !terkunciPilih;
+                                        const dipilih =
+                                            aktif?.tanggal === hariHpAktif &&
+                                            aktif.sesi.includes(s.id);
+
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={s.id}
+                                                disabled={!bisaDipilih}
+                                                aria-pressed={dipilih}
+                                                onClick={() =>
+                                                    pilih(hariHpAktif, s.id)
+                                                }
+                                                className={cn(
+                                                    'flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition',
+                                                    STATUS[status].sel,
+                                                    bisaDipilih &&
+                                                        'cursor-pointer active:scale-[0.99]',
+                                                    dipilih &&
+                                                        'bg-biru text-white ring-4 ring-biru/20',
+                                                    terkunciPilih &&
+                                                        status === 'kosong' &&
+                                                        'opacity-55',
+                                                )}
+                                            >
+                                                <div>
+                                                    <p
+                                                        className={cn(
+                                                            'font-extrabold',
+                                                            dipilih
+                                                                ? 'text-white'
+                                                                : 'text-navy',
+                                                        )}
+                                                    >
+                                                        {s.nama}
+                                                    </p>
+                                                    <p
+                                                        className={cn(
+                                                            'text-xs font-medium',
+                                                            dipilih
+                                                                ? 'text-white/80'
+                                                                : 'text-navy/70',
+                                                        )}
+                                                    >
+                                                        {jam(s.jam_mulai)} –{' '}
+                                                        {jam(s.jam_selesai)} WIB
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex flex-col items-end gap-1">
+                                                    <div className="flex items-center gap-1.5">
+                                                        {terkunciPilih &&
+                                                            status ===
+                                                                'kosong' && (
+                                                                <Lock
+                                                                    className="size-3.5 text-navy/50"
+                                                                    aria-label={
+                                                                        blokir
+                                                                            ? 'Akun sedang diblokir'
+                                                                            : 'Di luar rentang pengajuan'
+                                                                    }
+                                                                />
+                                                            )}
+                                                        <StatusPil
+                                                            warna={
+                                                                STATUS[status]
+                                                                    .warna
+                                                            }
+                                                        >
+                                                            {
+                                                                STATUS[status]
+                                                                    .label
+                                                            }
+                                                        </StatusPil>
+                                                    </div>
+                                                    {bisaDipilih && (
+                                                        <span
+                                                            className={cn(
+                                                                'text-xs font-semibold',
+                                                                dipilih
+                                                                    ? 'text-white'
+                                                                    : 'text-status-hijau',
+                                                            )}
+                                                        >
+                                                            {dipilih
+                                                                ? '✓ Dipilih'
+                                                                : 'Pilih sesi →'}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Tata letak tablet & desktop: matriks mingguan */}
+                    <div className="hidden overflow-x-auto rounded-3xl bg-white p-4 shadow-card md:block lg:p-6">
                         <div
                             className="grid min-w-[760px] gap-3"
                             style={{
@@ -354,7 +568,12 @@ export default function JadwalPage({
                         </div>
                     </div>
 
-                    <div className="mt-6 flex items-start gap-3 rounded-3xl bg-white p-5 shadow-soft">
+                    <div
+                        className={cn(
+                            'mt-6 flex items-start gap-3 rounded-3xl bg-white p-5 shadow-soft',
+                            aktif && 'mb-28 sm:mb-20',
+                        )}
+                    >
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-langit/30 text-biru">
                             <ShieldCheck className="size-5" />
                         </span>
