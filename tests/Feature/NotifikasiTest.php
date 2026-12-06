@@ -16,6 +16,7 @@ use App\Services\PengajuanPeminjaman;
 use App\Services\Sanksi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -131,4 +132,34 @@ test('notifikasi bisa ditandai dibaca, dan jumlah belum dibaca berkurang', funct
 
     $this->actingAs($this->pengaju)->post(route('notifikasi.baca-semua'));
     expect($this->pengaju->unreadNotifications()->count())->toBe(0);
+});
+
+test('urutan notifikasi tetap terbaru di atas meskipun created_at sama persis', function () {
+    $waktu = now();
+    $urutanMasuk = [
+        ['id' => '00000000-0000-4000-8000-000000000001', 'judul' => 'Notifikasi Pertama'],
+        ['id' => 'ffffffff-ffff-4fff-8fff-ffffffffffff', 'judul' => 'Notifikasi Kedua'],
+        ['id' => '55555555-5555-4555-8555-555555555555', 'judul' => 'Notifikasi Ketiga'],
+    ];
+
+    foreach ($urutanMasuk as $item) {
+        DB::table('notifications')->insert([
+            'id' => $item['id'],
+            'type' => StatusPengajuanBerubah::class,
+            'notifiable_type' => User::class,
+            'notifiable_id' => $this->pengaju->id,
+            'data' => json_encode(['judul' => $item['judul'], 'pesan' => 'Tes', 'url' => '/pengajuan']),
+            'read_at' => null,
+            'created_at' => $waktu,
+            'updated_at' => $waktu,
+        ]);
+    }
+
+    $this->actingAs($this->pengaju)->get(route('notifikasi.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('notifikasi')
+            ->has('notifikasi.data', 3)
+            ->where('notifikasi.data.0.id', '55555555-5555-4555-8555-555555555555')
+            ->where('notifikasi.data.1.id', 'ffffffff-ffff-4fff-8fff-ffffffffffff')
+            ->where('notifikasi.data.2.id', '00000000-0000-4000-8000-000000000001'));
 });

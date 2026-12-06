@@ -14,4 +14,4 @@
 | `peminjaman_sesi`    | pivot `peminjaman_id` + `sesi_id`                                                                                                                   |
 | `kunci_sesi`         | unik `(lab_id, tanggal, sesi_id)`, lihat [kunci-sesi.md](kunci-sesi.md)                                                                             |
 | `riwayat_blokir`     | `user_id`, `peminjaman_id`, `alasan`, `berlaku_sampai`, data pencabutan                                                                             |
-| `notifications`      | notifikasi database Laravel                                                                                                                         |
+| `notifications`      | notifikasi database Laravel + `urutan` (auto-increment unik untuk tie-breaker saat `created_at` sama)                                               |

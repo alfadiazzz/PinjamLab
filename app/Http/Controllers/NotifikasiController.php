@@ -13,7 +13,12 @@ class NotifikasiController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('notifikasi', [
-            'notifikasi' => $request->user()->notifications()->paginate(20, ['id', 'type', 'data', 'read_at', 'created_at']),
+            'notifikasi' => $request->user()
+                ->notifications()
+                ->reorder()
+                ->orderByDesc('created_at')
+                ->orderByDesc('urutan')
+                ->paginate(20, ['id', 'type', 'data', 'read_at', 'created_at']),
         ]);
     }
 
