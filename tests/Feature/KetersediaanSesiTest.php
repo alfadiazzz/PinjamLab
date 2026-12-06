@@ -11,6 +11,7 @@ use App\Models\PenutupanLab;
 use App\Models\Sesi;
 use App\Models\User;
 use App\Services\KetersediaanSesi;
+use App\Services\Sanksi;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -161,4 +162,36 @@ test('lab nonaktif tidak muncul di pilihan jadwal mahasiswa', function () {
 
 test('admin tidak membuka jadwal mahasiswa', function () {
     $this->actingAs(User::factory()->admin()->create())->get(route('jadwal'))->assertForbidden();
+});
+
+test('jadwal lab mengirim status blokir null untuk mahasiswa yang tidak diblokir', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('jadwal'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('mahasiswa/jadwal')
+            ->where('blokir', null));
+});
+
+test('jadwal lab mengirim informasi blokir untuk mahasiswa yang sedang diblokir hingga masa blokir habis', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-10 10:00'));
+    $mhs = User::factory()->create();
+    app(Sanksi::class)->blokir($mhs, 14, 'Pembatalan setelah disetujui pada peminjaman #5.');
+
+    $this->actingAs($mhs)
+        ->get(route('jadwal'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('mahasiswa/jadwal')
+            ->where('blokir.sampai', '2026-12-24 10:00:00')
+            ->where('blokir.alasan', 'Pembatalan setelah disetujui pada peminjaman #5.'));
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-24 10:00:01'));
+
+    $this->actingAs($mhs)
+        ->get(route('jadwal'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('mahasiswa/jadwal')
+            ->where('blokir', null));
 });

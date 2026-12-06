@@ -62,4 +62,21 @@ class Sanksi
     {
         return (bool) $mahasiswa->diblokir_sampai?->isFuture();
     }
+
+    /** @return array{sampai: string, alasan: string|null}|null */
+    public function infoBlokir(User $mahasiswa): ?array
+    {
+        if (! $this->sedangDiblokir($mahasiswa)) {
+            return null;
+        }
+
+        return [
+            'sampai' => (string) $mahasiswa->diblokir_sampai?->toDateTimeString(),
+            'alasan' => RiwayatBlokir::where('user_id', $mahasiswa->id)
+                ->whereNull('dicabut_pada')
+                ->where('berlaku_sampai', '>', now())
+                ->orderByDesc('berlaku_sampai')
+                ->value('alasan'),
+        ];
+    }
 }

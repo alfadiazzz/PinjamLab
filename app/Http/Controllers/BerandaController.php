@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\Peran;
 use App\Enums\StatusPeminjaman;
 use App\Models\Peminjaman;
-use App\Models\RiwayatBlokir;
 use App\Models\User;
 use App\Services\HariKerja;
 use App\Services\KetersediaanSesi;
@@ -31,16 +30,7 @@ class BerandaController extends Controller
     private function mahasiswa(User $user): Response
     {
         $mengunci = array_filter(StatusPeminjaman::cases(), fn (StatusPeminjaman $s) => $s->mengunciSesi());
-        $sanksi = app(Sanksi::class);
-
-        $blokir = $sanksi->sedangDiblokir($user) ? [
-            'sampai' => $user->diblokir_sampai?->toDateTimeString(),
-            'alasan' => RiwayatBlokir::where('user_id', $user->id)
-                ->whereNull('dicabut_pada')
-                ->where('berlaku_sampai', '>', now())
-                ->orderByDesc('berlaku_sampai')
-                ->value('alasan'),
-        ] : null;
+        $blokir = app(Sanksi::class)->infoBlokir($user);
 
         $hariKerja = app(HariKerja::class);
         $palingCepat = $hariKerja->tanggalPalingCepat(now());

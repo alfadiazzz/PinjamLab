@@ -8,6 +8,7 @@ import {
     Lock,
     ShieldCheck,
 } from 'lucide-react';
+import { BannerBlokir, type InfoBlokir } from '@/components/banner-blokir';
 import { StatusPil } from '@/components/status-pil';
 import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,7 @@ type Props = {
     palingCepat: string;
     palingJauh: string;
     maksSesi: number;
+    blokir: InfoBlokir | null;
 };
 
 const STATUS: Record<
@@ -86,6 +88,7 @@ export default function JadwalPage({
     palingCepat,
     palingJauh,
     maksSesi,
+    blokir,
 }: Props) {
     const [pilihan, setPilihan] = useState<{
         lab: number;
@@ -112,7 +115,7 @@ export default function JadwalPage({
             : null;
 
     const pilih = (tanggal: string, sesiId: number) => {
-        if (!labDipilih) {
+        if (!labDipilih || blokir) {
             return;
         }
 
@@ -154,6 +157,8 @@ export default function JadwalPage({
                     tidak pernah ditampilkan.
                 </p>
             </header>
+
+            {blokir && <BannerBlokir blokir={blokir} className="mb-6" />}
 
             {!labDipilih ? (
                 <p className="rounded-3xl bg-white p-8 text-center text-navy/70 shadow-card">
@@ -278,9 +283,12 @@ export default function JadwalPage({
                                         const status = jadwal[t][s.id];
                                         const terkunci =
                                             t < palingCepat || t > palingJauh;
+                                        const terkunciPilih =
+                                            terkunci || Boolean(blokir);
 
                                         const bisaDipilih =
-                                            status === 'kosong' && !terkunci;
+                                            status === 'kosong' &&
+                                            !terkunciPilih;
                                         const dipilih =
                                             aktif?.tanggal === t &&
                                             aktif.sesi.includes(s.id);
@@ -299,7 +307,7 @@ export default function JadwalPage({
                                                         'cursor-pointer hover:ring-2 hover:ring-status-hijau/40',
                                                     dipilih &&
                                                         'bg-biru text-white ring-4 ring-biru/20 hover:ring-biru/20',
-                                                    terkunci &&
+                                                    terkunciPilih &&
                                                         status === 'kosong' &&
                                                         'opacity-55',
                                                 )}
@@ -312,11 +320,15 @@ export default function JadwalPage({
                                                     >
                                                         {STATUS[status].label}
                                                     </StatusPil>
-                                                    {terkunci &&
+                                                    {terkunciPilih &&
                                                         status === 'kosong' && (
                                                             <Lock
                                                                 className="size-3.5 text-navy/50"
-                                                                aria-label="Di luar rentang pengajuan"
+                                                                aria-label={
+                                                                    blokir
+                                                                        ? 'Akun sedang diblokir'
+                                                                        : 'Di luar rentang pengajuan'
+                                                                }
                                                             />
                                                         )}
                                                 </div>

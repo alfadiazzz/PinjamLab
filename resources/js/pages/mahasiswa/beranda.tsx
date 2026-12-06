@@ -8,6 +8,7 @@ import {
     Plus,
     Users,
 } from 'lucide-react';
+import { BannerBlokir, type InfoBlokir } from '@/components/banner-blokir';
 import { StatusPil } from '@/components/status-pil';
 import type { SesiRingkas, StatusPeminjaman } from '@/lib/peminjaman';
 import {
@@ -41,7 +42,7 @@ type JadwalTerdekat = {
 type Props = {
     aktif: Aktif[];
     kuota: { terpakai: number; maks: number };
-    blokir: { sampai: string; alasan: string | null } | null;
+    blokir: InfoBlokir | null;
     palingCepat: string;
     jadwalTerdekat: JadwalTerdekat[];
 };
@@ -63,52 +64,13 @@ export default function BerandaMahasiswa({
     const { auth } = usePage().props;
     const penuh = kuota.terpakai >= kuota.maks;
     const bisaAjukan = !blokir && !penuh;
-    const sampai = blokir ? new Date(blokir.sampai.replace(' ', 'T')) : null;
 
     return (
         <>
             <Head title="Beranda" />
 
             <div className="space-y-8">
-                {blokir && sampai && (
-                    <section className="flex gap-4 rounded-3xl bg-status-merah/10 p-6 ring-1 ring-status-merah/20 sm:p-8">
-                        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-status-merah text-white">
-                            <Lock className="size-6" />
-                        </span>
-                        <div className="space-y-2">
-                            <p className="text-xs font-bold tracking-widest text-status-merah uppercase">
-                                Sanksi aktif
-                            </p>
-                            <h2 className="text-2xl font-extrabold tracking-tight">
-                                Akunmu diblokir sampai{' '}
-                                {sampai.toLocaleDateString('id-ID', {
-                                    weekday: 'long',
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                })}
-                                , pukul{' '}
-                                {sampai
-                                    .toLocaleTimeString('id-ID', {
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                    })
-                                    .replace(':', '.')}
-                            </h2>
-                            {blokir.alasan && (
-                                <p className="text-sm">
-                                    <strong>Alasan:</strong> {blokir.alasan}
-                                </p>
-                            )}
-                            <p className="text-sm text-navy/70">
-                                Selama diblokir kamu tidak bisa mengajukan
-                                peminjaman atau dicantumkan sebagai anggota.
-                                Peminjaman yang sudah berjalan tetap berlaku.
-                                Ada alasan darurat? Hubungi admin lab.
-                            </p>
-                        </div>
-                    </section>
-                )}
+                {blokir && <BannerBlokir blokir={blokir} />}
 
                 <section className="grid gap-6 lg:grid-cols-[1fr_340px]">
                     <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
