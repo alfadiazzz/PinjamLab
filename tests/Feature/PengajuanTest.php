@@ -10,6 +10,7 @@ use App\Models\Peminjaman;
 use App\Models\Sesi;
 use App\Models\User;
 use App\Services\KetersediaanSesi;
+use App\Services\Sanksi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -225,6 +226,24 @@ test('surat hanya bisa diunduh pengaju dan admin', function () {
     $this->actingAs($this->pengaju)->get(route('pengajuan.surat', $p))->assertOk();
     $this->actingAs(User::factory()->admin()->create())->get(route('pengajuan.surat', $p))->assertOk();
     $this->actingAs(User::factory()->create())->get(route('pengajuan.surat', $p))->assertForbidden();
+});
+
+test('mahasiswa yang diblokir dialihkan ke Jadwal Lab saat membuka form buat pengajuan', function () {
+    app(Sanksi::class)->blokir($this->pengaju, 14, 'Pembatalan setelah disetujui.');
+
+    $this->actingAs($this->pengaju)
+        ->get(route('pengajuan.create', [
+            'lab' => $this->lab->id,
+            'tanggal' => '2026-12-09',
+            'sesi' => [$this->sesi[0]->id],
+        ]))
+        ->assertRedirect(route('jadwal'))
+        ->assertSessionHas('inertia.flash_data.toast.type', 'error');
+
+    // Tetap dialihkan walau diakses langsung tanpa query string
+    $this->actingAs($this->pengaju)
+        ->get(route('pengajuan.create'))
+        ->assertRedirect(route('jadwal'));
 });
 
 test('hari libur yang ditambahkan setelah pengajuan dibuat tidak mengubah pengajuan itu', function () {

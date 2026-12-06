@@ -11,6 +11,7 @@ use App\Models\Sesi;
 use App\Services\AlurStatus;
 use App\Services\PengajuanPeminjaman;
 use App\Services\Pengaturan;
+use App\Services\Sanksi;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,8 +87,17 @@ class PengajuanController extends Controller
     }
 
     /** Form pengajuan untuk lab, tanggal, dan sesi yang dipilih di halaman jadwal. */
-    public function create(Request $request, Pengaturan $pengaturan): Response|RedirectResponse
+    public function create(Request $request, Pengaturan $pengaturan, Sanksi $sanksi): Response|RedirectResponse
     {
+        if ($sanksi->sedangDiblokir($request->user())) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'Akunmu sedang diblokir dan tidak bisa mengajukan peminjaman.',
+            ]);
+
+            return to_route('jadwal');
+        }
+
         $data = $request->validate([
             'lab' => ['required', 'integer'],
             'tanggal' => ['required', 'date_format:Y-m-d'],
