@@ -3,6 +3,7 @@
 Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 
 ## Daftar Pemeriksaan
+
 - [x] Verifikasi alur autentikasi dan sesi login mahasiswa
 - [x] Verifikasi alur autentikasi dan sesi login admin
 - [x] Tinjau pemisahan peran dan middleware hak akses
