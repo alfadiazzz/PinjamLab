@@ -18,3 +18,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau transisi status pengajuan dari menunggu hingga selesai
 - [x] Periksa aturan kedaluwarsa pengajuan otomatis
 - [x] Tinjau catatan operasional pelaksanaan peminjaman di hari H
+- [x] Periksa ringkasan status pengajuan pada halaman mahasiswa
