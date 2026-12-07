@@ -38,3 +38,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau konfigurasi Pint, PHPStan, dan formatter frontend
 - [x] Periksa kelengkapan solusi pada dokumentasi masalah umum
 - [x] Tinjau konsistensi istilah domain pada glosarium
+- [x] Pastikan fitur di luar cakupan tetap terdokumentasi jelas
