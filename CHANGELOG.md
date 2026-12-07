@@ -1,5 +1,20 @@
 # Catatan perubahan
 
+## 2026-12-07
+
+- Landing page terhubung langsung ke data lab aktif, ringkasan jam sesi, dan daftar hari libur di database (kalkulator H-7 ikut melewati hari libur).
+- Penguatan validasi pengaturan admin (`batas_hari_kerja <= batas_hari_kalender`, batas ukuran surat maksimal 20 MB) dan pembersihan alias middleware tak terpakai.
+- Perbaikan tata letak responsif HP/tablet (navbar landing page, chip profil mahasiswa, tab filter pengajuan, kartu KPI beranda admin) serta peningkatan aksesibilitas WCAG 2.2 AA (kontras status, fokus keyboard, label form, ARIA, dan skip link).
+
+## 2026-12-06
+
+- Bagian Jadwal Terdekat di Beranda mahasiswa.
+- Tampilan status Akun Diblokir di Jadwal Lab dan pengalihan akses langsung ke `/pengajuan/buat` saat diblokir.
+- Tata letak Jadwal Lab khusus HP (pemilih hari dan daftar sesi vertikal) serta penyatuan logika pemilihan sel sesi.
+- Pesan validasi dan autentikasi Laravel berbahasa Indonesia (`lang/id`, `APP_LOCALE=id`).
+- Penentuan urutan notifikasi yang konsisten saat `created_at` sama persis lewat kolom `notifications.urutan`.
+- Penyelarasan seluruh dokumentasi di `docs/` dengan kode sumber dan penambahan contoh file impor mahasiswa (`docs/contoh-mahasiswa.csv`).
+
 ## 2026-12-04
 
 - Notifikasi di dalam web, beranda mahasiswa dan admin.
