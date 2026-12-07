@@ -24,3 +24,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa format kolom templat impor CSV mahasiswa
 - [x] Tinjau aturan penerapan dan pencabutan sanksi blokir
 - [x] Periksa validasi parameter pada halaman pengaturan admin
+- [x] Tinjau konsistensi warna badge status di seluruh antarmuka
