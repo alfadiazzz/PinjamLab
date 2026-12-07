@@ -31,3 +31,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Cocokkan dokumentasi daftar route dengan definisi route aktif
 - [x] Tinjau kesesuaian dokumentasi skema tabel dan relasi database
 - [x] Periksa ringkasan tanggung jawab setiap kelas layanan
+- [x] Tinjau perlindungan CSRF, validasi input, dan otorisasi berkas
