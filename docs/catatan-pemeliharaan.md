@@ -7,3 +7,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Verifikasi alur autentikasi dan sesi login admin
 - [x] Tinjau pemisahan peran dan middleware hak akses
 - [x] Periksa kesesuaian informasi lab dan sesi pada landing page
+- [x] Periksa data master daftar laboratorium dan kapasitas
