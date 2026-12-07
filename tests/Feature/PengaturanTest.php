@@ -98,3 +98,24 @@ test('landing page memakai angka dari pengaturan', function () {
             ->where('aturan.batas_hari_kerja', 5)
             ->where('aturan.blokir_tidak_hadir_hari', 30));
 });
+
+test('batas hari kerja lebih besar dari batas hari kalender ditolak', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah([
+            'batas_hari_kerja' => 15,
+            'batas_hari_kalender' => 10,
+        ]))
+        ->assertSessionHasErrors('batas_hari_kerja');
+
+    expect(app(Pengaturan::class)->semua())->toBe(pengaturanSah());
+});
+
+test('ukuran maksimal surat di atas 20 MB ditolak', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah([
+            'maks_ukuran_surat_mb' => 21,
+        ]))
+        ->assertSessionHasErrors('maks_ukuran_surat_mb');
+
+    expect(app(Pengaturan::class)->semua())->toBe(pengaturanSah());
+});

@@ -30,7 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => HanyaAdmin::class,
             'mahasiswa' => HanyaMahasiswa::class,
-            'wajib.ganti.password' => WajibGantiPassword::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

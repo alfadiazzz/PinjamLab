@@ -24,8 +24,12 @@ class PengaturanController extends Controller
 
         $data = $request->validate([
             ...array_fill_keys(Pengaturan::KUNCI_ANGKA, $angka),
+            'batas_hari_kerja' => [...$angka, 'lte:batas_hari_kalender'],
+            'maks_ukuran_surat_mb' => ['required', 'integer', 'min:1', 'max:20'],
             'hari_operasional_default' => ['required', 'array', 'min:1'],
             'hari_operasional_default.*' => ['integer', 'between:1,7', 'distinct'],
+        ], [
+            'batas_hari_kerja.lte' => 'Batas hari kerja tidak boleh lebih besar dari batas hari kalender.',
         ]);
 
         $pengaturan->ubah($data);
