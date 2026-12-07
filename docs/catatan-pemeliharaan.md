@@ -17,3 +17,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Verifikasi validasi format dan ukuran berkas surat BEM
 - [x] Tinjau transisi status pengajuan dari menunggu hingga selesai
 - [x] Periksa aturan kedaluwarsa pengajuan otomatis
+- [x] Tinjau catatan operasional pelaksanaan peminjaman di hari H
