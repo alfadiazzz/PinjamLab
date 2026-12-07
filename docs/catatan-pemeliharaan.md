@@ -32,3 +32,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau kesesuaian dokumentasi skema tabel dan relasi database
 - [x] Periksa ringkasan tanggung jawab setiap kelas layanan
 - [x] Tinjau perlindungan CSRF, validasi input, dan otorisasi berkas
+- [x] Cocokkan daftar variabel lingkungan di `.env.example` dan docs
