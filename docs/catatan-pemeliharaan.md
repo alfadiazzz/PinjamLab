@@ -35,3 +35,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Cocokkan daftar variabel lingkungan di `.env.example` dan docs
 - [x] Periksa langkah build aset dan migrasi pada panduan deploy
 - [x] Periksa perintah menjalankan PHPUnit dan pemeriksaan kualitas
+- [x] Tinjau konfigurasi Pint, PHPStan, dan formatter frontend
