@@ -25,3 +25,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau aturan penerapan dan pencabutan sanksi blokir
 - [x] Periksa validasi parameter pada halaman pengaturan admin
 - [x] Tinjau konsistensi warna badge status di seluruh antarmuka
+- [x] Periksa kesesuaian komponen antarmuka dengan sistem desain
