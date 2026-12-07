@@ -9,3 +9,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa kesesuaian informasi lab dan sesi pada landing page
 - [x] Periksa data master daftar laboratorium dan kapasitas
 - [x] Periksa pembagian jadwal sesi dan durasi peminjaman
+- [x] Tinjau aturan batas pengajuan aktif mahasiswa
