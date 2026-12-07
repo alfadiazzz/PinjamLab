@@ -3,3 +3,4 @@
 Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 
 ## Daftar Pemeriksaan
+- [x] Verifikasi alur autentikasi dan sesi login mahasiswa
