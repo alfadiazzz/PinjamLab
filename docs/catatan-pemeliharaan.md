@@ -36,3 +36,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa langkah build aset dan migrasi pada panduan deploy
 - [x] Periksa perintah menjalankan PHPUnit dan pemeriksaan kualitas
 - [x] Tinjau konfigurasi Pint, PHPStan, dan formatter frontend
+- [x] Periksa kelengkapan solusi pada dokumentasi masalah umum
