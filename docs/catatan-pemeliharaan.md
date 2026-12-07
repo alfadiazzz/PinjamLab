@@ -20,3 +20,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau catatan operasional pelaksanaan peminjaman di hari H
 - [x] Periksa ringkasan status pengajuan pada halaman mahasiswa
 - [x] Periksa panel persetujuan dan pengelolaan pada halaman admin
+- [x] Verifikasi pengiriman dan penandaan baca notifikasi web
