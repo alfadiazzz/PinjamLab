@@ -10,3 +10,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa data master daftar laboratorium dan kapasitas
 - [x] Periksa pembagian jadwal sesi dan durasi peminjaman
 - [x] Tinjau aturan batas pengajuan aktif mahasiswa
+- [x] Verifikasi perhitungan hari kerja pada form pengajuan
