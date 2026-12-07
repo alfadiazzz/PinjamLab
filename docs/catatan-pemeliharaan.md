@@ -15,3 +15,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau mekanisme kunci sesi untuk mencegah bentrok jadwal
 - [x] Periksa pemetaan status sesi tersedia, terpakai, dan terkunci
 - [x] Verifikasi validasi format dan ukuran berkas surat BEM
+- [x] Tinjau transisi status pengajuan dari menunggu hingga selesai
