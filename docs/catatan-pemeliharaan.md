@@ -30,3 +30,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau kontras warna, label form, dan navigasi keyboard
 - [x] Cocokkan dokumentasi daftar route dengan definisi route aktif
 - [x] Tinjau kesesuaian dokumentasi skema tabel dan relasi database
+- [x] Periksa ringkasan tanggung jawab setiap kelas layanan
