@@ -204,7 +204,10 @@ export default function JadwalPage({
             ) : (
                 <>
                     <div className="flex flex-col justify-between gap-4 py-2 lg:flex-row lg:items-center">
-                        <div className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-soft">
+                        <nav
+                            aria-label="Pilih lab"
+                            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-soft"
+                        >
                             {lab.map((l) => (
                                 <Link
                                     key={l.id}
@@ -212,6 +215,11 @@ export default function JadwalPage({
                                         query: { lab: l.id, minggu: senin },
                                     })}
                                     preserveScroll
+                                    aria-current={
+                                        l.id === labDipilih.id
+                                            ? 'page'
+                                            : undefined
+                                    }
                                     className={cn(
                                         'rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors',
                                         l.id === labDipilih.id
@@ -222,7 +230,7 @@ export default function JadwalPage({
                                     {l.nama}
                                 </Link>
                             ))}
-                        </div>
+                        </nav>
 
                         <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start lg:self-auto">
                             <div className="flex items-center rounded-full bg-white p-1 shadow-soft">
@@ -282,7 +290,7 @@ export default function JadwalPage({
                     {hariHpAktif && (
                         <div className="space-y-4 md:hidden">
                             <div
-                                role="tablist"
+                                role="group"
                                 aria-label="Pilih hari"
                                 className="flex gap-2 overflow-x-auto pb-1"
                             >
@@ -299,8 +307,8 @@ export default function JadwalPage({
                                         <button
                                             key={t}
                                             type="button"
-                                            role="tab"
-                                            aria-selected={terpilih}
+                                            aria-pressed={terpilih}
+                                            aria-label={tanggalPanjang(t)}
                                             onClick={() => setHariHp(t)}
                                             className={cn(
                                                 'flex min-w-16 flex-1 flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 text-center transition',
@@ -521,6 +529,7 @@ export default function JadwalPage({
                                                 key={t}
                                                 disabled={!bisaDipilih}
                                                 aria-pressed={dipilih}
+                                                aria-label={`${s.nama} ${jam(s.jam_mulai)}–${jam(s.jam_selesai)} WIB, ${tanggalPanjang(t)}, ${STATUS[status].label}${tampilGembok ? `, ${labelGembok}` : ''}${dipilih ? ', dipilih' : ''}`}
                                                 onClick={() => pilih(t, s.id)}
                                                 className={cn(
                                                     'flex min-h-20 flex-col justify-between rounded-2xl p-3 text-left transition',
@@ -601,10 +610,12 @@ export default function JadwalPage({
                                         {labDipilih.nama}
                                     </p>
                                     <p
+                                        role="status"
+                                        aria-live="polite"
                                         className={cn(
                                             'text-navy/70',
                                             pesanPilihan &&
-                                                'font-semibold text-status-merah',
+                                                'font-semibold text-[#B32D2D]',
                                         )}
                                     >
                                         {pesanPilihan ??

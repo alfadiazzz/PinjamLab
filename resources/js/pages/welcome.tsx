@@ -69,7 +69,7 @@ function Logo({ kecil }: { kecil?: boolean }) {
                 <span className="text-xl font-bold tracking-tight text-navy">
                     PinjamLab<span className="text-biru">.</span>
                 </span>
-                <span className="-mt-1 block text-[10px] font-semibold tracking-wider text-biru-muda uppercase">
+                <span className="-mt-1 block text-[10px] font-semibold tracking-wider whitespace-nowrap text-biru-muda uppercase">
                     Fakultas Ilmu Komputer
                 </span>
             </span>
@@ -158,7 +158,7 @@ function Navbar({ masukHref }: { masukHref: Href }) {
                 >
                     <Logo />
                 </a>
-                <div className="hidden items-center gap-8 text-sm font-semibold text-navy/80 md:flex">
+                <div className="hidden items-center gap-8 text-sm font-semibold whitespace-nowrap text-navy/80 lg:flex">
                     {tautan.map(([label, href]) => (
                         <a
                             key={label}
@@ -169,7 +169,7 @@ function Navbar({ masukHref }: { masukHref: Href }) {
                         </a>
                     ))}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-3">
                     <Link
                         href={masukHref}
                         className="hidden rounded-full px-4 py-2 text-sm font-semibold text-navy transition hover:bg-navy/5 sm:inline-block"

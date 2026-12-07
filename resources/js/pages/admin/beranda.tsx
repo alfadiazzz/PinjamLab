@@ -68,12 +68,12 @@ function Angka({
 }) {
     return (
         <div className="flex flex-col gap-3 rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-3">
                 <p className="text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
                     {label}
                 </p>
                 <span
-                    className={`grid size-11 place-items-center rounded-2xl ${merah ? 'bg-status-merah/10 text-status-merah' : 'bg-langit/25 text-biru'}`}
+                    className={`grid size-11 shrink-0 place-items-center rounded-2xl ${merah ? 'bg-status-merah/10 text-status-merah' : 'bg-langit/25 text-biru'}`}
                 >
                     <Ikon className="size-5" />
                 </span>
@@ -86,9 +86,9 @@ function Angka({
             <p className="text-sm text-muted-foreground">{keterangan}</p>
             <Link
                 href={href}
-                className="mt-auto inline-flex items-center gap-1 border-t border-border pt-3 text-sm font-bold text-biru hover:underline"
+                className="mt-auto inline-flex items-center gap-1 border-t border-border pt-3 text-sm font-bold whitespace-nowrap text-biru hover:underline"
             >
-                {aksi} <ArrowRight className="size-4" />
+                {aksi} <ArrowRight className="size-4 shrink-0" />
             </Link>
         </div>
     );
@@ -119,7 +119,7 @@ export default function BerandaAdmin({
                     </p>
                 </section>
 
-                <section className="grid gap-4 md:grid-cols-3">
+                <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     <Angka
                         label="Antrean verifikasi"
                         nilai={jumlah.menunggu}
@@ -160,7 +160,7 @@ export default function BerandaAdmin({
                             </div>
                             <Link
                                 href={pengajuan()}
-                                className="text-sm font-bold text-biru hover:underline"
+                                className="shrink-0 text-sm font-bold whitespace-nowrap text-biru hover:underline"
                             >
                                 Semua pengajuan →
                             </Link>

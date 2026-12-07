@@ -379,8 +379,12 @@ export default function DetailPengajuan({
                                         message={errors.penanggung_jawab}
                                     />
                                 </div>
-                                <label className="flex items-start gap-2 text-sm">
+                                <label
+                                    htmlFor="setuju-blokir"
+                                    className="flex items-start gap-2 text-sm"
+                                >
                                     <Checkbox
+                                        id="setuju-blokir"
                                         name="setuju"
                                         value="1"
                                         checked={setuju}

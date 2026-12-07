@@ -43,6 +43,12 @@ export default function AppMahasiswaLayout({
 
     return (
         <div className="relative min-h-svh bg-krem text-navy">
+            <a
+                href="#konten-utama"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+                Lewati ke konten utama
+            </a>
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-0 h-80 [mask-image:linear-gradient(to_bottom,black,transparent)] bg-cover bg-center opacity-15"
@@ -64,39 +70,56 @@ export default function AppMahasiswaLayout({
                         Pinjam<span className="-ml-2 text-biru">Lab</span>
                     </Link>
 
-                    <nav className="hidden items-center gap-1 rounded-full bg-krem p-1 md:flex">
-                        {MENU.map((m) => (
-                            <Link
-                                key={m.judul}
-                                href={m.href}
-                                className={cn(
-                                    'rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
-                                    isCurrentOrParentUrl(m.href)
-                                        ? 'bg-biru text-white shadow-sm'
-                                        : 'text-navy/70 hover:bg-white hover:text-navy',
-                                )}
-                            >
-                                {m.judul}
-                            </Link>
-                        ))}
+                    <nav
+                        aria-label="Navigasi utama"
+                        className="hidden items-center gap-1 rounded-full bg-krem p-1 md:flex"
+                    >
+                        {MENU.map((m) => {
+                            const aktif = isCurrentOrParentUrl(m.href);
+
+                            return (
+                                <Link
+                                    key={m.judul}
+                                    href={m.href}
+                                    aria-current={aktif ? 'page' : undefined}
+                                    className={cn(
+                                        'rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
+                                        aktif
+                                            ? 'bg-biru text-white shadow-sm'
+                                            : 'text-navy/70 hover:bg-white hover:text-navy',
+                                    )}
+                                >
+                                    {m.judul}
+                                </Link>
+                            );
+                        })}
                     </nav>
 
                     <div className="flex items-center gap-2">
                         <LoncengNotifikasi className="hidden bg-krem md:grid" />
                         <DropdownMenu>
-                            <DropdownMenuTrigger className="flex items-center gap-2 rounded-full bg-krem py-1 pr-3 pl-1 text-left transition-colors hover:bg-langit/30">
-                                <span className="flex size-8 items-center justify-center rounded-full bg-biru-muda text-sm font-bold text-white">
+                            <DropdownMenuTrigger
+                                aria-label={`Menu akun ${auth.user.name}`}
+                                className="flex items-center gap-2 rounded-full bg-krem py-1 pr-3 pl-1 text-left transition-colors hover:bg-langit/30"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-8 items-center justify-center rounded-full bg-biru text-sm font-bold text-white"
+                                >
                                     {auth.user.name.charAt(0)}
                                 </span>
-                                <span className="hidden flex-col leading-tight sm:flex">
+                                <span className="hidden flex-col leading-tight lg:flex">
                                     <span className="text-sm font-semibold">
                                         {auth.user.name}
                                     </span>
-                                    <span className="text-xs text-navy/60">
+                                    <span className="text-xs text-navy/70">
                                         {auth.user.nim}
                                     </span>
                                 </span>
-                                <ChevronDown className="size-4 text-navy/60" />
+                                <ChevronDown
+                                    aria-hidden="true"
+                                    className="size-4 text-navy/70"
+                                />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56" align="end">
                                 <UserMenuContent user={auth.user} />
@@ -106,32 +129,41 @@ export default function AppMahasiswaLayout({
                 </div>
             </header>
 
-            <main className="relative mx-auto max-w-[1280px] px-4 pt-8 pb-28 md:pb-16 lg:px-10">
+            <main
+                id="konten-utama"
+                className="relative mx-auto max-w-[1280px] px-4 pt-8 pb-28 md:pb-16 lg:px-10"
+            >
                 {children}
             </main>
 
-            <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full bg-white/95 p-1.5 shadow-float backdrop-blur-md md:hidden">
-                {MENU_HP.map((m) => (
-                    <Link
-                        key={m.judul}
-                        href={m.href}
-                        className={cn(
-                            'relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold',
-                            isCurrentOrParentUrl(m.href)
-                                ? 'bg-biru text-white'
-                                : 'text-navy/60',
-                        )}
-                    >
-                        <m.ikon className="size-5" />
-                        {m.judul}
-                        {m.judul === 'Notifikasi' &&
-                            notifikasiBelumDibaca > 0 && (
-                                <span className="absolute top-0 right-1/4">
-                                    <Badge jumlah={notifikasiBelumDibaca} />
-                                </span>
+            <nav
+                aria-label="Navigasi bawah"
+                className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-full bg-white/95 p-1.5 shadow-float backdrop-blur-md md:hidden"
+            >
+                {MENU_HP.map((m) => {
+                    const aktif = isCurrentOrParentUrl(m.href);
+
+                    return (
+                        <Link
+                            key={m.judul}
+                            href={m.href}
+                            aria-current={aktif ? 'page' : undefined}
+                            className={cn(
+                                'relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold',
+                                aktif ? 'bg-biru text-white' : 'text-navy/70',
                             )}
-                    </Link>
-                ))}
+                        >
+                            <m.ikon aria-hidden="true" className="size-5" />
+                            {m.judul}
+                            {m.judul === 'Notifikasi' &&
+                                notifikasiBelumDibaca > 0 && (
+                                    <span className="absolute top-0 right-1/4">
+                                        <Badge jumlah={notifikasiBelumDibaca} />
+                                    </span>
+                                )}
+                        </Link>
+                    );
+                })}
             </nav>
         </div>
     );

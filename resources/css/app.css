@@ -97,7 +97,7 @@
     --destructive-foreground: #d64545;
     --border: #e2e9ef;
     --input: #d3dde6;
-    --ring: #91c8e4;
+    --ring: #4682a9;
     --chart-1: #4682a9;
     --chart-2: #2e9e6b;
     --chart-3: #e3a72f;
@@ -111,12 +111,12 @@
     --sidebar-accent: #e3f1f8;
     --sidebar-accent-foreground: #1b2a3a;
     --sidebar-border: #edf1f4;
-    --sidebar-ring: #91c8e4;
+    --sidebar-ring: #4682a9;
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-biru;
     }
 
     body {

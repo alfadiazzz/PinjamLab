@@ -130,10 +130,15 @@ export default function NotifikasiPage({
                                         </span>
                                     </span>
                                     {!n.read_at && (
-                                        <span
-                                            aria-label="Belum dibaca"
-                                            className="mt-1.5 size-2.5 shrink-0 rounded-full bg-biru"
-                                        />
+                                        <>
+                                            <span className="sr-only">
+                                                Belum dibaca
+                                            </span>
+                                            <span
+                                                aria-hidden="true"
+                                                className="mt-1.5 size-2.5 shrink-0 rounded-full bg-biru"
+                                            />
+                                        </>
                                     )}
                                 </button>
                             </li>
@@ -142,7 +147,10 @@ export default function NotifikasiPage({
                 </ul>
 
                 {(notifikasi.prev_page_url || notifikasi.next_page_url) && (
-                    <nav className="flex justify-between">
+                    <nav
+                        aria-label="Paginasi notifikasi"
+                        className="flex justify-between"
+                    >
                         {notifikasi.prev_page_url ? (
                             <Button asChild variant="outline" size="sm">
                                 <Link href={notifikasi.prev_page_url}>

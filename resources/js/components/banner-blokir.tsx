@@ -17,19 +17,23 @@ export function BannerBlokir({
 
     return (
         <section
+            role="alert"
             className={cn(
                 'flex gap-4 rounded-3xl bg-status-merah/10 p-6 ring-1 ring-status-merah/20 sm:p-8',
                 className,
             )}
         >
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-status-merah text-white">
+            <span
+                aria-hidden="true"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-status-merah text-white"
+            >
                 <Lock className="size-6" />
             </span>
             <div className="space-y-2">
-                <p className="text-xs font-bold tracking-widest text-status-merah uppercase">
+                <p className="text-xs font-bold tracking-widest text-[#B32D2D] uppercase">
                     Sanksi aktif
                 </p>
-                <h2 className="text-2xl font-extrabold tracking-tight">
+                <p className="text-2xl font-extrabold tracking-tight">
                     Akunmu diblokir sampai{' '}
                     {sampai.toLocaleDateString('id-ID', {
                         weekday: 'long',
@@ -44,7 +48,7 @@ export function BannerBlokir({
                             minute: '2-digit',
                         })
                         .replace(':', '.')}
-                </h2>
+                </p>
                 {blokir.alasan && (
                     <p className="text-sm">
                         <strong>Alasan:</strong> {blokir.alasan}

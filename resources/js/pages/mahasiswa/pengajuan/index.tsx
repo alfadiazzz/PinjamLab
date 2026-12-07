@@ -66,7 +66,7 @@ export default function PengajuanSaya({ pengajuan }: { pengajuan: Item[] }) {
                 </Link>
             </header>
 
-            <div className="mb-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-soft">
+            <div className="mb-5 flex flex-wrap gap-1 rounded-3xl bg-white p-1.5 shadow-soft sm:inline-flex sm:rounded-full sm:p-1">
                 {Object.entries(KELOMPOK).map(([kunci, k]) => {
                     const jumlah = pengajuan.filter(
                         (p) => k.status?.includes(p.status) ?? true,

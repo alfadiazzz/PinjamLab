@@ -173,15 +173,28 @@ export default function BuatPengajuan({
                                 judul="Keperluan"
                                 keterangan="Jelaskan singkat untuk apa lab dipakai."
                             >
+                                <label htmlFor="keperluan" className="sr-only">
+                                    Keperluan peminjaman
+                                </label>
                                 <textarea
+                                    id="keperluan"
                                     name="keperluan"
                                     required
                                     maxLength={1000}
                                     rows={3}
+                                    aria-invalid={Boolean(errors.keperluan)}
+                                    aria-describedby={
+                                        errors.keperluan
+                                            ? 'error-keperluan'
+                                            : undefined
+                                    }
                                     placeholder="Contoh: latihan lomba pemrograman tim HMIF"
                                     className="w-full rounded-2xl border border-input bg-white px-4 py-3 text-sm shadow-xs outline-none focus-visible:border-biru focus-visible:ring-[3px] focus-visible:ring-biru/30"
                                 />
-                                <InputError message={errors.keperluan} />
+                                <InputError
+                                    id="error-keperluan"
+                                    message={errors.keperluan}
+                                />
                             </Bagian>
 
                             <Bagian
@@ -273,7 +286,7 @@ export default function BuatPengajuan({
                             >
                                 <label
                                     htmlFor="surat"
-                                    className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-biru-muda/50 bg-krem/50 px-4 py-8 text-center text-sm"
+                                    className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-biru-muda/50 bg-krem/50 px-4 py-8 text-center text-sm focus-within:border-biru focus-within:ring-[3px] focus-within:ring-biru/30"
                                 >
                                     <FileUp className="size-8 text-biru" />
                                     <span className="font-semibold">
