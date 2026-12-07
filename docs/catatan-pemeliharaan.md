@@ -22,3 +22,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa panel persetujuan dan pengelolaan pada halaman admin
 - [x] Verifikasi pengiriman dan penandaan baca notifikasi web
 - [x] Periksa format kolom templat impor CSV mahasiswa
+- [x] Tinjau aturan penerapan dan pencabutan sanksi blokir
