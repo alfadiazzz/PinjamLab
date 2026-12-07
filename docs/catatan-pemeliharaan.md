@@ -40,3 +40,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau konsistensi istilah domain pada glosarium
 - [x] Pastikan fitur di luar cakupan tetap terdokumentasi jelas
 - [x] Verifikasi penggunaan awalan commit sesuai konvensi proyek
+- [x] Pastikan pembaruan penting tercatat di `CHANGELOG.md`
