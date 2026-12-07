@@ -28,3 +28,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa kesesuaian komponen antarmuka dengan sistem desain
 - [x] Periksa tata letak responsif pada layar tablet dan ponsel
 - [x] Tinjau kontras warna, label form, dan navigasi keyboard
+- [x] Cocokkan dokumentasi daftar route dengan definisi route aktif
