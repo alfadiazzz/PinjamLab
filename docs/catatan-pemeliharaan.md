@@ -27,3 +27,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau konsistensi warna badge status di seluruh antarmuka
 - [x] Periksa kesesuaian komponen antarmuka dengan sistem desain
 - [x] Periksa tata letak responsif pada layar tablet dan ponsel
+- [x] Tinjau kontras warna, label form, dan navigasi keyboard
