@@ -26,3 +26,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Periksa validasi parameter pada halaman pengaturan admin
 - [x] Tinjau konsistensi warna badge status di seluruh antarmuka
 - [x] Periksa kesesuaian komponen antarmuka dengan sistem desain
+- [x] Periksa tata letak responsif pada layar tablet dan ponsel
