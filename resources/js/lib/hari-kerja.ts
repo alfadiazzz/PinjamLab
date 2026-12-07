@@ -1,6 +1,10 @@
-// Perkiraan untuk kalkulator landing page. Aturan resminya ditegakkan di server (layanan HariKerja, Tugas 5).
-// shortcut: hari libur tidak dihitung di sini, ambil dari server setelah Tugas 5 selesai.
-export function tanggalPalingCepat(diajukan: Date, hariKerja: number): Date {
+// Perkiraan untuk kalkulator landing page. Aturan resminya ditegakkan di server (App\Services\HariKerja).
+export function tanggalPalingCepat(
+    diajukan: Date,
+    hariKerja: number,
+    hariLibur: readonly string[] = [],
+): Date {
+    const liburSet = new Set(hariLibur);
     const tanggal = new Date(diajukan);
     let terhitung = 0;
 
@@ -8,7 +12,11 @@ export function tanggalPalingCepat(diajukan: Date, hariKerja: number): Date {
         tanggal.setDate(tanggal.getDate() + 1);
         const hari = tanggal.getDay();
 
-        if (hari !== 0 && hari !== 6) {
+        if (
+            hari !== 0 &&
+            hari !== 6 &&
+            !liburSet.has(keInputTanggal(tanggal))
+        ) {
             terhitung++;
         }
     }
@@ -49,3 +57,26 @@ export const NAMA_HARI = [
     'Sabtu',
     'Minggu',
 ];
+
+/** Ringkas daftar hari ISO: [1,2,3,4,5] → "Senin – Jumat", [1,3,5] → "Senin, Rabu, Jumat". */
+export function ringkasHariOperasional(hari: number[]): string {
+    const urut = [...new Set(hari)]
+        .filter((h) => h >= 1 && h <= 7)
+        .sort((a, b) => a - b);
+
+    if (urut.length === 0) {
+        return 'Tutup';
+    }
+
+    if (urut.length === 1) {
+        return NAMA_HARI[urut[0] - 1];
+    }
+
+    const berurutan = urut.every((h, i) => i === 0 || h === urut[i - 1] + 1);
+
+    if (berurutan) {
+        return `${NAMA_HARI[urut[0] - 1]} – ${NAMA_HARI[urut.at(-1)! - 1]}`;
+    }
+
+    return urut.map((h) => NAMA_HARI[h - 1]).join(', ');
+}

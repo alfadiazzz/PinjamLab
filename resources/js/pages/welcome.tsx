@@ -21,19 +21,34 @@ import {
     dariInputTanggal,
     formatTanggal,
     keInputTanggal,
+    ringkasHariOperasional,
     tanggalPalingCepat,
 } from '@/lib/hari-kerja';
+import { jam } from '@/lib/peminjaman';
 import { useAturan } from '@/hooks/use-aturan';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 
-// shortcut: contoh tampilan, belum ada data lab. Ambil dari tabel labs setelah Tugas 4.
-const LAB_CONTOH = [
-    { nama: 'Lab Komputer 1', gambar: 1 },
-    { nama: 'Lab Komputer 2', gambar: 6 },
-    { nama: 'Lab Komputer 3', gambar: 2 },
-    { nama: 'Lab Komputer 4', gambar: 4 },
-];
+type LabLanding = {
+    id: number;
+    nama: string;
+    kapasitas: number;
+    hari_operasional: number[];
+};
+
+type SesiInfo = {
+    jumlah: number;
+    jamMulai: string | null;
+    jamSelesai: string | null;
+};
+
+type WelcomeProps = {
+    labs: LabLanding[];
+    sesiInfo: SesiInfo;
+    hariLibur: string[];
+};
+
+const GAMBAR_LAB = [1, 6, 2, 4, 3, 5];
 
 type Href = ReturnType<typeof login>;
 
@@ -127,7 +142,6 @@ function Tangan({
 
 function Navbar({ masukHref }: { masukHref: Href }) {
     const tautan = [
-        ['Jadwal Lab', '#lab'],
         ['Cara Meminjam', '#cara-meminjam'],
         ['Lab Tersedia', '#lab'],
         ['Aturan', '#aturan'],
@@ -183,11 +197,15 @@ function Navbar({ masukHref }: { masukHref: Href }) {
     );
 }
 
-function KalkulatorH7() {
+function KalkulatorH7({ hariLibur }: { hariLibur: string[] }) {
     const ATURAN = useAturan();
     const [diajukan, setDiajukan] = useState(() => keInputTanggal(new Date()));
     const hasil = diajukan
-        ? tanggalPalingCepat(dariInputTanggal(diajukan), ATURAN.hariKerja)
+        ? tanggalPalingCepat(
+              dariInputTanggal(diajukan),
+              ATURAN.hariKerja,
+              hariLibur,
+          )
         : null;
 
     return (
@@ -247,9 +265,19 @@ function KalkulatorH7() {
     );
 }
 
-function Hero({ masukHref }: { masukHref: Href }) {
+function Hero({
+    masukHref,
+    labs,
+    sesiInfo,
+    hariLibur,
+}: {
+    masukHref: Href;
+    labs: LabLanding[];
+    sesiInfo: SesiInfo;
+    hariLibur: string[];
+}) {
     const ATURAN = useAturan();
-    const [lab, setLab] = useState(LAB_CONTOH[0].nama);
+    const [lab, setLab] = useState(labs[0]?.nama ?? '');
     const [tanggal, setTanggal] = useState('');
 
     return (
@@ -290,11 +318,20 @@ function Hero({ masukHref }: { masukHref: Href }) {
                                 <select
                                     value={lab}
                                     onChange={(e) => setLab(e.target.value)}
-                                    className="w-full rounded-2xl border border-langit/40 bg-krem/60 px-3.5 py-2.5 text-sm font-semibold text-navy focus:ring-2 focus:ring-biru focus:outline-none"
+                                    disabled={labs.length === 0}
+                                    className="w-full rounded-2xl border border-langit/40 bg-krem/60 px-3.5 py-2.5 text-sm font-semibold text-navy focus:ring-2 focus:ring-biru focus:outline-none disabled:opacity-60"
                                 >
-                                    {LAB_CONTOH.map((l) => (
-                                        <option key={l.nama}>{l.nama}</option>
-                                    ))}
+                                    {labs.length === 0 ? (
+                                        <option value="">
+                                            Belum ada lab aktif
+                                        </option>
+                                    ) : (
+                                        labs.map((l) => (
+                                            <option key={l.id} value={l.nama}>
+                                                {l.nama}
+                                            </option>
+                                        ))
+                                    )}
                                 </select>
                             </label>
                             <label className="sm:col-span-5">
@@ -323,7 +360,11 @@ function Hero({ masukHref }: { masukHref: Href }) {
                     <div className="grid grid-cols-3 gap-4 border-t border-biru-muda/20 pt-2">
                         {(
                             [
-                                ['4 Sesi', 'Setiap hari aktif', false],
+                                [
+                                    `${sesiInfo.jumlah} Sesi`,
+                                    'Setiap hari aktif',
+                                    false,
+                                ],
                                 [
                                     `H-${ATURAN.hariKerja}`,
                                     'Hari kerja pengajuan',
@@ -348,7 +389,7 @@ function Hero({ masukHref }: { masukHref: Href }) {
                         ))}
                     </div>
 
-                    <KalkulatorH7 />
+                    <KalkulatorH7 hariLibur={hariLibur} />
                 </div>
 
                 <div className="relative flex items-center justify-center lg:col-span-7">
@@ -400,7 +441,20 @@ function PembatasAlur() {
     );
 }
 
-function LabTersedia({ masukHref }: { masukHref: Href }) {
+function LabTersedia({
+    masukHref,
+    labs,
+    sesiInfo,
+}: {
+    masukHref: Href;
+    labs: LabLanding[];
+    sesiInfo: SesiInfo;
+}) {
+    const rentangJam =
+        sesiInfo.jamMulai && sesiInfo.jamSelesai
+            ? `, ${jam(sesiInfo.jamMulai)} – ${jam(sesiInfo.jamSelesai)}`
+            : '';
+
     return (
         <section
             id="lab"
@@ -413,67 +467,76 @@ function LabTersedia({ masukHref }: { masukHref: Href }) {
                     lencana="Katalog ruang komputer"
                     baris1="Lab yang"
                     baris2="Tersedia."
-                    sub="Semua lab memakai 4 sesi tetap, Senin sampai Jumat. Masuk untuk melihat status setiap sesi."
+                    sub={`Semua lab memakai ${sesiInfo.jumlah} sesi tetap per hari operasional. Masuk untuk melihat status setiap sesi.`}
                 />
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-                    {LAB_CONTOH.map((l) => (
-                        <div
-                            key={l.nama}
-                            className="group flex flex-col overflow-hidden rounded-3xl border border-langit/40 bg-white shadow-soft transition-all duration-300 hover:shadow-float"
-                        >
-                            <div className="relative overflow-hidden border-b border-langit/30">
-                                <img
-                                    src={`/images/landing/filkom-langkah-${l.gambar}.jpg`}
-                                    alt=""
-                                    loading="lazy"
-                                    className="aspect-[16/8] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
-                                />
-                                <span className="absolute top-3 left-4 flex items-center gap-1.5">
-                                    <span className="size-2.5 rounded-full bg-status-hijau" />
-                                    <span className="rounded-full border border-status-hijau/30 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-status-hijau">
-                                        Lihat sesi kosong
+                {labs.length === 0 ? (
+                    <div className="rounded-3xl border border-langit/40 bg-white p-10 text-center text-navy/70 shadow-soft">
+                        Belum ada lab yang dibuka untuk peminjaman saat ini.
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                        {labs.map((l, i) => (
+                            <div
+                                key={l.id}
+                                className="group flex flex-col overflow-hidden rounded-3xl border border-langit/40 bg-white shadow-soft transition-all duration-300 hover:shadow-float"
+                            >
+                                <div className="relative overflow-hidden border-b border-langit/30">
+                                    <img
+                                        src={`/images/landing/filkom-langkah-${GAMBAR_LAB[i % GAMBAR_LAB.length]}.jpg`}
+                                        alt=""
+                                        loading="lazy"
+                                        className="aspect-[16/8] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                                    />
+                                    <span className="absolute top-3 left-4 flex items-center gap-1.5">
+                                        <span className="size-2.5 rounded-full bg-status-hijau" />
+                                        <span className="rounded-full border border-status-hijau/30 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-status-hijau">
+                                            Lihat sesi kosong
+                                        </span>
                                     </span>
-                                </span>
-                                <span className="absolute top-3 right-4 rounded-md border border-langit/40 bg-white/80 px-2.5 py-1 text-[10px] font-bold tracking-wider text-biru-muda uppercase">
-                                    Gedung FILKOM
-                                </span>
-                            </div>
-                            <div className="flex flex-1 flex-col justify-between p-6">
-                                <div>
-                                    <div className="mb-2 flex items-center justify-between">
-                                        <h3 className="text-xl font-bold text-navy transition-colors group-hover:text-biru">
-                                            {l.nama}
-                                        </h3>
-                                        <span className="rounded-lg bg-langit/25 px-2.5 py-1 text-xs font-semibold text-navy">
-                                            Sesi tetap
-                                        </span>
+                                    <span className="absolute top-3 right-4 rounded-md border border-langit/40 bg-white/80 px-2.5 py-1 text-[10px] font-bold tracking-wider text-biru-muda uppercase">
+                                        Kapasitas {l.kapasitas} kursi
+                                    </span>
+                                </div>
+                                <div className="flex flex-1 flex-col justify-between p-6">
+                                    <div>
+                                        <div className="mb-2 flex items-center justify-between">
+                                            <h3 className="text-xl font-bold text-navy transition-colors group-hover:text-biru">
+                                                {l.nama}
+                                            </h3>
+                                            <span className="rounded-lg bg-langit/25 px-2.5 py-1 text-xs font-semibold text-navy">
+                                                Sesi tetap
+                                            </span>
+                                        </div>
+                                        <div className="mt-4 mb-5 flex flex-wrap gap-2">
+                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-langit/50 bg-krem px-3 py-1 text-xs font-bold text-navy">
+                                                <MapPin className="size-3.5" />{' '}
+                                                Fakultas Ilmu Komputer
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-navy/10 bg-navy/[0.03] px-3 py-1 text-xs font-medium text-navy/70">
+                                                <Clock className="size-3.5" />{' '}
+                                                {ringkasHariOperasional(
+                                                    l.hari_operasional,
+                                                )}
+                                                {rentangJam}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div className="mt-4 mb-5 flex flex-wrap gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-langit/50 bg-krem px-3 py-1 text-xs font-bold text-navy">
-                                            <MapPin className="size-3.5" />{' '}
-                                            Fakultas Ilmu Komputer
+                                    <div className="flex items-center justify-between border-t border-navy/5 pt-4">
+                                        <span className="text-xs font-medium text-biru-muda">
+                                            {sesiInfo.jumlah} Sesi / Hari
                                         </span>
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-navy/10 bg-navy/[0.03] px-3 py-1 text-xs font-medium text-navy/70">
-                                            <Clock className="size-3.5" /> Senin
-                                            – Jumat, 07.00 - 17.30
-                                        </span>
+                                        <Link
+                                            href={masukHref}
+                                            className="inline-flex items-center gap-1 text-sm font-bold text-biru transition-transform group-hover:translate-x-1"
+                                        >
+                                            Lihat jadwal <span>→</span>
+                                        </Link>
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-between border-t border-navy/5 pt-4">
-                                    <span className="text-xs font-medium text-biru-muda">
-                                        4 Sesi / Hari
-                                    </span>
-                                    <Link
-                                        href={masukHref}
-                                        className="inline-flex items-center gap-1 text-sm font-bold text-biru transition-transform group-hover:translate-x-1"
-                                    >
-                                        Lihat jadwal <span>→</span>
-                                    </Link>
-                                </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </section>
     );
@@ -1002,7 +1065,7 @@ function Footer() {
     );
 }
 
-export default function Welcome() {
+export default function Welcome({ labs, sesiInfo, hariLibur }: WelcomeProps) {
     const { auth } = usePage().props;
     const masukHref = auth.user ? dashboard() : login();
 
@@ -1012,10 +1075,19 @@ export default function Welcome() {
             <div className="min-h-screen overflow-x-clip bg-krem font-sans text-navy antialiased selection:bg-langit/50">
                 <Navbar masukHref={masukHref} />
                 <main>
-                    <Hero masukHref={masukHref} />
+                    <Hero
+                        masukHref={masukHref}
+                        labs={labs}
+                        sesiInfo={sesiInfo}
+                        hariLibur={hariLibur}
+                    />
                     <PembatasAlur />
                     <AlurLangkah />
-                    <LabTersedia masukHref={masukHref} />
+                    <LabTersedia
+                        masukHref={masukHref}
+                        labs={labs}
+                        sesiInfo={sesiInfo}
+                    />
                     <AturanPeminjaman />
                     <StatusGenggaman />
                     <Faq />

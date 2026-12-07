@@ -14,13 +14,33 @@ use App\Http\Controllers\GantiPasswordController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\PengajuanController;
 use App\Http\Controllers\NotifikasiController;
+use App\Models\HariLibur;
+use App\Models\Lab;
+use App\Models\Sesi;
 use App\Services\Pengaturan;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn (Pengaturan $pengaturan) => Inertia::render('welcome', [
-    'aturan' => $pengaturan->semua(),
-]))->name('home');
+Route::get('/', function (Pengaturan $pengaturan) {
+    $sesi = Sesi::orderBy('urutan')->get(['jam_mulai', 'jam_selesai']);
+
+    return Inertia::render('welcome', [
+        'aturan' => $pengaturan->semua(),
+        'labs' => Lab::where('aktif', true)
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'kapasitas', 'hari_operasional']),
+        'sesiInfo' => [
+            'jumlah' => $sesi->count(),
+            'jamMulai' => $sesi->first()?->jam_mulai,
+            'jamSelesai' => $sesi->last()?->jam_selesai,
+        ],
+        'hariLibur' => HariLibur::whereDate('tanggal', '>=', today()->subDays(7))
+            ->orderBy('tanggal')
+            ->toBase()
+            ->pluck('tanggal')
+            ->all(),
+    ]);
+})->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', BerandaController::class)->name('dashboard');
