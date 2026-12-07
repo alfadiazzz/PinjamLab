@@ -12,3 +12,4 @@ Daftar ringkas pemeriksaan rutin dokumentasi dan modul aplikasi.
 - [x] Tinjau aturan batas pengajuan aktif mahasiswa
 - [x] Verifikasi perhitungan hari kerja pada form pengajuan
 - [x] Periksa sinkronisasi kalender akademik dan daftar hari libur
+- [x] Tinjau mekanisme kunci sesi untuk mencegah bentrok jadwal
