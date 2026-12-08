@@ -15,9 +15,9 @@ Angka aturan disimpan di tabel `pengaturan` (kunci + nilai JSON) dan selalu diba
 
 Perubahan **tidak berlaku surut**: pengajuan dan blokir yang sudah ada tetap memakai angka saat dibuat. Landing page juga membaca angka dari sini, jadi teks aturannya ikut berubah.
 
-## Batas validasi tambahan (belum ada di Rancangan, menunggu keputusan pemilik)
+## Batas validasi tambahan
 
-Diterapkan di `App\Http\Controllers\Admin\PengaturanController` (commit `013b1f0`), sementara nilai default tetap mengikuti tabel di atas:
+Di luar Rancangan, disetujui pemilik. Diterapkan di `App\Http\Controllers\Admin\PengaturanController` (commit `013b1f0`), sementara nilai default tetap mengikuti tabel di atas:
 
 - Ukuran maksimal surat BEM (`maks_ukuran_surat_mb`) dibatasi paling besar **20 MB** (default tetap **5 MB**).
 - `batas_hari_kerja` tidak boleh melebihi `batas_hari_kalender`.
