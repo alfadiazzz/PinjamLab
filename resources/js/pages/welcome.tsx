@@ -150,15 +150,15 @@ function Navbar({ masukHref }: { masukHref: Href }) {
 
     return (
         <header className="sticky top-5 z-50 px-4">
-            <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-langit/40 bg-white/90 px-5 py-3 shadow-card backdrop-blur-md sm:px-7">
+            <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-langit/40 bg-white/90 px-5 py-3 shadow-card backdrop-blur-md sm:px-7 md:px-5 lg:px-7">
                 <a
                     href="#"
                     aria-label="PinjamLab, ke atas"
-                    className="transition hover:opacity-90"
+                    className="shrink-0 transition hover:opacity-90"
                 >
                     <Logo />
                 </a>
-                <div className="hidden items-center gap-8 text-sm font-semibold whitespace-nowrap text-navy/80 lg:flex">
+                <div className="hidden items-center gap-4 text-[13px] font-semibold whitespace-nowrap text-navy/80 md:flex lg:gap-8 lg:text-sm">
                     {tautan.map(([label, href]) => (
                         <a
                             key={label}
@@ -169,20 +169,20 @@ function Navbar({ masukHref }: { masukHref: Href }) {
                         </a>
                     ))}
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2 lg:gap-3">
                     <Link
                         href={masukHref}
-                        className="hidden rounded-full px-4 py-2 text-sm font-semibold text-navy transition hover:bg-navy/5 sm:inline-block"
+                        className="hidden rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap text-navy transition hover:bg-navy/5 sm:inline-block lg:px-4"
                     >
                         Masuk
                     </Link>
                     <Link
                         href={masukHref}
-                        className="group flex items-center gap-1.5 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-biru"
+                        className="group flex items-center gap-1.5 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all duration-300 hover:bg-biru md:px-4 lg:px-5"
                     >
                         <span>
                             Ajukan
-                            <span className="hidden sm:inline">
+                            <span className="hidden sm:inline md:hidden lg:inline">
                                 {' '}
                                 Peminjaman
                             </span>
