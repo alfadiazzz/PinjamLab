@@ -4,7 +4,7 @@ Berkas: `resources/js/pages/welcome.tsx`. Angka aturan, daftar lab aktif, ringka
 
 ## Bagian
 
-1. Navbar pil mengambang: Cara Meminjam · Lab Tersedia · Aturan · Bantuan, tombol Masuk dan Ajukan Peminjaman.
+1. Navbar pil mengambang: Jadwal Lab · Cara Meminjam · Aturan · Bantuan, tombol Masuk dan Ajukan Peminjaman.
 2. Hero "Pinjam Lab. / Tanpa Antre." dengan kalkulator "Kapan paling cepat bisa meminjam?".
 3. Cerita 6 langkah: Cek Jadwal · Ajukan · Ditinjau · Disetujui · Hari-H · Selesai.
 4. Lab yang tersedia, aturan peminjaman, bagian notifikasi & pemantauan ("Status di Genggaman"), FAQ, banner ajakan, dan footer.

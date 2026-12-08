@@ -142,8 +142,8 @@ function Tangan({
 
 function Navbar({ masukHref }: { masukHref: Href }) {
     const tautan = [
+        ['Jadwal Lab', '#lab'],
         ['Cara Meminjam', '#cara-meminjam'],
-        ['Lab Tersedia', '#lab'],
         ['Aturan', '#aturan'],
         ['Bantuan', '#bantuan'],
     ];
