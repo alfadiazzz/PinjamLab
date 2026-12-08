@@ -176,6 +176,15 @@ export default function JadwalPage({
         };
     };
 
+    const labelSesi = (tanggal: string, itemSesi: Sesi) => {
+        const { status, dipilih, tampilGembok, labelGembok } = keadaanSesi(
+            tanggal,
+            itemSesi.id,
+        );
+
+        return `${itemSesi.nama} ${jam(itemSesi.jam_mulai)}–${jam(itemSesi.jam_selesai)} WIB, ${tanggalPanjang(tanggal)}, ${STATUS[status].label}${tampilGembok ? `, ${labelGembok}` : ''}${dipilih ? ', dipilih' : ''}`;
+    };
+
     return (
         <>
             <Head title="Jadwal Lab" />
@@ -388,6 +397,10 @@ export default function JadwalPage({
                                                 key={s.id}
                                                 disabled={!bisaDipilih}
                                                 aria-pressed={dipilih}
+                                                aria-label={labelSesi(
+                                                    hariHpAktif,
+                                                    s,
+                                                )}
                                                 onClick={() =>
                                                     pilih(hariHpAktif, s.id)
                                                 }
@@ -529,7 +542,7 @@ export default function JadwalPage({
                                                 key={t}
                                                 disabled={!bisaDipilih}
                                                 aria-pressed={dipilih}
-                                                aria-label={`${s.nama} ${jam(s.jam_mulai)}–${jam(s.jam_selesai)} WIB, ${tanggalPanjang(t)}, ${STATUS[status].label}${tampilGembok ? `, ${labelGembok}` : ''}${dipilih ? ', dipilih' : ''}`}
+                                                aria-label={labelSesi(t, s)}
                                                 onClick={() => pilih(t, s.id)}
                                                 className={cn(
                                                     'flex min-h-20 flex-col justify-between rounded-2xl p-3 text-left transition',
