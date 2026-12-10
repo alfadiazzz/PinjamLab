@@ -264,3 +264,9 @@ test('tiga sesi berurutan, tepat di batas, diterima', function () {
     expect(Peminjaman::sole()->sesi)->toHaveCount(3)
         ->and(KunciSesi::count())->toBe(3);
 });
+
+test('urutan sesi yang dikirim tidak harus urut', function () {
+    ajukan(['sesi' => [$this->sesi[1]->id, $this->sesi[0]->id]])->assertSessionHasNoErrors();
+
+    expect(Peminjaman::sole()->sesi->pluck('urutan')->sort()->values()->all())->toBe([1, 2]);
+});
