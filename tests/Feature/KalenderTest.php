@@ -170,3 +170,15 @@ test('mahasiswa tidak bisa mengelola kalender', function () {
     $this->actingAs($mahasiswa)->delete(route('admin.libur.destroy', $libur))->assertForbidden();
     $this->actingAs($mahasiswa)->post(route('admin.penutupan.store'), ['lab_id' => $this->lab->id, 'tanggal' => '2026-12-15', 'alasan' => 'X'])->assertForbidden();
 });
+
+test('lab lain boleh ditutup pada tanggal yang sama', function () {
+    $lab2 = Lab::create(['nama' => 'Lab Komputer 2', 'kapasitas' => 40, 'hari_operasional' => [1, 2, 3, 4, 5]]);
+
+    foreach ([$this->lab, $lab2] as $lab) {
+        $this->actingAs($this->admin)
+            ->post(route('admin.penutupan.store'), ['lab_id' => $lab->id, 'tanggal' => '2026-12-14', 'alasan' => 'Perawatan'])
+            ->assertSessionHasNoErrors();
+    }
+
+    expect(PenutupanLab::count())->toBe(2);
+});
