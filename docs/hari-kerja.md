@@ -20,4 +20,6 @@ Mengajukan **Senin, 30 November 2026**:
 | 6        | Selasa, 8 Des                  |
 | 7        | **Rabu, 9 Des** ← paling cepat |
 
-Kalau ada hari libur di tengah rentang itu, tanggal paling cepat mundur satu hari kerja lagi.
+Kalau ada hari libur pada hari kerja di tengah rentang itu, tanggal paling cepat bergeser satu hari kerja lebih lambat. Contohnya, libur Kamis 3 Des membuat batasnya jadi Kamis 10 Des. Hari libur yang jatuh pada Sabtu atau Minggu tidak menggeser apa pun.
+
+Mengajukan pada **Jumat, 4 Desember 2026** berarti paling cepat **Selasa, 15 Desember 2026**.
