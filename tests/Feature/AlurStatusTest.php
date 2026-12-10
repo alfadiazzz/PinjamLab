@@ -223,3 +223,15 @@ test('pengajuan tidak bisa dikedaluwarsakan sebelum sesi pertamanya dimulai', fu
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Menunggu)
         ->and(KunciSesi::count())->toBe(2);
 });
+
+test('perintah kedaluwarsa tidak menyentuh pengajuan yang sudah berstatus akhir', function () {
+    $ditolak = pengajuan(StatusPeminjaman::Ditolak);
+    $dibatalkan = pengajuan(StatusPeminjaman::Dibatalkan, '2026-12-11');
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-12 08:00'));
+    $this->artisan('pinjamlab:kedaluwarsakan')->assertSuccessful();
+
+    expect($ditolak->fresh()->status)->toBe(StatusPeminjaman::Ditolak)
+        ->and($dibatalkan->fresh()->status)->toBe(StatusPeminjaman::Dibatalkan)
+        ->and($ditolak->fresh()->kedaluwarsa_pada)->toBeNull();
+});
