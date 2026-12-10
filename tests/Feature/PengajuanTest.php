@@ -278,3 +278,10 @@ test('NIM pengaju dan NIM ganda di daftar anggota tidak membuat anggota dobel', 
 
     expect(Peminjaman::sole()->anggota)->toHaveCount(2);
 });
+
+test('anggota yang bukan pengaju tidak bisa mengunduh surat', function () {
+    $teman = User::factory()->create();
+    ajukan(['anggota' => [$teman->nim]])->assertSessionHasNoErrors();
+
+    $this->actingAs($teman)->get(route('pengajuan.surat', Peminjaman::sole()))->assertForbidden();
+});
