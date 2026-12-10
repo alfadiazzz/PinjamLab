@@ -182,3 +182,10 @@ test('admin bisa membatalkan pengajuan yang masih Menunggu tanpa sanksi', functi
         ->and($this->pengaju->fresh()->diblokir_sampai)->toBeNull()
         ->and(KunciSesi::count())->toBe(0);
 });
+
+test('admin tidak bisa membatalkan pengajuan yang sudah Ditolak', function () {
+    $p = pinjamanHariH(StatusPeminjaman::Ditolak, '2026-12-21');
+
+    expect(fn () => $this->alur->batalkanOlehAdmin($p, 'Alasan'))->toThrow(ValidationException::class);
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditolak);
+});
