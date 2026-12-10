@@ -141,3 +141,13 @@ test('mahasiswa tidak bisa mengelola lab dan sesi', function () {
     $this->actingAs($mahasiswa)->get(route('admin.sesi.index'))->assertForbidden();
     $this->actingAs($mahasiswa)->put(route('admin.sesi.update', Sesi::first()), ['jam_mulai' => '06:00', 'jam_selesai' => '07:00'])->assertForbidden();
 });
+
+test('mengubah lab boleh tetap memakai namanya sendiri', function () {
+    $lab = Lab::create(['nama' => 'Lab Jaringan', 'kapasitas' => 10, 'hari_operasional' => [1, 2]]);
+
+    $this->actingAs(admin())
+        ->patch(route('admin.lab.update', $lab), ['nama' => 'Lab Jaringan', 'kapasitas' => 30, 'hari_operasional' => [1, 2]])
+        ->assertSessionHasNoErrors();
+
+    expect($lab->fresh()->kapasitas)->toBe(30);
+});
