@@ -263,3 +263,13 @@ test('meninjau tidak mengirim notifikasi ke pengaju, hanya keputusan yang dikaba
     $this->alur->setujui($p);
     expect($this->pengaju->notifications()->count())->toBe(1);
 });
+
+test('mahasiswa tidak bisa memakai tombol Tinjau, Setujui, atau Tolak milik admin', function () {
+    $p = pengajuan(StatusPeminjaman::Ditinjau);
+
+    $this->actingAs($this->pengaju)->post(route('admin.pengajuan.tinjau', $p))->assertForbidden();
+    $this->actingAs($this->pengaju)->post(route('admin.pengajuan.setujui', $p))->assertForbidden();
+    $this->actingAs($this->pengaju)->post(route('admin.pengajuan.tolak', $p), ['alasan' => 'Iseng'])->assertForbidden();
+
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditinjau);
+});
