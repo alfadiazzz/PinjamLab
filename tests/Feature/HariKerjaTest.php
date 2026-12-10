@@ -53,3 +53,7 @@ test('batas hari kerja dan hari kalender dibaca dari Pengaturan', function () {
     expect(hariKerja()->tanggalPalingCepat(tgl('2026-12-04'))->toDateString())->toBe('2026-12-07') // Jumat → Senin
         ->and(hariKerja()->tanggalPalingJauh(tgl('2026-12-04'))->toDateString())->toBe('2026-12-14');
 });
+
+test('mengajukan Jumat 4 Desember 2026 paling cepat Selasa 15 Desember 2026', function () {
+    expect(hariKerja()->tanggalPalingCepat(tgl('2026-12-04'))->toDateString())->toBe('2026-12-15');
+});
