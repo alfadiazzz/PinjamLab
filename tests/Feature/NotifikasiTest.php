@@ -163,3 +163,13 @@ test('urutan notifikasi tetap terbaru di atas meskipun created_at sama persis', 
             ->where('notifikasi.data.1.id', 'ffffffff-ffff-4fff-8fff-ffffffffffff')
             ->where('notifikasi.data.2.id', '00000000-0000-4000-8000-000000000001'));
 });
+
+test('tandai semua dibaca tidak menyentuh notifikasi pengguna lain', function () {
+    $this->alur->setujui(pinjamanNotif(StatusPeminjaman::Ditinjau));
+    $this->teman->notify(new BlokirDicabut('Alasan darurat'));
+
+    $this->actingAs($this->pengaju)->post(route('notifikasi.baca-semua'))->assertRedirect();
+
+    expect($this->pengaju->unreadNotifications()->count())->toBe(0)
+        ->and($this->teman->unreadNotifications()->count())->toBe(1);
+});
