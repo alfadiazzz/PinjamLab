@@ -257,3 +257,10 @@ test('hari libur yang ditambahkan setelah pengajuan dibuat tidak mengubah pengaj
 test('admin tidak bisa mengajukan', function () {
     ajukan([], User::factory()->admin()->create())->assertForbidden();
 });
+
+test('tiga sesi berurutan, tepat di batas, diterima', function () {
+    ajukan(['sesi' => [$this->sesi[1]->id, $this->sesi[2]->id, $this->sesi[3]->id]])->assertSessionHasNoErrors();
+
+    expect(Peminjaman::sole()->sesi)->toHaveCount(3)
+        ->and(KunciSesi::count())->toBe(3);
+});
