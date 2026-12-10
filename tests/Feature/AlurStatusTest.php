@@ -215,3 +215,11 @@ test('anggota bisa membuka detail pengajuan tetapi tidak dianggap pengaju', func
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/pengajuan/show')->where('sayaPengaju', false));
 });
+
+test('pengajuan tidak bisa dikedaluwarsakan sebelum sesi pertamanya dimulai', function () {
+    $p = pengajuan();
+
+    expect(fn () => $this->alur->kedaluwarsakan($p))->toThrow(ValidationException::class);
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Menunggu)
+        ->and(KunciSesi::count())->toBe(2);
+});
