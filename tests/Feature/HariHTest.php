@@ -170,3 +170,15 @@ test('admin tidak bisa membatalkan peminjaman yang sudah selesai', function () {
 
     expect(fn () => $this->alur->batalkanOlehAdmin($p, 'Alasan'))->toThrow(ValidationException::class);
 });
+
+test('admin bisa membatalkan pengajuan yang masih Menunggu tanpa sanksi', function () {
+    $p = pinjamanHariH(StatusPeminjaman::Menunggu, '2026-12-21');
+
+    $this->alur->batalkanOlehAdmin($p, 'Lab dipakai ujian susulan.');
+
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Dibatalkan)
+        ->and($p->fresh()->dibatalkan_oleh_admin)->toBeTrue()
+        ->and($p->fresh()->dibatalkan_dengan_sanksi)->toBeFalse()
+        ->and($this->pengaju->fresh()->diblokir_sampai)->toBeNull()
+        ->and(KunciSesi::count())->toBe(0);
+});
