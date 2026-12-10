@@ -57,3 +57,9 @@ test('batas hari kerja dan hari kalender dibaca dari Pengaturan', function () {
 test('mengajukan Jumat 4 Desember 2026 paling cepat Selasa 15 Desember 2026', function () {
     expect(hariKerja()->tanggalPalingCepat(tgl('2026-12-04'))->toDateString())->toBe('2026-12-15');
 });
+
+test('hari libur yang jatuh di akhir pekan tidak menggeser batas', function () {
+    HariLibur::create(['tanggal' => '2026-12-05', 'keterangan' => 'Libur hari Sabtu']);
+
+    expect(hariKerja()->tanggalPalingCepat(tgl('2026-11-30'))->toDateString())->toBe('2026-12-09');
+});
