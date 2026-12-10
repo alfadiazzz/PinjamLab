@@ -245,3 +245,11 @@ test('perintah kedaluwarsa melaporkan jumlah pengajuan yang diubah dan mencatat 
 
     expect($a->fresh()->kedaluwarsa_pada->toDateTimeString())->toBe('2026-12-10 10:00:00');
 });
+
+test('alasan penolakan disimpan tanpa spasi di tepinya', function () {
+    $p = pengajuan(StatusPeminjaman::Ditinjau);
+
+    $this->alur->tolak($p, "  Surat belum ditandatangani.\n");
+
+    expect($p->fresh()->alasan_tolak)->toBe('Surat belum ditandatangani.');
+});
