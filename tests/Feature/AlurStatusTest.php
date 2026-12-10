@@ -196,3 +196,12 @@ test('mahasiswa melihat riwayat pengajuannya sendiri, bukan milik orang lain', f
     $this->actingAs($this->pengaju)->get(route('pengajuan.show', $milikku))->assertOk();
     $this->actingAs($this->pengaju)->get(route('pengajuan.show', $lain))->assertForbidden();
 });
+
+test('anggota yang bukan pengaju tidak bisa membatalkan', function () {
+    $p = pengajuan();
+    $teman = User::factory()->create();
+    $p->anggota()->attach($teman);
+
+    $this->actingAs($teman)->post(route('pengajuan.batal', $p))->assertForbidden();
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Menunggu);
+});
