@@ -90,3 +90,15 @@ test('mahasiswa tidak bisa mencabut blokir', function () {
 
     expect($this->mhs->fresh()->diblokir_sampai)->not->toBeNull();
 });
+
+test('riwayat mencatat admin, waktu, dan catatan pencabutan', function () {
+    $admin = User::factory()->admin()->create();
+    $this->sanksi->blokir($this->mhs, 14, 'Pembatalan');
+
+    $this->sanksi->cabutBlokir($this->mhs, $admin, '  Alasan darurat  ');
+
+    $riwayat = RiwayatBlokir::sole();
+    expect($riwayat->dicabut_oleh)->toBe($admin->id)
+        ->and($riwayat->dicabut_pada)->not->toBeNull()
+        ->and($riwayat->catatan_cabut)->toBe('Alasan darurat');
+});
