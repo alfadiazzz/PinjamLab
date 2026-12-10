@@ -235,3 +235,13 @@ test('perintah kedaluwarsa tidak menyentuh pengajuan yang sudah berstatus akhir'
         ->and($dibatalkan->fresh()->status)->toBe(StatusPeminjaman::Dibatalkan)
         ->and($ditolak->fresh()->kedaluwarsa_pada)->toBeNull();
 });
+
+test('perintah kedaluwarsa melaporkan jumlah pengajuan yang diubah dan mencatat waktunya', function () {
+    $a = pengajuan(StatusPeminjaman::Menunggu, '2026-12-10', [$this->sesi[0]]);
+    pengajuan(StatusPeminjaman::Ditinjau, '2026-12-10', [$this->sesi[1]]);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-10 10:00'));
+    $this->artisan('pinjamlab:kedaluwarsakan')->expectsOutput('2 pengajuan kedaluwarsa.')->assertSuccessful();
+
+    expect($a->fresh()->kedaluwarsa_pada->toDateTimeString())->toBe('2026-12-10 10:00:00');
+});
