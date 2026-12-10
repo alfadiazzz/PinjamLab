@@ -205,3 +205,13 @@ test('anggota yang bukan pengaju tidak bisa membatalkan', function () {
     $this->actingAs($teman)->post(route('pengajuan.batal', $p))->assertForbidden();
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Menunggu);
 });
+
+test('anggota bisa membuka detail pengajuan tetapi tidak dianggap pengaju', function () {
+    $p = pengajuan();
+    $teman = User::factory()->create();
+    $p->anggota()->attach($teman);
+
+    $this->actingAs($teman)->get(route('pengajuan.show', $p))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/pengajuan/show')->where('sayaPengaju', false));
+});
