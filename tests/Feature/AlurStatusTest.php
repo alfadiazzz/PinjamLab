@@ -253,3 +253,13 @@ test('alasan penolakan disimpan tanpa spasi di tepinya', function () {
 
     expect($p->fresh()->alasan_tolak)->toBe('Surat belum ditandatangani.');
 });
+
+test('meninjau tidak mengirim notifikasi ke pengaju, hanya keputusan yang dikabarkan', function () {
+    $p = pengajuan();
+
+    $this->alur->tinjau($p);
+    expect($this->pengaju->notifications()->count())->toBe(0);
+
+    $this->alur->setujui($p);
+    expect($this->pengaju->notifications()->count())->toBe(1);
+});
