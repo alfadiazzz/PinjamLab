@@ -285,3 +285,11 @@ test('anggota yang bukan pengaju tidak bisa mengunduh surat', function () {
 
     $this->actingAs($teman)->get(route('pengajuan.surat', Peminjaman::sole()))->assertForbidden();
 });
+
+test('tamu yang membuka tautan surat diarahkan ke login', function () {
+    ajukan()->assertSessionHasNoErrors();
+    $p = Peminjaman::sole();
+    auth()->logout();
+
+    $this->get(route('pengajuan.surat', $p))->assertRedirect(route('login'));
+});
