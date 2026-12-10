@@ -80,3 +80,13 @@ test('cabut blokir tetap berhasil walau objek mahasiswa dimuat sebelum diblokir'
     expect($this->mhs->fresh()->diblokir_sampai)->toBeNull()
         ->and($lama->diblokir_sampai)->toBeNull();
 });
+
+test('mahasiswa tidak bisa mencabut blokir', function () {
+    $this->sanksi->blokir($this->mhs, 14, 'Pembatalan');
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.mahasiswa.cabut-blokir', $this->mhs), ['catatan' => 'Tolong'])
+        ->assertForbidden();
+
+    expect($this->mhs->fresh()->diblokir_sampai)->not->toBeNull();
+});
