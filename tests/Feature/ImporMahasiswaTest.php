@@ -231,3 +231,12 @@ test('mahasiswa tidak bisa memakai halaman kelola mahasiswa', function () {
     $this->actingAs($mahasiswa)->post(route('admin.mahasiswa.reset-password', $lain))->assertForbidden();
     $this->actingAs($mahasiswa)->get(route('admin.mahasiswa.password-awal', 'token-apa-saja'))->assertForbidden();
 });
+
+test('impor ulang tidak mengubah password akun yang sudah ada', function () {
+    impor(csvMahasiswa("nim,nama,email,password\n235150200111001,Budi,budi@student.ub.ac.id,rahasia-lama\n"));
+    impor(csvMahasiswa("nim,nama,email,password\n235150200111001,Budi Santoso,budi@student.ub.ac.id,rahasia-baru\n"));
+
+    $budi = User::firstWhere('nim', '235150200111001');
+    expect($budi->name)->toBe('Budi Santoso')
+        ->and(Hash::check('rahasia-lama', $budi->password))->toBeTrue();
+});
