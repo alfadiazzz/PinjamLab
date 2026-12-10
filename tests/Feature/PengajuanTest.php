@@ -270,3 +270,11 @@ test('urutan sesi yang dikirim tidak harus urut', function () {
 
     expect(Peminjaman::sole()->sesi->pluck('urutan')->sort()->values()->all())->toBe([1, 2]);
 });
+
+test('NIM pengaju dan NIM ganda di daftar anggota tidak membuat anggota dobel', function () {
+    $teman = User::factory()->create();
+
+    ajukan(['anggota' => [$this->pengaju->nim, $teman->nim, " {$teman->nim} ", '']])->assertSessionHasNoErrors();
+
+    expect(Peminjaman::sole()->anggota)->toHaveCount(2);
+});
