@@ -293,3 +293,10 @@ test('tamu yang membuka tautan surat diarahkan ke login', function () {
 
     $this->get(route('pengajuan.surat', $p))->assertRedirect(route('login'));
 });
+
+test('keperluan kosong ditolak', function () {
+    ajukan(['keperluan' => ''])->assertSessionHasErrors('keperluan');
+
+    expect(Peminjaman::count())->toBe(0)
+        ->and(KunciSesi::count())->toBe(0);
+});
