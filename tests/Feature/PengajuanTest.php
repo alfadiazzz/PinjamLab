@@ -306,3 +306,9 @@ test('keperluan lebih dari 1000 karakter ditolak', function () {
 
     expect(Peminjaman::count())->toBe(0);
 });
+
+test('NIM anggota lebih dari 30 karakter ditolak', function () {
+    ajukan(['anggota' => [str_repeat('1', 31)]])->assertSessionHasErrors('anggota.0');
+
+    expect(Peminjaman::count())->toBe(0);
+});
