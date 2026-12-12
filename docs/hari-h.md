@@ -9,3 +9,9 @@ Admin memakai halaman **Peminjaman Hari Ini** (`/admin/hari-ini`) yang berisi pe
 - **Belum ditandai:** daftar peminjaman Disetujui dari hari-hari sebelumnya yang belum diberi salah satu tanda di atas.
 
 Admin juga bisa **membatalkan** peminjaman Disetujui tanpa sanksi (`dibatalkan_oleh_admin = true`), misalnya karena lab rusak atau bentrok dengan jadwal baru.
+
+## Urutan dan akses
+
+- Peminjaman hari ini diurutkan menurut jam mulai sesi pertamanya; daftar **Belum ditandai** diurutkan menurut tanggal.
+- Waktu menandai tercatat di `selesai_pada` atau `tidak_hadir_pada`.
+- Halaman ini dan tombolnya hanya untuk admin; mahasiswa mendapat 403.
