@@ -143,3 +143,11 @@ test('nilai aturan di atas 365 ditolak', function () {
 
     expect(app(Pengaturan::class)->batasHariKalender())->toBe(30);
 });
+
+test('batas hari kerja sama dengan batas hari kalender diterima', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah(['batas_hari_kerja' => 30, 'batas_hari_kalender' => 30]))
+        ->assertSessionHasNoErrors();
+
+    expect(app(Pengaturan::class)->batasHariKerja())->toBe(30);
+});
