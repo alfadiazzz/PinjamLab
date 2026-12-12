@@ -189,3 +189,11 @@ test('admin tidak bisa membatalkan pengajuan yang sudah Ditolak', function () {
     expect(fn () => $this->alur->batalkanOlehAdmin($p, 'Alasan'))->toThrow(ValidationException::class);
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditolak);
 });
+
+test('peminjaman hari ini diurutkan menurut jam mulai', function () {
+    pinjamanHariH(StatusPeminjaman::Disetujui, '2026-12-10', [$this->sesi[2]]);
+    $pagi = pinjamanHariH(StatusPeminjaman::Disetujui, '2026-12-10', [$this->sesi[0]]);
+
+    $this->actingAs($this->admin)->get(route('admin.hari-ini'))
+        ->assertInertia(fn (Assert $page) => $page->component('admin/hari-ini')->where('hariIni.0.id', $pagi->id));
+});
