@@ -229,3 +229,11 @@ test('memilih lab nonaktif lewat alamat jatuh ke lab aktif pertama', function ()
     $this->actingAs(User::factory()->create())->get(route('jadwal', ['lab' => $nonaktif->id]))
         ->assertInertia(fn (Assert $page) => $page->where('labDipilih.id', $this->lab->id));
 });
+
+test('tanpa lab aktif, halaman jadwal tetap terbuka dengan jadwal kosong', function () {
+    $this->lab->update(['aktif' => false]);
+
+    $this->actingAs(User::factory()->create())->get(route('jadwal'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('labDipilih', null)->where('jadwal', []));
+});
