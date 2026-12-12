@@ -312,3 +312,10 @@ test('NIM anggota lebih dari 30 karakter ditolak', function () {
 
     expect(Peminjaman::count())->toBe(0);
 });
+
+test('pengajuan ke lab nonaktif tidak ditemukan', function () {
+    $this->lab->update(['aktif' => false]);
+
+    ajukan()->assertNotFound();
+    expect(Peminjaman::count())->toBe(0);
+});
