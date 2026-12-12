@@ -195,3 +195,10 @@ test('jadwal lab mengirim informasi blokir untuk mahasiswa yang sedang diblokir 
             ->component('mahasiswa/jadwal')
             ->where('blokir', null));
 });
+
+test('tanpa pilihan lab, jadwal memakai lab aktif pertama menurut nama', function () {
+    $labA = Lab::create(['nama' => 'Lab A', 'kapasitas' => 20, 'hari_operasional' => [1, 2, 3, 4, 5]]);
+
+    $this->actingAs(User::factory()->create())->get(route('jadwal'))
+        ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/jadwal')->where('labDipilih.id', $labA->id));
+});
