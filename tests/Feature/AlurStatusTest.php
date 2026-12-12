@@ -307,3 +307,11 @@ test('detail pengajuan untuk admin memuat email pengaju dan daftar anggota', fun
             ->where('pengajuan.pengaju.email', $this->pengaju->email)
             ->has('pengajuan.anggota', 1));
 });
+
+test('alasan penolakan lebih dari 1000 karakter ditolak', function () {
+    $p = pengajuan(StatusPeminjaman::Ditinjau);
+
+    $this->actingAs($this->admin)->post(route('admin.pengajuan.tolak', $p), ['alasan' => str_repeat('a', 1001)])
+        ->assertSessionHasErrors('alasan');
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditinjau);
+});
