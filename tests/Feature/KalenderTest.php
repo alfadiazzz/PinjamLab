@@ -182,3 +182,11 @@ test('lab lain boleh ditutup pada tanggal yang sama', function () {
 
     expect(PenutupanLab::count())->toBe(2);
 });
+
+test('tanggal penutupan yang bukan tanggal ditolak', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.penutupan.store'), ['lab_id' => $this->lab->id, 'tanggal' => 'besok', 'alasan' => 'Perawatan'])
+        ->assertSessionHasErrors('tanggal');
+
+    expect(PenutupanLab::count())->toBe(0);
+});
