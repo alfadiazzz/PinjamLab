@@ -300,3 +300,9 @@ test('keperluan kosong ditolak', function () {
     expect(Peminjaman::count())->toBe(0)
         ->and(KunciSesi::count())->toBe(0);
 });
+
+test('keperluan lebih dari 1000 karakter ditolak', function () {
+    ajukan(['keperluan' => str_repeat('a', 1001)])->assertSessionHasErrors('keperluan');
+
+    expect(Peminjaman::count())->toBe(0);
+});
