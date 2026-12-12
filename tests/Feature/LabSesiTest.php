@@ -159,3 +159,13 @@ test('jam sesi dengan format selain JJ:MM ditolak', function () {
         ->put(route('admin.sesi.update', $sesi), ['jam_mulai' => '7.00', 'jam_selesai' => '09:30'])
         ->assertSessionHasErrors('jam_mulai');
 });
+
+test('sesi pertama boleh dimulai lebih pagi', function () {
+    $sesi = Sesi::firstWhere('urutan', 1);
+
+    $this->actingAs(admin())
+        ->put(route('admin.sesi.update', $sesi), ['jam_mulai' => '06:30', 'jam_selesai' => '09:30'])
+        ->assertSessionHasNoErrors();
+
+    expect($sesi->fresh()->jam_mulai)->toBe('06:30:00');
+});
