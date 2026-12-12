@@ -276,3 +276,13 @@ test('reset password menampilkan password baru sekali dan password lama tidak be
         ->and(Hash::check('password-lama', $mahasiswa->fresh()->password))->toBeFalse()
         ->and(Hash::check($baru['password'], $mahasiswa->fresh()->password))->toBeTrue();
 });
+
+test('mengubah status akun tanpa nilai aktif ditolak', function () {
+    $mahasiswa = User::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->patch(route('admin.mahasiswa.status', $mahasiswa), [])
+        ->assertSessionHasErrors('aktif');
+
+    expect($mahasiswa->fresh()->aktif)->toBeTrue();
+});
