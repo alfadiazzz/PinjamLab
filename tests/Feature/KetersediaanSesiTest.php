@@ -222,3 +222,10 @@ test('format tanggal minggu yang salah ditolak', function () {
     $this->actingAs(User::factory()->create())->get(route('jadwal', ['minggu' => '10/12/2026']))
         ->assertSessionHasErrors('minggu');
 });
+
+test('memilih lab nonaktif lewat alamat jatuh ke lab aktif pertama', function () {
+    $nonaktif = Lab::create(['nama' => 'Lab 0 Rusak', 'kapasitas' => 20, 'hari_operasional' => [1, 2, 3, 4, 5], 'aktif' => false]);
+
+    $this->actingAs(User::factory()->create())->get(route('jadwal', ['lab' => $nonaktif->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('labDipilih.id', $this->lab->id));
+});
