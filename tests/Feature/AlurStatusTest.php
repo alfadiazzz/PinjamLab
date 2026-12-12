@@ -273,3 +273,11 @@ test('mahasiswa tidak bisa memakai tombol Tinjau, Setujui, atau Tolak milik admi
 
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditinjau);
 });
+
+test('daftar pengajuan admin menaruh yang perlu diproses di atas', function () {
+    pengajuan(StatusPeminjaman::Disetujui, '2026-12-10');
+    $menunggu = pengajuan(StatusPeminjaman::Menunggu, '2026-12-15');
+
+    $this->actingAs($this->admin)->get(route('admin.pengajuan.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('pengajuan.data.0.id', $menunggu->id));
+});
