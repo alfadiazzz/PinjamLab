@@ -286,3 +286,14 @@ test('filter status yang tidak dikenal ditolak', function () {
     $this->actingAs($this->admin)->get(route('admin.pengajuan.index', ['status' => 'ngawur']))
         ->assertSessionHasErrors('status');
 });
+
+test('daftar pengajuan admin mengirim jumlah per status', function () {
+    pengajuan();
+    pengajuan(StatusPeminjaman::Menunggu, '2026-12-11');
+    pengajuan(StatusPeminjaman::Disetujui, '2026-12-14');
+
+    $this->actingAs($this->admin)->get(route('admin.pengajuan.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('jumlah.menunggu', fn ($n) => (int) $n === 2)
+            ->where('jumlah.disetujui', fn ($n) => (int) $n === 1));
+});
