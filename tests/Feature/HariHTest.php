@@ -197,3 +197,12 @@ test('peminjaman hari ini diurutkan menurut jam mulai', function () {
     $this->actingAs($this->admin)->get(route('admin.hari-ini'))
         ->assertInertia(fn (Assert $page) => $page->component('admin/hari-ini')->where('hariIni.0.id', $pagi->id));
 });
+
+test('mahasiswa tidak bisa membuka halaman hari ini atau menandai peminjaman', function () {
+    $p = pinjamanHariH();
+
+    $this->actingAs($this->pengaju)->get(route('admin.hari-ini'))->assertForbidden();
+    $this->actingAs($this->pengaju)->post(route('admin.hari-ini.selesai', $p))->assertForbidden();
+
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Disetujui);
+});
