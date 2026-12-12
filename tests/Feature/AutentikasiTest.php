@@ -206,3 +206,13 @@ test('mahasiswa tidak bisa menghapus akunnya sendiri', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('form ganti password dibatasi 6 percobaan per menit', function () {
+    $user = User::factory()->create();
+
+    foreach (range(1, 6) as $i) {
+        $this->actingAs($user)->put(route('password.wajib.update'), [])->assertSessionHasErrors();
+    }
+
+    $this->actingAs($user)->put(route('password.wajib.update'), [])->assertStatus(429);
+});
