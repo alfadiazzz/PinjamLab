@@ -7,6 +7,12 @@ php artisan test
 php artisan test --filter=PengajuanTest
 ```
 
+Untuk menjalankan satu tes saja, pakai potongan namanya:
+
+```bash
+php artisan test --filter="keperluan kosong ditolak"
+```
+
 ## Tes per fitur (`tests/Feature`)
 
 | File                   | Yang diuji                                                           |
