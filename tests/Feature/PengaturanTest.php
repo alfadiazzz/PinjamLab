@@ -135,3 +135,11 @@ test('hari operasional ganda ditolak', function () {
 
     expect(app(Pengaturan::class)->semua())->toBe(pengaturanSah());
 });
+
+test('nilai aturan di atas 365 ditolak', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah(['batas_hari_kalender' => 366]))
+        ->assertSessionHasErrors('batas_hari_kalender');
+
+    expect(app(Pengaturan::class)->batasHariKalender())->toBe(30);
+});
