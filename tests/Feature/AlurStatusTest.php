@@ -321,3 +321,10 @@ test('label status mudah dibaca', function () {
         ->and(StatusPeminjaman::PembatalanDiajukan->label())->toBe('Pembatalan diajukan')
         ->and(StatusPeminjaman::TidakHadir->label())->toBe('Tidak Hadir');
 });
+
+test('waktu mulai dan berakhir diambil dari sesi paling awal dan paling akhir', function () {
+    $p = pengajuan(StatusPeminjaman::Menunggu, '2026-12-10', [$this->sesi[2], $this->sesi[1]]);
+
+    expect($p->fresh()->mulaiPada()->toDateTimeString())->toBe('2026-12-10 09:30:00')
+        ->and($p->fresh()->berakhirPada()->toDateTimeString())->toBe('2026-12-10 15:00:00');
+});
