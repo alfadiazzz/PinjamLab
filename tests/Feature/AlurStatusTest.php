@@ -297,3 +297,13 @@ test('daftar pengajuan admin mengirim jumlah per status', function () {
             ->where('jumlah.menunggu', fn ($n) => (int) $n === 2)
             ->where('jumlah.disetujui', fn ($n) => (int) $n === 1));
 });
+
+test('detail pengajuan untuk admin memuat email pengaju dan daftar anggota', function () {
+    $p = pengajuan();
+
+    $this->actingAs($this->admin)->get(route('admin.pengajuan.show', $p))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/pengajuan/show')
+            ->where('pengajuan.pengaju.email', $this->pengaju->email)
+            ->has('pengajuan.anggota', 1));
+});
