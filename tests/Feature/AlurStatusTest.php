@@ -281,3 +281,8 @@ test('daftar pengajuan admin menaruh yang perlu diproses di atas', function () {
     $this->actingAs($this->admin)->get(route('admin.pengajuan.index'))
         ->assertInertia(fn (Assert $page) => $page->where('pengajuan.data.0.id', $menunggu->id));
 });
+
+test('filter status yang tidak dikenal ditolak', function () {
+    $this->actingAs($this->admin)->get(route('admin.pengajuan.index', ['status' => 'ngawur']))
+        ->assertSessionHasErrors('status');
+});
