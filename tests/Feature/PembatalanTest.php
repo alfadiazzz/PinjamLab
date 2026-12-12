@@ -160,3 +160,13 @@ test('konfirmasi tanpa memilih sanksi ditolak', function () {
     $this->actingAs($this->admin)->post(route('admin.pembatalan.konfirmasi', $p), [])->assertSessionHasErrors('sanksi');
     expect($p->fresh()->status)->toBe(StatusPeminjaman::PembatalanDiajukan);
 });
+
+test('daftar pembatalan menaruh yang paling lama menunggu di atas', function () {
+    $baru = disetujui(StatusPeminjaman::PembatalanDiajukan, '2026-12-10');
+    $lama = disetujui(StatusPeminjaman::PembatalanDiajukan, '2026-12-11');
+    $baru->update(['pembatalan_diajukan_pada' => now()]);
+    $lama->update(['pembatalan_diajukan_pada' => now()->subHour()]);
+
+    $this->actingAs($this->admin)->get(route('admin.pembatalan.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('pembatalan.0.id', $lama->id));
+});
