@@ -119,3 +119,11 @@ test('ukuran maksimal surat di atas 20 MB ditolak', function () {
 
     expect(app(Pengaturan::class)->semua())->toBe(pengaturanSah());
 });
+
+test('hari operasional default disimpan berurutan', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah(['hari_operasional_default' => [5, 1, 3]]))
+        ->assertSessionHasNoErrors();
+
+    expect(app(Pengaturan::class)->hariOperasionalDefault())->toBe([1, 3, 5]);
+});
