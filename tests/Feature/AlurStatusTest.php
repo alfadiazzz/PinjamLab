@@ -315,3 +315,9 @@ test('alasan penolakan lebih dari 1000 karakter ditolak', function () {
         ->assertSessionHasErrors('alasan');
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Ditinjau);
 });
+
+test('label status mudah dibaca', function () {
+    expect(StatusPeminjaman::Menunggu->label())->toBe('Menunggu')
+        ->and(StatusPeminjaman::PembatalanDiajukan->label())->toBe('Pembatalan diajukan')
+        ->and(StatusPeminjaman::TidakHadir->label())->toBe('Tidak Hadir');
+});
