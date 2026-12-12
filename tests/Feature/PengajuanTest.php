@@ -341,3 +341,11 @@ test('surat yang hilang dari penyimpanan menghasilkan 404', function () {
 
     $this->actingAs($this->pengaju)->get(route('pengajuan.surat', $p))->assertNotFound();
 });
+
+test('kiriman pengajuan dibatasi 10 kali per menit', function () {
+    foreach (range(1, 10) as $i) {
+        ajukan(['keperluan' => ''])->assertSessionHasErrors('keperluan');
+    }
+
+    ajukan(['keperluan' => ''])->assertStatus(429);
+});
