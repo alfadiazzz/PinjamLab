@@ -319,3 +319,11 @@ test('pengajuan ke lab nonaktif tidak ditemukan', function () {
     ajukan()->assertNotFound();
     expect(Peminjaman::count())->toBe(0);
 });
+
+test('membuka form pengajuan untuk lab nonaktif dialihkan ke Jadwal Lab', function () {
+    $this->lab->update(['aktif' => false]);
+
+    $this->actingAs($this->pengaju)
+        ->get(route('pengajuan.create', ['lab' => $this->lab->id, 'tanggal' => '2026-12-09', 'sesi' => [$this->sesi[0]->id]]))
+        ->assertRedirect(route('jadwal'));
+});
