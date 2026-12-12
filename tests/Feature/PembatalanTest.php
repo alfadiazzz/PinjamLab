@@ -153,3 +153,10 @@ test('halaman pembatalan admin menampilkan yang menunggu konfirmasi', function (
 
     $this->actingAs($this->pengaju)->get(route('admin.pembatalan.index'))->assertForbidden();
 });
+
+test('konfirmasi tanpa memilih sanksi ditolak', function () {
+    $p = disetujui(StatusPeminjaman::PembatalanDiajukan);
+
+    $this->actingAs($this->admin)->post(route('admin.pembatalan.konfirmasi', $p), [])->assertSessionHasErrors('sanksi');
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::PembatalanDiajukan);
+});
