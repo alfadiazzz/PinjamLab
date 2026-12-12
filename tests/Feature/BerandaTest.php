@@ -171,3 +171,8 @@ test('beranda admin hanya menampilkan lima pengajuan terlama yang perlu ditindak
     $this->actingAs($this->admin)->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->has('perluTindakan', 5)->where('perluTindakan.0.id', $terlama->id));
 });
+
+test('beranda mahasiswa menampilkan tanggal paling cepat bisa meminjam', function () {
+    $this->actingAs($this->mhs)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/beranda')->where('palingCepat', '2026-12-21'));
+});
