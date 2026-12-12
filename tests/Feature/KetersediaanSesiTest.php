@@ -217,3 +217,8 @@ test('jadwal lab mengirim batas tanggal dan maksimal sesi dari Pengaturan', func
             ->where('palingJauh', '2026-12-30')
             ->where('maksSesi', 3));
 });
+
+test('format tanggal minggu yang salah ditolak', function () {
+    $this->actingAs(User::factory()->create())->get(route('jadwal', ['minggu' => '10/12/2026']))
+        ->assertSessionHasErrors('minggu');
+});
