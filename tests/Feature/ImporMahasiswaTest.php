@@ -251,3 +251,11 @@ test('daftar mahasiswa diurutkan menurut NIM', function () {
             ->where('mahasiswa.data.0.nim', '235150200111001')
             ->where('mahasiswa.data.2.nim', '235150200111003'));
 });
+
+test('file impor lebih dari 2 MB ditolak', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.mahasiswa.impor'), ['file' => UploadedFile::fake()->create('mahasiswa.csv', 2049, 'text/csv')])
+        ->assertSessionHasErrors('file');
+
+    expect(User::where('peran', Peran::Mahasiswa)->count())->toBe(0);
+});
