@@ -265,3 +265,14 @@ test('token unduhan password yang tidak dikenal menghasilkan 404', function () {
         ->get(route('admin.mahasiswa.password-awal', 'token-salah'))
         ->assertNotFound();
 });
+
+test('reset password menampilkan password baru sekali dan password lama tidak berlaku', function () {
+    $mahasiswa = User::factory()->create(['password' => 'password-lama']);
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.mahasiswa.reset-password', $mahasiswa))->assertRedirect();
+
+    $baru = session('inertia.flash_data')['passwordBaru'];
+    expect($baru['nim'])->toBe($mahasiswa->nim)
+        ->and(Hash::check('password-lama', $mahasiswa->fresh()->password))->toBeFalse()
+        ->and(Hash::check($baru['password'], $mahasiswa->fresh()->password))->toBeTrue();
+});
