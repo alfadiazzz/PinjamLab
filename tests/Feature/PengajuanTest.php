@@ -327,3 +327,9 @@ test('membuka form pengajuan untuk lab nonaktif dialihkan ke Jadwal Lab', functi
         ->get(route('pengajuan.create', ['lab' => $this->lab->id, 'tanggal' => '2026-12-09', 'sesi' => [$this->sesi[0]->id]]))
         ->assertRedirect(route('jadwal'));
 });
+
+test('tanggal dengan format selain TTTT-BB-HH ditolak', function () {
+    ajukan(['tanggal' => '09-12-2026'])->assertSessionHasErrors('tanggal');
+
+    expect(Peminjaman::count())->toBe(0);
+});
