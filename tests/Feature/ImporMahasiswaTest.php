@@ -259,3 +259,9 @@ test('file impor lebih dari 2 MB ditolak', function () {
 
     expect(User::where('peran', Peran::Mahasiswa)->count())->toBe(0);
 });
+
+test('token unduhan password yang tidak dikenal menghasilkan 404', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.mahasiswa.password-awal', 'token-salah'))
+        ->assertNotFound();
+});
