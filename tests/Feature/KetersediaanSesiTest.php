@@ -202,3 +202,8 @@ test('tanpa pilihan lab, jadwal memakai lab aktif pertama menurut nama', functio
     $this->actingAs(User::factory()->create())->get(route('jadwal'))
         ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/jadwal')->where('labDipilih.id', $labA->id));
 });
+
+test('tanggal minggu di tengah pekan dibulatkan ke hari Senin', function () {
+    $this->actingAs(User::factory()->create())->get(route('jadwal', ['minggu' => '2026-12-10']))
+        ->assertInertia(fn (Assert $page) => $page->where('senin', '2026-12-07'));
+});
