@@ -240,3 +240,14 @@ test('impor ulang tidak mengubah password akun yang sudah ada', function () {
     expect($budi->name)->toBe('Budi Santoso')
         ->and(Hash::check('rahasia-lama', $budi->password))->toBeTrue();
 });
+
+test('daftar mahasiswa diurutkan menurut NIM', function () {
+    foreach (['235150200111003', '235150200111001', '235150200111002'] as $nim) {
+        User::factory()->create(['nim' => $nim]);
+    }
+
+    $this->actingAs(User::factory()->admin()->create())->get(route('admin.mahasiswa.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('mahasiswa.data.0.nim', '235150200111001')
+            ->where('mahasiswa.data.2.nim', '235150200111003'));
+});
