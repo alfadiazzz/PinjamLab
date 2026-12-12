@@ -206,3 +206,12 @@ test('mahasiswa tidak bisa membuka halaman hari ini atau menandai peminjaman', f
 
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Disetujui);
 });
+
+test('admin menandai Selesai lewat halaman dan waktunya tercatat', function () {
+    $p = pinjamanHariH();
+
+    $this->actingAs($this->admin)->post(route('admin.hari-ini.selesai', $p))->assertSessionHasNoErrors();
+
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::Selesai)
+        ->and($p->fresh()->selesai_pada->toDateTimeString())->toBe('2026-12-10 10:00:00');
+});
