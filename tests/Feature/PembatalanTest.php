@@ -170,3 +170,10 @@ test('daftar pembatalan menaruh yang paling lama menunggu di atas', function () 
     $this->actingAs($this->admin)->get(route('admin.pembatalan.index'))
         ->assertInertia(fn (Assert $page) => $page->where('pembatalan.0.id', $lama->id));
 });
+
+test('mahasiswa tidak bisa mengonfirmasi pembatalan', function () {
+    $p = disetujui(StatusPeminjaman::PembatalanDiajukan);
+
+    $this->actingAs($this->pengaju)->post(route('admin.pembatalan.konfirmasi', $p), ['sanksi' => false])->assertForbidden();
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::PembatalanDiajukan);
+});
