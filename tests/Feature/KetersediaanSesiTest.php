@@ -207,3 +207,13 @@ test('tanggal minggu di tengah pekan dibulatkan ke hari Senin', function () {
     $this->actingAs(User::factory()->create())->get(route('jadwal', ['minggu' => '2026-12-10']))
         ->assertInertia(fn (Assert $page) => $page->where('senin', '2026-12-07'));
 });
+
+test('jadwal lab mengirim batas tanggal dan maksimal sesi dari Pengaturan', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-11-30 10:00'));
+
+    $this->actingAs(User::factory()->create())->get(route('jadwal'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('palingCepat', '2026-12-09')
+            ->where('palingJauh', '2026-12-30')
+            ->where('maksSesi', 3));
+});
