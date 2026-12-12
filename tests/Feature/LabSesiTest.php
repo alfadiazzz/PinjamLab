@@ -169,3 +169,13 @@ test('sesi pertama boleh dimulai lebih pagi', function () {
 
     expect($sesi->fresh()->jam_mulai)->toBe('06:30:00');
 });
+
+test('sesi terakhir boleh selesai lebih sore', function () {
+    $sesi = Sesi::firstWhere('urutan', 4);
+
+    $this->actingAs(admin())
+        ->put(route('admin.sesi.update', $sesi), ['jam_mulai' => '15:00', 'jam_selesai' => '18:00'])
+        ->assertSessionHasNoErrors();
+
+    expect($sesi->fresh()->jam_selesai)->toBe('18:00:00');
+});
