@@ -333,3 +333,11 @@ test('tanggal dengan format selain TTTT-BB-HH ditolak', function () {
 
     expect(Peminjaman::count())->toBe(0);
 });
+
+test('surat yang hilang dari penyimpanan menghasilkan 404', function () {
+    ajukan()->assertSessionHasNoErrors();
+    $p = Peminjaman::sole();
+    Storage::disk('local')->delete($p->surat_path);
+
+    $this->actingAs($this->pengaju)->get(route('pengajuan.surat', $p))->assertNotFound();
+});
