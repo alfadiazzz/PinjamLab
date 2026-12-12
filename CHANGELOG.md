@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 2026-12-12
+
+- Tes tambahan untuk Jadwal Lab, daftar pengajuan admin, Hari-H, pembatalan, jam sesi, pengaturan, kelola mahasiswa, beranda, notifikasi, dan pembatasan percobaan.
+- Dokumentasi pola penulisan tes, perilaku halaman notifikasi, dan aturan mengubah jam sesi.
+
+## 2026-12-10
+
+- Tes kasus tepi untuk alur status, kedaluwarsa, pembatalan admin, surat BEM, blokir, hari kerja, dan impor.
+- Perbaikan dokumentasi arah geser batas H-7 saat ada hari libur.
+
 ## 2026-12-07
 
 - Landing page terhubung langsung ke data lab aktif, ringkasan jam sesi, dan daftar hari libur di database (kalkulator H-7 ikut melewati hari libur).
