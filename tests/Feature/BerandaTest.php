@@ -160,3 +160,14 @@ test('lab tanpa sesi kosong di rentang peminjaman tidak muncul di jadwal terdeka
         ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/beranda')
             ->has('jadwalTerdekat', 0));
 });
+
+test('beranda admin hanya menampilkan lima pengajuan terlama yang perlu ditindak', function () {
+    $terlama = pinjamanBeranda(StatusPeminjaman::Menunggu, '2026-12-21');
+    foreach (range(1, 5) as $i) {
+        $this->travel(1)->minutes();
+        pinjamanBeranda(StatusPeminjaman::Menunggu, '2026-12-22');
+    }
+
+    $this->actingAs($this->admin)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('perluTindakan', 5)->where('perluTindakan.0.id', $terlama->id));
+});
