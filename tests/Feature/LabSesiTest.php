@@ -151,3 +151,11 @@ test('mengubah lab boleh tetap memakai namanya sendiri', function () {
 
     expect($lab->fresh()->kapasitas)->toBe(30);
 });
+
+test('jam sesi dengan format selain JJ:MM ditolak', function () {
+    $sesi = Sesi::firstWhere('urutan', 1);
+
+    $this->actingAs(admin())
+        ->put(route('admin.sesi.update', $sesi), ['jam_mulai' => '7.00', 'jam_selesai' => '09:30'])
+        ->assertSessionHasErrors('jam_mulai');
+});
