@@ -173,3 +173,12 @@ test('tandai semua dibaca tidak menyentuh notifikasi pengguna lain', function ()
     expect($this->pengaju->unreadNotifications()->count())->toBe(0)
         ->and($this->teman->unreadNotifications()->count())->toBe(1);
 });
+
+test('halaman notifikasi menampilkan 20 notifikasi per halaman', function () {
+    foreach (range(1, 21) as $i) {
+        $this->pengaju->notify(new BlokirDicabut("Catatan {$i}"));
+    }
+
+    $this->actingAs($this->pengaju)->get(route('notifikasi.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('notifikasi.data', 20)->where('notifikasi.total', 21));
+});
