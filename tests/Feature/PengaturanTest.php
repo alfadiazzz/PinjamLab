@@ -127,3 +127,11 @@ test('hari operasional default disimpan berurutan', function () {
 
     expect(app(Pengaturan::class)->hariOperasionalDefault())->toBe([1, 3, 5]);
 });
+
+test('hari operasional ganda ditolak', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.pengaturan.update'), pengaturanSah(['hari_operasional_default' => [1, 1, 2]]))
+        ->assertSessionHasErrors();
+
+    expect(app(Pengaturan::class)->semua())->toBe(pengaturanSah());
+});
