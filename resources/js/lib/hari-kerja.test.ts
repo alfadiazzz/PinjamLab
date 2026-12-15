@@ -51,3 +51,11 @@ test('libur di akhir pekan tidak menggeser batas', () => {
         ),
     ).toBe('2026-12-09');
 });
+
+test('tanggalPalingCepat tidak mengubah tanggal yang dikirim', () => {
+    const diajukan = new Date(2026, 10, 30);
+
+    tanggalPalingCepat(diajukan, 7);
+
+    expect(diajukan.getDate()).toBe(30);
+});
