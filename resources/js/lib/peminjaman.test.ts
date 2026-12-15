@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { jam, STATUS_PEMINJAMAN } from '@/lib/peminjaman';
+import { jam, ringkasSesi, STATUS_PEMINJAMAN } from '@/lib/peminjaman';
 
 test('semua sembilan status punya label dan warna', () => {
     expect(Object.keys(STATUS_PEMINJAMAN)).toEqual([
@@ -44,4 +44,15 @@ test('warna status mengikuti sistem desain', () => {
 test('jam memotong detik dan memakai titik', () => {
     expect(jam('07:00:00')).toBe('07.00');
     expect(jam('09:30')).toBe('09.30');
+});
+
+const sesi = (id: number, mulai: string, selesai: string) => ({
+    id,
+    nama: `Sesi ${id}`,
+    jam_mulai: mulai,
+    jam_selesai: selesai,
+});
+
+test('tanpa sesi ditulis tanda strip', () => {
+    expect(ringkasSesi([])).toBe('-');
 });
