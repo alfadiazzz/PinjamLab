@@ -62,3 +62,12 @@ test('satu sesi ditulis dengan nama dan jamnya', () => {
         'Sesi 1 · 07.00–09.30',
     );
 });
+
+test('beberapa sesi diringkas dari sesi pertama sampai terakhir', () => {
+    expect(
+        ringkasSesi([
+            sesi(1, '07:00:00', '09:30:00'),
+            sesi(2, '09:30:00', '12:00:00'),
+        ]),
+    ).toBe('Sesi 1–2 · 07.00–12.00');
+});
