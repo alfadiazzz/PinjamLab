@@ -122,3 +122,7 @@ test('geserMinggu maju dan mundur satu minggu', () => {
     expect(geserMinggu('2026-12-07', 1)).toBe('2026-12-14');
     expect(geserMinggu('2026-12-07', -1)).toBe('2026-11-30');
 });
+
+test('geserMinggu melewati pergantian tahun', () => {
+    expect(geserMinggu('2026-12-28', 1)).toBe('2027-01-04');
+});
