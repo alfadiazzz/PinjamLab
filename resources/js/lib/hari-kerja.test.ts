@@ -1,6 +1,7 @@
 import { expect, test } from 'vite-plus/test';
 import {
     dariInputTanggal,
+    formatTanggal,
     keInputTanggal,
     tanggalPalingCepat,
 } from '@/lib/hari-kerja';
@@ -70,4 +71,12 @@ test('mengajukan di hari Sabtu dihitung mulai Senin', () => {
     expect(keInputTanggal(tanggalPalingCepat(new Date(2026, 10, 28), 7))).toBe(
         '2026-12-08',
     );
+});
+
+test('formatTanggal memakai nama hari dan bulan Indonesia', () => {
+    const teks = formatTanggal(new Date(2026, 10, 30));
+
+    expect(teks).toContain('Senin');
+    expect(teks).toContain('Nov');
+    expect(teks).toContain('2026');
 });
