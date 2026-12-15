@@ -59,3 +59,9 @@ test('tanggalPalingCepat tidak mengubah tanggal yang dikirim', () => {
 
     expect(diajukan.getDate()).toBe(30);
 });
+
+test('batas nol hari kerja mengembalikan hari pengajuan', () => {
+    expect(keInputTanggal(tanggalPalingCepat(new Date(2026, 10, 30), 0))).toBe(
+        '2026-11-30',
+    );
+});
