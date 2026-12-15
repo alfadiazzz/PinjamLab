@@ -11,7 +11,7 @@ import {
 import { BannerBlokir, type InfoBlokir } from '@/components/banner-blokir';
 import { StatusPil } from '@/components/status-pil';
 import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
-import { jam } from '@/lib/peminjaman';
+import { jam, tanggalLengkap } from '@/lib/peminjaman';
 import { cn } from '@/lib/utils';
 import { jadwal as rute } from '@/routes';
 import { create as buatPengajuan } from '@/routes/pengajuan';
@@ -72,13 +72,6 @@ const tanggalPendek = (t: string) =>
     dariInputTanggal(t).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
-    });
-const tanggalPanjang = (t: string) =>
-    dariInputTanggal(t).toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
     });
 const geserMinggu = (senin: string, minggu: number) => {
     const d = dariInputTanggal(senin);
@@ -182,7 +175,7 @@ export default function JadwalPage({
             itemSesi.id,
         );
 
-        return `${itemSesi.nama} ${jam(itemSesi.jam_mulai)}–${jam(itemSesi.jam_selesai)} WIB, ${tanggalPanjang(tanggal)}, ${STATUS[status].label}${tampilGembok ? `, ${labelGembok}` : ''}${dipilih ? ', dipilih' : ''}`;
+        return `${itemSesi.nama} ${jam(itemSesi.jam_mulai)}–${jam(itemSesi.jam_selesai)} WIB, ${tanggalLengkap(tanggal)}, ${STATUS[status].label}${tampilGembok ? `, ${labelGembok}` : ''}${dipilih ? ', dipilih' : ''}`;
     };
 
     return (
@@ -281,8 +274,8 @@ export default function JadwalPage({
                         <p className="text-sm leading-relaxed">
                             Jika mengajukan hari ini, tanggal pemakaian bisa
                             dipilih mulai{' '}
-                            <strong>{tanggalPanjang(palingCepat)}</strong>{' '}
-                            sampai <strong>{tanggalPanjang(palingJauh)}</strong>
+                            <strong>{tanggalLengkap(palingCepat)}</strong>{' '}
+                            sampai <strong>{tanggalLengkap(palingJauh)}</strong>
                             . Sesi di luar rentang itu ditandai gembok.
                         </p>
                     </div>
@@ -317,7 +310,7 @@ export default function JadwalPage({
                                             key={t}
                                             type="button"
                                             aria-pressed={terpilih}
-                                            aria-label={tanggalPanjang(t)}
+                                            aria-label={tanggalLengkap(t)}
                                             onClick={() => setHariHp(t)}
                                             className={cn(
                                                 'flex min-w-16 flex-1 flex-col items-center gap-0.5 rounded-2xl px-3 py-2.5 text-center transition',
@@ -365,7 +358,7 @@ export default function JadwalPage({
                             <div className="space-y-3 rounded-3xl bg-white p-4 shadow-card">
                                 <div className="flex items-center justify-between gap-2 border-b border-navy/10 pb-3">
                                     <h2 className="font-extrabold">
-                                        {tanggalPanjang(hariHpAktif)}
+                                        {tanggalLengkap(hariHpAktif)}
                                     </h2>
                                     <span className="text-xs font-semibold text-navy/60">
                                         {
@@ -619,7 +612,7 @@ export default function JadwalPage({
                                 <div className="text-sm">
                                     <p className="font-bold">
                                         {aktif.sesi.length} sesi dipilih ·{' '}
-                                        {tanggalPanjang(aktif.tanggal)} ·{' '}
+                                        {tanggalLengkap(aktif.tanggal)} ·{' '}
                                         {labDipilih.nama}
                                     </p>
                                     <p
