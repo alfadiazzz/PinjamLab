@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { dariInputTanggal } from '@/lib/hari-kerja';
+import { jam } from '@/lib/peminjaman';
 import { jadwal } from '@/routes';
 import type { Auth } from '@/types';
 
@@ -22,8 +23,6 @@ type Props = {
     sesi: Sesi[];
     maksSuratMb: number;
 };
-
-const jam = (j: string) => j.slice(0, 5).replace(':', '.');
 
 function Bagian({
     nomor,
