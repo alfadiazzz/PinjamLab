@@ -80,3 +80,11 @@ export function ringkasHariOperasional(hari: number[]): string {
 
     return urut.map((h) => NAMA_HARI[h - 1]).join(', ');
 }
+
+/** Senin minggu lain: geserMinggu("2026-12-07", 1) → "2026-12-14". */
+export function geserMinggu(senin: string, minggu: number): string {
+    const d = dariInputTanggal(senin);
+    d.setDate(d.getDate() + minggu * 7);
+
+    return keInputTanggal(d);
+}

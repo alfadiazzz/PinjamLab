@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { BannerBlokir, type InfoBlokir } from '@/components/banner-blokir';
 import { StatusPil } from '@/components/status-pil';
-import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
+import { dariInputTanggal, geserMinggu } from '@/lib/hari-kerja';
 import { jam, tanggalLengkap } from '@/lib/peminjaman';
 import { cn } from '@/lib/utils';
 import { jadwal as rute } from '@/routes';
@@ -73,13 +73,6 @@ const tanggalPendek = (t: string) =>
         day: 'numeric',
         month: 'short',
     });
-const geserMinggu = (senin: string, minggu: number) => {
-    const d = dariInputTanggal(senin);
-    d.setDate(d.getDate() + minggu * 7);
-
-    return keInputTanggal(d);
-};
-
 export default function JadwalPage({
     lab,
     labDipilih,
