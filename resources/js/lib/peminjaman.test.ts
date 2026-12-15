@@ -1,5 +1,10 @@
 import { expect, test } from 'vite-plus/test';
-import { jam, ringkasSesi, STATUS_PEMINJAMAN } from '@/lib/peminjaman';
+import {
+    jam,
+    ringkasSesi,
+    STATUS_PEMINJAMAN,
+    tanggalLengkap,
+} from '@/lib/peminjaman';
 
 test('semua sembilan status punya label dan warna', () => {
     expect(Object.keys(STATUS_PEMINJAMAN)).toEqual([
@@ -79,4 +84,11 @@ test('urutan sesi dari server tidak memengaruhi ringkasan', () => {
             sesi(2, '09:30:00', '12:00:00'),
         ]),
     ).toBe('Sesi 2–3 · 09.30–15.00');
+});
+
+test('tanggalLengkap menulis hari, tanggal, bulan, dan tahun', () => {
+    const teks = tanggalLengkap('2026-12-09');
+
+    expect(teks).toContain('Rabu');
+    expect(teks).toContain('9 Desember 2026');
 });
