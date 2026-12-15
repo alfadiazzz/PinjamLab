@@ -97,3 +97,7 @@ test('tanggalLengkap menulis hari, tanggal, bulan, dan tahun', () => {
 test('waktu kosong tetap kosong', () => {
     expect(waktu(null)).toBeNull();
 });
+
+test('waktu dari server ditulis dengan bulan singkat', () => {
+    expect(waktu('2026-12-09T03:00:00Z')).toContain('Des');
+});
