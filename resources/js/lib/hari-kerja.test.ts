@@ -65,3 +65,9 @@ test('batas nol hari kerja mengembalikan hari pengajuan', () => {
         '2026-11-30',
     );
 });
+
+test('mengajukan di hari Sabtu dihitung mulai Senin', () => {
+    expect(keInputTanggal(tanggalPalingCepat(new Date(2026, 10, 28), 7))).toBe(
+        '2026-12-08',
+    );
+});
