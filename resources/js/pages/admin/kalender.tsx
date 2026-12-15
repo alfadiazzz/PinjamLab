@@ -2,7 +2,7 @@ import { Form, Head, router } from '@inertiajs/react';
 import KalenderController from '@/actions/App/Http/Controllers/Admin/KalenderController';
 import Heading from '@/components/heading';
 import { PeringatanBentrok } from '@/components/peringatan-bentrok';
-import { dariInputTanggal } from '@/lib/hari-kerja';
+import { tanggalLengkap } from '@/lib/peminjaman';
 import InputError from '@/components/input-error';
 import { Pilihan } from '@/components/pilihan';
 import { Button } from '@/components/ui/button';
@@ -23,14 +23,6 @@ type Props = {
     libur: Libur[];
     lab: { id: number; nama: string }[];
 };
-
-const tanggal = (t: string) =>
-    dariInputTanggal(t).toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    });
 
 function Daftar({
     kosong,
@@ -139,7 +131,7 @@ export default function KalenderPage({ penutupan, libur, lab }: Props) {
                             kosong="Belum ada penutupan lab."
                             baris={penutupan.map((p) => ({
                                 id: p.id,
-                                judul: `${p.lab.nama} · ${tanggal(p.tanggal)}`,
+                                judul: `${p.lab.nama} · ${tanggalLengkap(p.tanggal)}`,
                                 ket: p.alasan,
                                 hapus: hapus(
                                     KalenderController.destroyPenutupan(p.id)
@@ -204,7 +196,7 @@ export default function KalenderPage({ penutupan, libur, lab }: Props) {
                             kosong="Belum ada hari libur."
                             baris={libur.map((l) => ({
                                 id: l.id,
-                                judul: tanggal(l.tanggal),
+                                judul: tanggalLengkap(l.tanggal),
                                 ket: l.keterangan,
                                 hapus: hapus(
                                     KalenderController.destroyLibur(l.id).url,
