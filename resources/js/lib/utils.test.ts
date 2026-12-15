@@ -4,3 +4,9 @@ import { cn } from '@/lib/utils';
 test('cn memakai kelas Tailwind terakhir saat bertabrakan', () => {
     expect(cn('p-2 text-sm', 'p-4')).toBe('text-sm p-4');
 });
+
+test('cn membuang nilai kosong dan kondisi salah', () => {
+    expect(cn('rounded', false, null, undefined, '', 'shadow')).toBe(
+        'rounded shadow',
+    );
+});
