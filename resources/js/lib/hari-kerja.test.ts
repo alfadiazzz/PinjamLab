@@ -1,5 +1,9 @@
 import { expect, test } from 'vite-plus/test';
-import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
+import {
+    dariInputTanggal,
+    keInputTanggal,
+    tanggalPalingCepat,
+} from '@/lib/hari-kerja';
 
 test('dariInputTanggal membuat tanggal lokal tanpa geser zona waktu', () => {
     const tanggal = dariInputTanggal('2026-11-30');
@@ -18,4 +22,10 @@ test('konversi tanggal bolak-balik tetap sama di akhir bulan dan tahun kabisat',
     for (const nilai of ['2026-12-31', '2028-02-29', '2027-03-01']) {
         expect(keInputTanggal(dariInputTanggal(nilai))).toBe(nilai);
     }
+});
+
+test('mengajukan Senin 30 November 2026 paling cepat Rabu 9 Desember 2026', () => {
+    expect(keInputTanggal(tanggalPalingCepat(new Date(2026, 10, 30), 7))).toBe(
+        '2026-12-09',
+    );
 });
