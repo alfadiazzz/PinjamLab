@@ -3,6 +3,7 @@ import {
     dariInputTanggal,
     formatTanggal,
     keInputTanggal,
+    NAMA_HARI,
     tanggalPalingCepat,
 } from '@/lib/hari-kerja';
 
@@ -79,4 +80,10 @@ test('formatTanggal memakai nama hari dan bulan Indonesia', () => {
     expect(teks).toContain('Senin');
     expect(teks).toContain('Nov');
     expect(teks).toContain('2026');
+});
+
+test('urutan NAMA_HARI mengikuti hari ISO dari server', () => {
+    expect(NAMA_HARI).toHaveLength(7);
+    expect(NAMA_HARI[0]).toBe('Senin');
+    expect(NAMA_HARI[6]).toBe('Minggu');
 });
