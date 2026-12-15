@@ -2,6 +2,7 @@ import { expect, test } from 'vite-plus/test';
 import {
     dariInputTanggal,
     formatTanggal,
+    geserMinggu,
     keInputTanggal,
     NAMA_HARI,
     ringkasHariOperasional,
@@ -115,4 +116,9 @@ test('nomor hari di luar 1 sampai 7 diabaikan', () => {
 
 test('Sabtu dan Minggu diringkas sebagai rentang', () => {
     expect(ringkasHariOperasional([6, 7])).toBe('Sabtu – Minggu');
+});
+
+test('geserMinggu maju dan mundur satu minggu', () => {
+    expect(geserMinggu('2026-12-07', 1)).toBe('2026-12-14');
+    expect(geserMinggu('2026-12-07', -1)).toBe('2026-11-30');
 });
