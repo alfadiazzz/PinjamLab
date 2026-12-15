@@ -4,6 +4,7 @@ import {
     formatTanggal,
     keInputTanggal,
     NAMA_HARI,
+    ringkasHariOperasional,
     tanggalPalingCepat,
 } from '@/lib/hari-kerja';
 
@@ -86,4 +87,8 @@ test('urutan NAMA_HARI mengikuti hari ISO dari server', () => {
     expect(NAMA_HARI).toHaveLength(7);
     expect(NAMA_HARI[0]).toBe('Senin');
     expect(NAMA_HARI[6]).toBe('Minggu');
+});
+
+test('hari berurutan diringkas menjadi rentang', () => {
+    expect(ringkasHariOperasional([1, 2, 3, 4, 5])).toBe('Senin – Jumat');
 });
