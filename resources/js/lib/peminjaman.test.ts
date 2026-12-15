@@ -71,3 +71,12 @@ test('beberapa sesi diringkas dari sesi pertama sampai terakhir', () => {
         ]),
     ).toBe('Sesi 1–2 · 07.00–12.00');
 });
+
+test('urutan sesi dari server tidak memengaruhi ringkasan', () => {
+    expect(
+        ringkasSesi([
+            sesi(3, '12:30:00', '15:00:00'),
+            sesi(2, '09:30:00', '12:00:00'),
+        ]),
+    ).toBe('Sesi 2–3 · 09.30–15.00');
+});
