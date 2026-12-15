@@ -35,3 +35,11 @@ test('akhir pekan dilewati: Jumat 4 Desember 2026 paling cepat Selasa 15 Desembe
         '2026-12-15',
     );
 });
+
+test('libur di hari kerja menggeser batas satu hari', () => {
+    expect(
+        keInputTanggal(
+            tanggalPalingCepat(new Date(2026, 10, 30), 7, ['2026-12-03']),
+        ),
+    ).toBe('2026-12-10');
+});
