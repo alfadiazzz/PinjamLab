@@ -4,6 +4,7 @@ import {
     ringkasSesi,
     STATUS_PEMINJAMAN,
     tanggalLengkap,
+    waktu,
 } from '@/lib/peminjaman';
 
 test('semua sembilan status punya label dan warna', () => {
@@ -91,4 +92,8 @@ test('tanggalLengkap menulis hari, tanggal, bulan, dan tahun', () => {
 
     expect(teks).toContain('Rabu');
     expect(teks).toContain('9 Desember 2026');
+});
+
+test('waktu kosong tetap kosong', () => {
+    expect(waktu(null)).toBeNull();
 });
