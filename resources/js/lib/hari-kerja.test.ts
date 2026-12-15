@@ -112,3 +112,7 @@ test('hari ganda dan tidak urut dirapikan dulu sebelum diringkas', () => {
 test('nomor hari di luar 1 sampai 7 diabaikan', () => {
     expect(ringkasHariOperasional([0, 2, 8])).toBe('Selasa');
 });
+
+test('Sabtu dan Minggu diringkas sebagai rentang', () => {
+    expect(ringkasHariOperasional([6, 7])).toBe('Sabtu – Minggu');
+});
