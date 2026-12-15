@@ -96,3 +96,7 @@ test('hari berurutan diringkas menjadi rentang', () => {
 test('hari yang tidak berurutan ditulis satu per satu', () => {
     expect(ringkasHariOperasional([1, 3, 5])).toBe('Senin, Rabu, Jumat');
 });
+
+test('satu hari operasional ditulis namanya saja', () => {
+    expect(ringkasHariOperasional([3])).toBe('Rabu');
+});
