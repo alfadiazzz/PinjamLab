@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 2026-12-15
+
+- Tes unit TypeScript dengan Vitest untuk fungsi di `resources/js/lib`, dijalankan lewat `npm run test` dan ikut di `composer ci:check`.
+- Halaman Jadwal Lab, form pengajuan, dan Kalender memakai fungsi format jam dan tanggal bersama, tidak lagi menyalin sendiri.
+- `geserMinggu` dipindah ke `resources/js/lib/hari-kerja.ts` supaya bisa diuji.
+
 ## 2026-12-12
 
 - Tes tambahan untuk Jadwal Lab, daftar pengajuan admin, Hari-H, pembatalan, jam sesi, pengaturan, kelola mahasiswa, beranda, notifikasi, dan pembatasan percobaan.
