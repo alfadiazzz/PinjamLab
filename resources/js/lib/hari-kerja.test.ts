@@ -92,3 +92,7 @@ test('urutan NAMA_HARI mengikuti hari ISO dari server', () => {
 test('hari berurutan diringkas menjadi rentang', () => {
     expect(ringkasHariOperasional([1, 2, 3, 4, 5])).toBe('Senin – Jumat');
 });
+
+test('hari yang tidak berurutan ditulis satu per satu', () => {
+    expect(ringkasHariOperasional([1, 3, 5])).toBe('Senin, Rabu, Jumat');
+});
