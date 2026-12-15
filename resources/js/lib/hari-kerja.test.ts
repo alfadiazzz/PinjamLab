@@ -104,3 +104,7 @@ test('satu hari operasional ditulis namanya saja', () => {
 test('tanpa hari operasional ditulis Tutup', () => {
     expect(ringkasHariOperasional([])).toBe('Tutup');
 });
+
+test('hari ganda dan tidak urut dirapikan dulu sebelum diringkas', () => {
+    expect(ringkasHariOperasional([5, 1, 2, 3, 4, 1])).toBe('Senin – Jumat');
+});
