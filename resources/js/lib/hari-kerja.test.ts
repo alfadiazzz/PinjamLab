@@ -13,3 +13,9 @@ test('dariInputTanggal membuat tanggal lokal tanpa geser zona waktu', () => {
 test('keInputTanggal menambah nol di depan bulan dan hari', () => {
     expect(keInputTanggal(new Date(2026, 0, 5))).toBe('2026-01-05');
 });
+
+test('konversi tanggal bolak-balik tetap sama di akhir bulan dan tahun kabisat', () => {
+    for (const nilai of ['2026-12-31', '2028-02-29', '2027-03-01']) {
+        expect(keInputTanggal(dariInputTanggal(nilai))).toBe(nilai);
+    }
+});
