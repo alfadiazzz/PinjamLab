@@ -11,6 +11,7 @@ import {
 import { BannerBlokir, type InfoBlokir } from '@/components/banner-blokir';
 import { StatusPil } from '@/components/status-pil';
 import { dariInputTanggal, keInputTanggal } from '@/lib/hari-kerja';
+import { jam } from '@/lib/peminjaman';
 import { cn } from '@/lib/utils';
 import { jadwal as rute } from '@/routes';
 import { create as buatPengajuan } from '@/routes/pengajuan';
@@ -59,7 +60,6 @@ const STATUS: Record<
     },
 };
 
-const jam = (j: string) => j.slice(0, 5).replace(':', '.');
 const hariPendek = (t: string) =>
     dariInputTanggal(t).toLocaleDateString('id-ID', {
         weekday: 'short',
