@@ -14,3 +14,7 @@ test('cn membuang nilai kosong dan kondisi salah', () => {
 test('toUrl meneruskan alamat berupa teks', () => {
     expect(toUrl('/jadwal')).toBe('/jadwal');
 });
+
+test('toUrl mengambil alamat dari objek rute', () => {
+    expect(toUrl({ url: '/pengajuan', method: 'get' })).toBe('/pengajuan');
+});
