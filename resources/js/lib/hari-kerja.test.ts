@@ -29,3 +29,9 @@ test('mengajukan Senin 30 November 2026 paling cepat Rabu 9 Desember 2026', () =
         '2026-12-09',
     );
 });
+
+test('akhir pekan dilewati: Jumat 4 Desember 2026 paling cepat Selasa 15 Desember 2026', () => {
+    expect(keInputTanggal(tanggalPalingCepat(new Date(2026, 11, 4), 7))).toBe(
+        '2026-12-15',
+    );
+});
