@@ -56,3 +56,9 @@ const sesi = (id: number, mulai: string, selesai: string) => ({
 test('tanpa sesi ditulis tanda strip', () => {
     expect(ringkasSesi([])).toBe('-');
 });
+
+test('satu sesi ditulis dengan nama dan jamnya', () => {
+    expect(ringkasSesi([sesi(1, '07:00:00', '09:30:00')])).toBe(
+        'Sesi 1 · 07.00–09.30',
+    );
+});
