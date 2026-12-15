@@ -100,3 +100,7 @@ test('hari yang tidak berurutan ditulis satu per satu', () => {
 test('satu hari operasional ditulis namanya saja', () => {
     expect(ringkasHariOperasional([3])).toBe('Rabu');
 });
+
+test('tanpa hari operasional ditulis Tutup', () => {
+    expect(ringkasHariOperasional([])).toBe('Tutup');
+});
