@@ -43,3 +43,11 @@ test('libur di hari kerja menggeser batas satu hari', () => {
         ),
     ).toBe('2026-12-10');
 });
+
+test('libur di akhir pekan tidak menggeser batas', () => {
+    expect(
+        keInputTanggal(
+            tanggalPalingCepat(new Date(2026, 10, 30), 7, ['2026-12-05']),
+        ),
+    ).toBe('2026-12-09');
+});
