@@ -42,3 +42,19 @@ Proyek ini dikerjakan dengan TDD: tes ditulis dulu, dipastikan gagal, baru fitur
 - Waktu dikunci dengan `$this->travelTo(...)` di `beforeEach`, supaya perhitungan H-7, kedaluwarsa, dan blokir selalu memberi hasil yang sama.
 - Unggahan surat memakai `Storage::fake('local')`, jadi tes tidak menulis file sungguhan.
 - Satu tes memeriksa satu perilaku. Nama tes ditulis sebagai kalimat Bahasa Indonesia yang menjelaskan aturan, misalnya `keperluan kosong ditolak`.
+
+## Tes TypeScript
+
+Fungsi murni di `resources/js/lib` (perhitungan H-7, format tanggal, ringkasan sesi, warna status) diuji dengan Vitest bawaan Vite+. File tesnya berada di sebelah file aslinya dengan akhiran `.test.ts`, misalnya `resources/js/lib/hari-kerja.test.ts`.
+
+```bash
+npm run test
+```
+
+Sesuai panduan Vite+, impor fungsi tes dari `vite-plus/test`:
+
+```ts
+import { expect, test } from 'vite-plus/test';
+```
+
+Tes ini tidak menyentuh database, jadi bisa dijalankan tanpa MariaDB.
