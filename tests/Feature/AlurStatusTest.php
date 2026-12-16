@@ -339,3 +339,10 @@ test('Pengajuan Saya juga memuat pengajuan tempat mahasiswa menjadi anggota, ter
             ->where('pengajuan.0.id', $lain->id)
             ->where('pengajuan.1.id', $milikku->id));
 });
+
+test('detail pengajuan Disetujui yang belum dimulai menawarkan pembatalan', function () {
+    $p = pengajuan(StatusPeminjaman::Disetujui);
+
+    $this->actingAs($this->pengaju)->get(route('pengajuan.show', $p))
+        ->assertInertia(fn (Assert $page) => $page->where('bisaAjukanPembatalan', true)->where('blokirPembatalanHari', 14));
+});
