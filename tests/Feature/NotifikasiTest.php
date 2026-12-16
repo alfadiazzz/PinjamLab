@@ -246,3 +246,14 @@ test('notifikasi pembatalan yang dikonfirmasi membedakan dengan dan tanpa sanksi
     expect((new StatusPengajuanBerubah($denganSanksi))->toArray($this->pengaju)['pesan'])->toEndWith('dikonfirmasi dengan sanksi blokir.')
         ->and((new StatusPengajuanBerubah($tanpaSanksi))->toArray($this->pengaju)['pesan'])->toEndWith('dikonfirmasi tanpa sanksi.');
 });
+
+test('notifikasi blokir menyebut tanggal berakhir dalam bahasa Indonesia', function () {
+    app(Sanksi::class)->blokir($this->pengaju, 14, 'Tidak hadir.');
+
+    $data = (new AkunDiblokir('Tidak hadir.'))->toArray($this->pengaju->fresh());
+
+    expect($data['judul'])->toBe('Akunmu diblokir')
+        ->and($data['pesan'])->toBe('Tidak hadir. Kamu tidak bisa mengajukan peminjaman sampai 14 Desember 2026, 10.00.')
+        ->and($data['diblokir_sampai'])->toBe('2026-12-14 10:00:00')
+        ->and($data['url'])->toBe('/dashboard');
+});
