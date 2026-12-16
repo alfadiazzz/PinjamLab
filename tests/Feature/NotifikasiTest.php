@@ -236,3 +236,13 @@ test('notifikasi pembatalan oleh admin menyebut tanpa sanksi beserta alasannya',
     expect($data['judul'])->toBe('Peminjaman dibatalkan')
         ->and($data['pesan'])->toEndWith('Dibatalkan admin tanpa sanksi. Alasan: AC rusak.');
 });
+
+test('notifikasi pembatalan yang dikonfirmasi membedakan dengan dan tanpa sanksi', function () {
+    $denganSanksi = pinjamanNotif(StatusPeminjaman::Dibatalkan);
+    $denganSanksi->update(['dibatalkan_dengan_sanksi' => true]);
+    $tanpaSanksi = pinjamanNotif(StatusPeminjaman::Dibatalkan, '2026-12-11');
+    $tanpaSanksi->update(['dibatalkan_dengan_sanksi' => false]);
+
+    expect((new StatusPengajuanBerubah($denganSanksi))->toArray($this->pengaju)['pesan'])->toEndWith('dikonfirmasi dengan sanksi blokir.')
+        ->and((new StatusPengajuanBerubah($tanpaSanksi))->toArray($this->pengaju)['pesan'])->toEndWith('dikonfirmasi tanpa sanksi.');
+});
