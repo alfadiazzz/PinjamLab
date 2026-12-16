@@ -298,3 +298,11 @@ test('email hasil impor disimpan dengan huruf kecil', function () {
 
     expect(User::firstWhere('nim', '235150200111001')->email)->toBe('budi.santoso@student.ub.ac.id');
 });
+
+test('baris kosong dilewati dan nomor baris gagal tetap sesuai file', function () {
+    $hasil = impor(csvMahasiswa("nim,nama,email\n235150200111001,Budi,budi@student.ub.ac.id\n,,\n235150200111002,,sari@student.ub.ac.id\n"));
+
+    expect($hasil['dibuat'])->toBe(1)
+        ->and($hasil['gagal'])->toHaveCount(1)
+        ->and($hasil['gagal'][0]['baris'])->toBe(4);
+});
