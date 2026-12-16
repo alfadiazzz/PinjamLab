@@ -278,3 +278,8 @@ test('data pengguna yang dibagikan ke halaman tidak memuat password', function (
             ->missing('auth.user.password')
             ->missing('auth.user.remember_token'));
 });
+
+test('tamu di landing page mendapat jumlah notifikasi nol', function () {
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->where('notifikasiBelumDibaca', 0)->where('auth.user', null));
+});
