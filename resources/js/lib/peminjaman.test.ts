@@ -145,3 +145,14 @@ test('pengajuan Disetujui berada di langkah ketiga', () => {
         ).sampai,
     ).toBe(2);
 });
+
+test('pembatalan yang masih diajukan tetap berada di langkah Disetujui', () => {
+    const t = tahapanPengajuan(
+        jejak('pembatalan_diajukan', {
+            disetujui_pada: '2026-12-02T03:00:00Z',
+        }),
+    );
+
+    expect(t.sampai).toBe(2);
+    expect(t.gagal).toBe(false);
+});
