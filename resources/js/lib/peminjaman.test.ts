@@ -213,3 +213,17 @@ test('pengajuan yang dibatalkan admin saat Ditinjau berhenti di langkah ketiga',
         ),
     ).toEqual(['Menunggu', 'Ditinjau', 'Dibatalkan']);
 });
+
+test('peminjaman yang dibatalkan setelah disetujui berhenti di langkah terakhir', () => {
+    expect(
+        label(
+            tahapanPengajuan(
+                jejak('dibatalkan', {
+                    ditinjau_pada: '2026-12-02T03:00:00Z',
+                    disetujui_pada: '2026-12-02T03:00:00Z',
+                    dibatalkan_pada: '2026-12-02T03:00:00Z',
+                }),
+            ),
+        ),
+    ).toEqual(['Menunggu', 'Ditinjau', 'Disetujui', 'Dibatalkan']);
+});
