@@ -235,3 +235,14 @@ test('menyimpan hari libur pada tanggal yang punya peminjaman aktif menampilkan 
 
     expect(collect(session('inertia.flash_data')['bentrok'])->pluck('id')->all())->toBe([$kena->id]);
 });
+
+test('menyimpan jadwal rutin yang menimpa peminjaman aktif menampilkan peminjaman itu', function () {
+    $kena = pinjamanHariH(StatusPeminjaman::Disetujui, '2026-12-17'); // Kamis, sesi 1–2
+
+    $this->actingAs($this->admin)->post(route('admin.jadwal-rutin.store'), [
+        'lab_id' => $this->lab->id, 'hari' => 4, 'sesi_id' => $this->sesi[0]->id,
+        'keterangan' => 'Praktikum pengganti', 'berlaku_mulai' => '2026-12-14', 'berlaku_sampai' => '2026-12-31',
+    ])->assertSessionHasNoErrors();
+
+    expect(collect(session('inertia.flash_data')['bentrok'])->pluck('id')->all())->toBe([$kena->id]);
+});
