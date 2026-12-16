@@ -239,3 +239,16 @@ test('pengajuan yang kedaluwarsa sebelum ditinjau berhenti di langkah kedua', ()
         ),
     ).toEqual(['Menunggu', 'Kedaluwarsa']);
 });
+
+test('pengajuan yang kedaluwarsa setelah ditinjau berhenti di langkah ketiga', () => {
+    expect(
+        label(
+            tahapanPengajuan(
+                jejak('kedaluwarsa', {
+                    ditinjau_pada: '2026-12-02T03:00:00Z',
+                    kedaluwarsa_pada: '2026-12-02T03:00:00Z',
+                }),
+            ),
+        ),
+    ).toEqual(['Menunggu', 'Ditinjau', 'Kedaluwarsa']);
+});
