@@ -209,3 +209,13 @@ test('notifikasi disetujui mengingatkan pengaju membawa KTM', function () {
     expect($data['judul'])->toBe('Pengajuan disetujui')
         ->and($data['pesan'])->toBe('Lab Komputer 1, Kamis, 10 Desember 2026. Bawa KTM ke lab untuk ditukar kartu akses.');
 });
+
+test('notifikasi ditolak menyertakan alasan penolakan', function () {
+    $p = pinjamanNotif(StatusPeminjaman::Ditolak);
+    $p->update(['alasan_tolak' => 'Surat belum ditandatangani.']);
+
+    $data = (new StatusPengajuanBerubah($p))->toArray($this->pengaju);
+
+    expect($data['judul'])->toBe('Pengajuan ditolak')
+        ->and($data['pesan'])->toEndWith('Alasan: Surat belum ditandatangani.');
+});
