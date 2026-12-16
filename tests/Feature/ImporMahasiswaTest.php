@@ -338,3 +338,11 @@ test('urutan kolom di file boleh berbeda', function () {
     expect($budi->name)->toBe('Budi')
         ->and($budi->email)->toBe('budi@student.ub.ac.id');
 });
+
+test('file yang hanya berisi judul kolom tidak membuat akun apa pun', function () {
+    $hasil = impor(csvMahasiswa("nim,nama,email\n"));
+
+    expect($hasil['dibuat'])->toBe(0)
+        ->and($hasil['diperbarui'])->toBe(0)
+        ->and($hasil['gagal'])->toBe([]);
+});
