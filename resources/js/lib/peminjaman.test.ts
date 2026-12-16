@@ -252,3 +252,10 @@ test('pengajuan yang kedaluwarsa setelah ditinjau berhenti di langkah ketiga', (
         ),
     ).toEqual(['Menunggu', 'Ditinjau', 'Kedaluwarsa']);
 });
+
+test('tahapan yang belum dicapai tidak punya waktu', () => {
+    const t = tahapanPengajuan(jejak('menunggu'));
+
+    expect(t.langkah[0].waktu).not.toBeNull();
+    expect(t.langkah[1].waktu).toBeNull();
+});
