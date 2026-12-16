@@ -182,3 +182,13 @@ test('halaman notifikasi menampilkan 20 notifikasi per halaman', function () {
     $this->actingAs($this->pengaju)->get(route('notifikasi.index'))
         ->assertInertia(fn (Assert $page) => $page->has('notifikasi.data', 20)->where('notifikasi.total', 21));
 });
+
+test('notifikasi pengajuan baru memuat nama pengaju, lab, tanggal, dan tautan ke detailnya', function () {
+    $p = pinjamanNotif(StatusPeminjaman::Menunggu);
+
+    $data = (new PengajuanBaru($p))->toArray($this->admin);
+
+    expect($data['judul'])->toBe('Pengajuan baru')
+        ->and($data['pesan'])->toBe("{$this->pengaju->name} mengajukan Lab Komputer 1, Kamis, 10 Desember 2026.")
+        ->and($data['url'])->toBe("/admin/pengajuan/{$p->id}");
+});
