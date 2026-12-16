@@ -257,3 +257,10 @@ test('notifikasi blokir menyebut tanggal berakhir dalam bahasa Indonesia', funct
         ->and($data['diblokir_sampai'])->toBe('2026-12-14 10:00:00')
         ->and($data['url'])->toBe('/dashboard');
 });
+
+test('notifikasi blokir dicabut menyertakan catatan admin dan mengarah ke Jadwal Lab', function () {
+    $data = (new BlokirDicabut('Alasan darurat.'))->toArray($this->pengaju);
+
+    expect($data['pesan'])->toBe('Kamu bisa mengajukan peminjaman lagi. Catatan admin: Alasan darurat.')
+        ->and($data['url'])->toBe('/jadwal');
+});
