@@ -112,3 +112,7 @@ test('info blokir memakai alasan dari blokir yang berakhir paling lambat', funct
         'alasan' => 'Tidak hadir.',
     ]);
 });
+
+test('info blokir kosong untuk mahasiswa yang tidak diblokir', function () {
+    expect($this->sanksi->infoBlokir($this->mhs))->toBeNull();
+});
