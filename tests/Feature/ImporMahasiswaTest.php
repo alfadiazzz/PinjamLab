@@ -286,3 +286,9 @@ test('mengubah status akun tanpa nilai aktif ditolak', function () {
 
     expect($mahasiswa->fresh()->aktif)->toBeTrue();
 });
+
+test('judul kolom dengan huruf besar tetap terbaca', function () {
+    $hasil = impor(csvMahasiswa("NIM,Nama,EMAIL\n235150200111001,Budi,budi@student.ub.ac.id\n"));
+
+    expect($hasil['dibuat'])->toBe(1);
+});
