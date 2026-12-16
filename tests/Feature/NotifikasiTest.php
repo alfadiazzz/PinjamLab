@@ -202,3 +202,10 @@ test('notifikasi pembatalan baru memuat alasan dan mengarah ke halaman pembatala
     expect($data['pesan'])->toEndWith('Alasan: Lomba diundur.')
         ->and($data['url'])->toBe('/admin/pembatalan');
 });
+
+test('notifikasi disetujui mengingatkan pengaju membawa KTM', function () {
+    $data = (new StatusPengajuanBerubah(pinjamanNotif(StatusPeminjaman::Disetujui)))->toArray($this->pengaju);
+
+    expect($data['judul'])->toBe('Pengajuan disetujui')
+        ->and($data['pesan'])->toBe('Lab Komputer 1, Kamis, 10 Desember 2026. Bawa KTM ke lab untuk ditukar kartu akses.');
+});
