@@ -23,6 +23,7 @@ import type { SesiRingkas, StatusPeminjaman } from '@/lib/peminjaman';
 import {
     jam,
     STATUS_PEMINJAMAN,
+    tahapanPengajuan,
     tanggalLengkap,
     waktu,
 } from '@/lib/peminjaman';
@@ -54,56 +55,6 @@ type Pengajuan = {
     anggota: { id: number; nim: string; name: string }[];
 };
 
-/** Tahapan normal; status lain menggantikan langkah terakhir yang dicapai. */
-function tahapan(p: Pengajuan) {
-    const langkah = [
-        { label: 'Menunggu', waktu: waktu(p.created_at) },
-        { label: 'Ditinjau', waktu: waktu(p.ditinjau_pada) },
-        { label: 'Disetujui', waktu: waktu(p.disetujui_pada) },
-        {
-            label: p.status === 'tidak_hadir' ? 'Tidak Hadir' : 'Selesai',
-            waktu: waktu(p.selesai_pada ?? p.tidak_hadir_pada),
-        },
-    ];
-    const berhenti: Partial<Record<StatusPeminjaman, [number, string | null]>> =
-        {
-            ditolak: [2, p.ditolak_pada],
-            dibatalkan: [
-                p.disetujui_pada ? 3 : p.ditinjau_pada ? 2 : 1,
-                p.dibatalkan_pada,
-            ],
-            kedaluwarsa: [p.ditinjau_pada ? 2 : 1, p.kedaluwarsa_pada],
-        };
-    const capai: Record<string, number> = {
-        menunggu: 0,
-        ditinjau: 1,
-        disetujui: 2,
-        pembatalan_diajukan: 2,
-        selesai: 3,
-        tidak_hadir: 3,
-    };
-    const henti = berhenti[p.status];
-
-    if (henti) {
-        langkah[henti[0]] = {
-            label: STATUS_PEMINJAMAN[p.status].label,
-            waktu: waktu(henti[1]),
-        };
-
-        return {
-            langkah: langkah.slice(0, henti[0] + 1),
-            sampai: henti[0],
-            gagal: true,
-        };
-    }
-
-    return {
-        langkah,
-        sampai: capai[p.status],
-        gagal: p.status === 'tidak_hadir',
-    };
-}
-
 export default function DetailPengajuan({
     pengajuan: p,
     sayaPengaju,
@@ -118,7 +69,7 @@ export default function DetailPengajuan({
     const [konfirmasi, setKonfirmasi] = useState(false);
     const [formBatal, setFormBatal] = useState(false);
     const [setuju, setSetuju] = useState(false);
-    const t = tahapan(p);
+    const t = tahapanPengajuan(p);
 
     return (
         <>

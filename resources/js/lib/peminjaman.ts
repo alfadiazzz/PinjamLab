@@ -82,3 +82,66 @@ export function waktu(t: string | null): string | null {
           })
         : null;
 }
+
+/** Kolom waktu yang dibutuhkan untuk menggambar tahapan pengajuan. */
+export type JejakPengajuan = {
+    status: StatusPeminjaman;
+    created_at: string;
+    ditinjau_pada: string | null;
+    disetujui_pada: string | null;
+    ditolak_pada: string | null;
+    dibatalkan_pada: string | null;
+    kedaluwarsa_pada: string | null;
+    selesai_pada: string | null;
+    tidak_hadir_pada: string | null;
+};
+
+/** Tahapan normal; status lain menggantikan langkah terakhir yang dicapai. */
+export function tahapanPengajuan(p: JejakPengajuan) {
+    const langkah = [
+        { label: 'Menunggu', waktu: waktu(p.created_at) },
+        { label: 'Ditinjau', waktu: waktu(p.ditinjau_pada) },
+        { label: 'Disetujui', waktu: waktu(p.disetujui_pada) },
+        {
+            label: p.status === 'tidak_hadir' ? 'Tidak Hadir' : 'Selesai',
+            waktu: waktu(p.selesai_pada ?? p.tidak_hadir_pada),
+        },
+    ];
+    const berhenti: Partial<Record<StatusPeminjaman, [number, string | null]>> =
+        {
+            ditolak: [2, p.ditolak_pada],
+            dibatalkan: [
+                p.disetujui_pada ? 3 : p.ditinjau_pada ? 2 : 1,
+                p.dibatalkan_pada,
+            ],
+            kedaluwarsa: [p.ditinjau_pada ? 2 : 1, p.kedaluwarsa_pada],
+        };
+    const capai: Record<string, number> = {
+        menunggu: 0,
+        ditinjau: 1,
+        disetujui: 2,
+        pembatalan_diajukan: 2,
+        selesai: 3,
+        tidak_hadir: 3,
+    };
+    const henti = berhenti[p.status];
+
+    if (henti) {
+        langkah[henti[0]] = {
+            label: STATUS_PEMINJAMAN[p.status].label,
+            waktu: waktu(henti[1]),
+        };
+
+        return {
+            langkah: langkah.slice(0, henti[0] + 1),
+            sampai: henti[0],
+            gagal: true,
+        };
+    }
+
+    return {
+        langkah,
+        sampai: capai[p.status],
+        gagal: p.status === 'tidak_hadir',
+    };
+}
