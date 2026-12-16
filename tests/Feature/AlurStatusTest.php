@@ -356,3 +356,9 @@ test('detail pengajuan yang belum disetujui atau sudah dimulai tidak menawarkan 
             ->assertInertia(fn (Assert $page) => $page->where('bisaAjukanPembatalan', false));
     }
 });
+
+test('perintah kedaluwarsa tanpa pengajuan yang lewat melaporkan nol', function () {
+    pengajuan();
+
+    $this->artisan('pinjamlab:kedaluwarsakan')->expectsOutput('0 pengajuan kedaluwarsa.')->assertSuccessful();
+});
