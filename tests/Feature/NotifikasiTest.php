@@ -226,3 +226,13 @@ test('notifikasi kedaluwarsa menjelaskan bahwa admin belum memproses', function 
     expect($data['judul'])->toBe('Pengajuan kedaluwarsa')
         ->and($data['pesan'])->toEndWith('Belum diproses admin saat sesinya dimulai.');
 });
+
+test('notifikasi pembatalan oleh admin menyebut tanpa sanksi beserta alasannya', function () {
+    $p = pinjamanNotif(StatusPeminjaman::Dibatalkan);
+    $p->update(['dibatalkan_oleh_admin' => true, 'alasan_batal' => 'AC rusak.']);
+
+    $data = (new StatusPengajuanBerubah($p))->toArray($this->pengaju);
+
+    expect($data['judul'])->toBe('Peminjaman dibatalkan')
+        ->and($data['pesan'])->toEndWith('Dibatalkan admin tanpa sanksi. Alasan: AC rusak.');
+});
