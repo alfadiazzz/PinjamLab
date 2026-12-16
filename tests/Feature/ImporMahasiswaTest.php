@@ -306,3 +306,12 @@ test('baris kosong dilewati dan nomor baris gagal tetap sesuai file', function (
         ->and($hasil['gagal'])->toHaveCount(1)
         ->and($hasil['gagal'][0]['baris'])->toBe(4);
 });
+
+test('spasi di sekitar nilai dibuang', function () {
+    impor(csvMahasiswa("nim,nama,email\n 235150200111001 ,  Budi Santoso ,budi@student.ub.ac.id \n"));
+
+    $budi = User::firstWhere('nim', '235150200111001');
+    expect($budi)->not->toBeNull()
+        ->and($budi->name)->toBe('Budi Santoso')
+        ->and($budi->email)->toBe('budi@student.ub.ac.id');
+});
