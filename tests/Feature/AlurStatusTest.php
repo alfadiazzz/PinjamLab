@@ -346,3 +346,13 @@ test('detail pengajuan Disetujui yang belum dimulai menawarkan pembatalan', func
     $this->actingAs($this->pengaju)->get(route('pengajuan.show', $p))
         ->assertInertia(fn (Assert $page) => $page->where('bisaAjukanPembatalan', true)->where('blokirPembatalanHari', 14));
 });
+
+test('detail pengajuan yang belum disetujui atau sudah dimulai tidak menawarkan pembatalan', function () {
+    $menunggu = pengajuan();
+    $sudahMulai = pengajuan(StatusPeminjaman::Disetujui, '2026-11-30', [$this->sesi[0]]);
+
+    foreach ([$menunggu, $sudahMulai] as $p) {
+        $this->actingAs($this->pengaju)->get(route('pengajuan.show', $p))
+            ->assertInertia(fn (Assert $page) => $page->where('bisaAjukanPembatalan', false));
+    }
+});
