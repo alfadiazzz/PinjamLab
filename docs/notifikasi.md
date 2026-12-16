@@ -19,3 +19,19 @@ Lonceng dengan jumlah belum dibaca ada di navbar mahasiswa, bottom nav HP, dan h
 - **Tandai semua dibaca** hanya memengaruhi notifikasi milik pengguna yang sedang login.
 - Notifikasi milik orang lain tidak bisa dibuka (404).
 - Admin meninjau pengajuan tidak membuat notifikasi; pengaju baru diberi tahu saat ada keputusan.
+
+## Isi pesan
+
+| Kejadian                | Judul                         | Isi pesan                                                       |
+| ----------------------- | ----------------------------- | --------------------------------------------------------------- |
+| Pengajuan baru          | Pengajuan baru                | Nama pengaju, lab, dan tanggal                                  |
+| Pembatalan diajukan     | Pembatalan perlu dikonfirmasi | Nama pengaju, lab, tanggal, dan alasan                          |
+| Disetujui               | Pengajuan disetujui           | Lab, tanggal, dan pengingat membawa KTM                         |
+| Ditolak                 | Pengajuan ditolak             | Lab, tanggal, dan alasan penolakan                              |
+| Kedaluwarsa             | Pengajuan kedaluwarsa         | Lab, tanggal, dan keterangan belum diproses admin               |
+| Dibatalkan admin        | Peminjaman dibatalkan         | Keterangan tanpa sanksi beserta alasannya                       |
+| Pembatalan dikonfirmasi | Peminjaman dibatalkan         | Keterangan dengan atau tanpa sanksi blokir                      |
+| Diblokir                | Akunmu diblokir               | Alasan dan tanggal berakhir, misalnya "14 Desember 2026, 10.00" |
+| Blokir dicabut          | Blokir dicabut                | Catatan admin                                                   |
+
+Tanggal ditulis dalam bahasa Indonesia, misalnya "Kamis, 10 Desember 2026". Tautan disimpan sebagai alamat relatif (`/admin/pengajuan/12`), jadi tetap berlaku walaupun domain berubah.
