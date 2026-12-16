@@ -328,3 +328,14 @@ test('waktu mulai dan berakhir diambil dari sesi paling awal dan paling akhir', 
     expect($p->fresh()->mulaiPada()->toDateTimeString())->toBe('2026-12-10 09:30:00')
         ->and($p->fresh()->berakhirPada()->toDateTimeString())->toBe('2026-12-10 15:00:00');
 });
+
+test('Pengajuan Saya juga memuat pengajuan tempat mahasiswa menjadi anggota, terbaru di atas', function () {
+    $milikku = pengajuan();
+    $lain = Peminjaman::create(['pengaju_id' => User::factory()->create()->id, 'lab_id' => $this->lab->id, 'tanggal' => '2026-12-11', 'keperluan' => 'Lain', 'status' => StatusPeminjaman::Menunggu]);
+    $lain->anggota()->attach($this->pengaju);
+
+    $this->actingAs($this->pengaju)->get(route('pengajuan.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('pengajuan', 2)
+            ->where('pengajuan.0.id', $lain->id)
+            ->where('pengajuan.1.id', $milikku->id));
+});
