@@ -227,3 +227,15 @@ test('peminjaman yang dibatalkan setelah disetujui berhenti di langkah terakhir'
         ),
     ).toEqual(['Menunggu', 'Ditinjau', 'Disetujui', 'Dibatalkan']);
 });
+
+test('pengajuan yang kedaluwarsa sebelum ditinjau berhenti di langkah kedua', () => {
+    expect(
+        label(
+            tahapanPengajuan(
+                jejak('kedaluwarsa', {
+                    kedaluwarsa_pada: '2026-12-02T03:00:00Z',
+                }),
+            ),
+        ),
+    ).toEqual(['Menunggu', 'Kedaluwarsa']);
+});
