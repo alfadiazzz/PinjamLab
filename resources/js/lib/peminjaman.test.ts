@@ -176,3 +176,15 @@ test('peminjaman Tidak Hadir mengganti label langkah terakhir dan ditandai gagal
     expect(t.sampai).toBe(3);
     expect(t.gagal).toBe(true);
 });
+
+test('pengajuan Ditolak berhenti di langkah ketiga dengan label Ditolak', () => {
+    const t = tahapanPengajuan(
+        jejak('ditolak', {
+            ditinjau_pada: '2026-12-02T03:00:00Z',
+            ditolak_pada: '2026-12-02T03:00:00Z',
+        }),
+    );
+
+    expect(label(t)).toEqual(['Menunggu', 'Ditinjau', 'Ditolak']);
+    expect(t.gagal).toBe(true);
+});
