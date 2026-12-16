@@ -166,3 +166,13 @@ test('peminjaman Selesai mencapai langkah terakhir tanpa tanda gagal', () => {
     expect(t.langkah[3].label).toBe('Selesai');
     expect(t.gagal).toBe(false);
 });
+
+test('peminjaman Tidak Hadir mengganti label langkah terakhir dan ditandai gagal', () => {
+    const t = tahapanPengajuan(
+        jejak('tidak_hadir', { tidak_hadir_pada: '2026-12-02T03:00:00Z' }),
+    );
+
+    expect(t.langkah[3].label).toBe('Tidak Hadir');
+    expect(t.sampai).toBe(3);
+    expect(t.gagal).toBe(true);
+});
