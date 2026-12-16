@@ -270,3 +270,11 @@ test('tautan di notifikasi tersimpan sebagai alamat relatif', function () {
 
     expect($this->pengaju->notifications()->sole()->data['url'])->toStartWith('/')->not->toContain('://');
 });
+
+test('data pengguna yang dibagikan ke halaman tidak memuat password', function () {
+    $this->actingAs($this->pengaju)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.user.nim', $this->pengaju->nim)
+            ->missing('auth.user.password')
+            ->missing('auth.user.remember_token'));
+});
