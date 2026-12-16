@@ -215,3 +215,14 @@ test('admin menandai Selesai lewat halaman dan waktunya tercatat', function () {
     expect($p->fresh()->status)->toBe(StatusPeminjaman::Selesai)
         ->and($p->fresh()->selesai_pada->toDateTimeString())->toBe('2026-12-10 10:00:00');
 });
+
+test('admin menandai Tidak Hadir lewat halaman setelah sesi terakhir berakhir', function () {
+    $p = pinjamanHariH();
+    $this->travelTo(CarbonImmutable::parse('2026-12-10 12:01'));
+
+    $this->actingAs($this->admin)->post(route('admin.hari-ini.tidak-hadir', $p))->assertSessionHasNoErrors();
+
+    expect($p->fresh()->status)->toBe(StatusPeminjaman::TidakHadir)
+        ->and($p->fresh()->tidak_hadir_pada)->not->toBeNull()
+        ->and($this->teman->fresh()->diblokir_sampai)->not->toBeNull();
+});
