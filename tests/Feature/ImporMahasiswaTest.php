@@ -330,3 +330,11 @@ test('file xlsx yang rusak ditolak dengan pesan yang jelas', function () {
         ->post(route('admin.mahasiswa.impor'), ['file' => csvMahasiswa('bukan isi xlsx', 'mahasiswa.xlsx')])
         ->assertSessionHasErrors(['file' => 'File tidak bisa dibaca. Pastikan formatnya .csv atau .xlsx.']);
 });
+
+test('urutan kolom di file boleh berbeda', function () {
+    impor(csvMahasiswa("email,nama,nim\nbudi@student.ub.ac.id,Budi,235150200111001\n"));
+
+    $budi = User::firstWhere('nim', '235150200111001');
+    expect($budi->name)->toBe('Budi')
+        ->and($budi->email)->toBe('budi@student.ub.ac.id');
+});
