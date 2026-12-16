@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## 2026-12-16
+
+- Tes isi pesan setiap notifikasi, cara impor membaca file, data yang dibagikan ke semua halaman, info blokir, dan bentrok saat menyimpan hari libur atau jadwal rutin.
+- Perhitungan tahapan di Detail Pengajuan dipindah ke `tahapanPengajuan()` di `resources/js/lib/peminjaman.ts`, lengkap dengan tes untuk setiap status.
+- Dokumentasi cara file impor dibaca, isi pesan notifikasi, dan tahapan pengajuan.
+
 ## 2026-12-15
 
 - Tes unit TypeScript dengan Vitest untuk fungsi di `resources/js/lib`, dijalankan lewat `npm run test` dan ikut di `composer ci:check`.
