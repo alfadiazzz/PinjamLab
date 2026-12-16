@@ -129,3 +129,11 @@ test('pengajuan Menunggu menampilkan empat tahapan dengan posisi di langkah pert
     expect(t.sampai).toBe(0);
     expect(t.gagal).toBe(false);
 });
+
+test('pengajuan Ditinjau berada di langkah kedua', () => {
+    expect(
+        tahapanPengajuan(
+            jejak('ditinjau', { ditinjau_pada: '2026-12-02T03:00:00Z' }),
+        ).sampai,
+    ).toBe(1);
+});
