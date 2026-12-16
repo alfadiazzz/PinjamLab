@@ -200,3 +200,16 @@ test('pengajuan yang dibatalkan saat Menunggu berhenti di langkah kedua', () => 
         ),
     ).toEqual(['Menunggu', 'Dibatalkan']);
 });
+
+test('pengajuan yang dibatalkan admin saat Ditinjau berhenti di langkah ketiga', () => {
+    expect(
+        label(
+            tahapanPengajuan(
+                jejak('dibatalkan', {
+                    ditinjau_pada: '2026-12-02T03:00:00Z',
+                    dibatalkan_pada: '2026-12-02T03:00:00Z',
+                }),
+            ),
+        ),
+    ).toEqual(['Menunggu', 'Ditinjau', 'Dibatalkan']);
+});
