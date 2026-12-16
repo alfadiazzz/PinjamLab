@@ -188,3 +188,15 @@ test('pengajuan Ditolak berhenti di langkah ketiga dengan label Ditolak', () => 
     expect(label(t)).toEqual(['Menunggu', 'Ditinjau', 'Ditolak']);
     expect(t.gagal).toBe(true);
 });
+
+test('pengajuan yang dibatalkan saat Menunggu berhenti di langkah kedua', () => {
+    expect(
+        label(
+            tahapanPengajuan(
+                jejak('dibatalkan', {
+                    dibatalkan_pada: '2026-12-02T03:00:00Z',
+                }),
+            ),
+        ),
+    ).toEqual(['Menunggu', 'Dibatalkan']);
+});
