@@ -102,3 +102,13 @@ test('riwayat mencatat admin, waktu, dan catatan pencabutan', function () {
         ->and($riwayat->dicabut_pada)->not->toBeNull()
         ->and($riwayat->catatan_cabut)->toBe('Alasan darurat');
 });
+
+test('info blokir memakai alasan dari blokir yang berakhir paling lambat', function () {
+    $this->sanksi->blokir($this->mhs, 30, 'Tidak hadir.');
+    $this->sanksi->blokir($this->mhs, 14, 'Pembatalan.');
+
+    expect($this->sanksi->infoBlokir($this->mhs->fresh()))->toBe([
+        'sampai' => '2026-12-31 10:00:00',
+        'alasan' => 'Tidak hadir.',
+    ]);
+});
