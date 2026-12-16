@@ -219,3 +219,10 @@ test('notifikasi ditolak menyertakan alasan penolakan', function () {
     expect($data['judul'])->toBe('Pengajuan ditolak')
         ->and($data['pesan'])->toEndWith('Alasan: Surat belum ditandatangani.');
 });
+
+test('notifikasi kedaluwarsa menjelaskan bahwa admin belum memproses', function () {
+    $data = (new StatusPengajuanBerubah(pinjamanNotif(StatusPeminjaman::Kedaluwarsa)))->toArray($this->pengaju);
+
+    expect($data['judul'])->toBe('Pengajuan kedaluwarsa')
+        ->and($data['pesan'])->toEndWith('Belum diproses admin saat sesinya dimulai.');
+});
