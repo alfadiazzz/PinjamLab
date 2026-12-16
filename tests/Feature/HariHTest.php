@@ -226,3 +226,12 @@ test('admin menandai Tidak Hadir lewat halaman setelah sesi terakhir berakhir', 
         ->and($p->fresh()->tidak_hadir_pada)->not->toBeNull()
         ->and($this->teman->fresh()->diblokir_sampai)->not->toBeNull();
 });
+
+test('menyimpan hari libur pada tanggal yang punya peminjaman aktif menampilkan peminjaman itu', function () {
+    $kena = pinjamanHariH(StatusPeminjaman::Disetujui, '2026-12-17');
+
+    $this->actingAs($this->admin)->post(route('admin.libur.store'), ['tanggal' => '2026-12-17', 'keterangan' => 'Libur mendadak'])
+        ->assertSessionHasNoErrors();
+
+    expect(collect(session('inertia.flash_data')['bentrok'])->pluck('id')->all())->toBe([$kena->id]);
+});
