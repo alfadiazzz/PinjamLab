@@ -264,3 +264,9 @@ test('notifikasi blokir dicabut menyertakan catatan admin dan mengarah ke Jadwal
     expect($data['pesan'])->toBe('Kamu bisa mengajukan peminjaman lagi. Catatan admin: Alasan darurat.')
         ->and($data['url'])->toBe('/jadwal');
 });
+
+test('tautan di notifikasi tersimpan sebagai alamat relatif', function () {
+    $this->alur->setujui(pinjamanNotif(StatusPeminjaman::Ditinjau));
+
+    expect($this->pengaju->notifications()->sole()->data['url'])->toStartWith('/')->not->toContain('://');
+});
