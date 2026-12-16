@@ -216,3 +216,17 @@ test('form ganti password dibatasi 6 percobaan per menit', function () {
 
     $this->actingAs($user)->put(route('password.wajib.update'), [])->assertStatus(429);
 });
+
+test('password baru yang sama dengan password lama ditolak', function () {
+    $user = User::factory()->wajibGantiPassword()->create();
+
+    $this->actingAs($user)
+        ->put(route('password.wajib.update'), [
+            'current_password' => 'password',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])
+        ->assertSessionHasErrors('password');
+
+    expect($user->fresh()->wajib_ganti_password)->toBeTrue();
+});
