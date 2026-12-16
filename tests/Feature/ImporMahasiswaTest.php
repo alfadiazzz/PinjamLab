@@ -324,3 +324,9 @@ test('NIM dari sel angka Excel terbaca utuh 15 digit', function () {
 
     expect(User::where('nim', '235150200111001')->exists())->toBeTrue();
 });
+
+test('file xlsx yang rusak ditolak dengan pesan yang jelas', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.mahasiswa.impor'), ['file' => csvMahasiswa('bukan isi xlsx', 'mahasiswa.xlsx')])
+        ->assertSessionHasErrors(['file' => 'File tidak bisa dibaca. Pastikan formatnya .csv atau .xlsx.']);
+});
