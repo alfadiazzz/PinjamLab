@@ -315,3 +315,12 @@ test('spasi di sekitar nilai dibuang', function () {
         ->and($budi->name)->toBe('Budi Santoso')
         ->and($budi->email)->toBe('budi@student.ub.ac.id');
 });
+
+test('NIM dari sel angka Excel terbaca utuh 15 digit', function () {
+    impor(xlsxMahasiswa([
+        ['nim', 'nama', 'email'],
+        [235150200111001, 'Budi', 'budi@student.ub.ac.id'],
+    ]));
+
+    expect(User::where('nim', '235150200111001')->exists())->toBeTrue();
+});
