@@ -192,3 +192,13 @@ test('notifikasi pengajuan baru memuat nama pengaju, lab, tanggal, dan tautan ke
         ->and($data['pesan'])->toBe("{$this->pengaju->name} mengajukan Lab Komputer 1, Kamis, 10 Desember 2026.")
         ->and($data['url'])->toBe("/admin/pengajuan/{$p->id}");
 });
+
+test('notifikasi pembatalan baru memuat alasan dan mengarah ke halaman pembatalan', function () {
+    $p = pinjamanNotif(StatusPeminjaman::PembatalanDiajukan);
+    $p->update(['alasan_batal' => 'Lomba diundur.']);
+
+    $data = (new PembatalanBaru($p))->toArray($this->admin);
+
+    expect($data['pesan'])->toEndWith('Alasan: Lomba diundur.')
+        ->and($data['url'])->toBe('/admin/pembatalan');
+});
