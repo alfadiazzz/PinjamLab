@@ -283,3 +283,10 @@ test('tamu di landing page mendapat jumlah notifikasi nol', function () {
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page->where('notifikasiBelumDibaca', 0)->where('auth.user', null));
 });
+
+test('jumlah notifikasi belum dibaca ikut terkirim di halaman mana pun', function () {
+    $this->alur->setujui(pinjamanNotif(StatusPeminjaman::Ditinjau));
+
+    $this->actingAs($this->pengaju)->get(route('jadwal'))
+        ->assertInertia(fn (Assert $page) => $page->component('mahasiswa/jadwal')->where('notifikasiBelumDibaca', 1));
+});
