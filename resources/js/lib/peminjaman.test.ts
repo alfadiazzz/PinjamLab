@@ -137,3 +137,11 @@ test('pengajuan Ditinjau berada di langkah kedua', () => {
         ).sampai,
     ).toBe(1);
 });
+
+test('pengajuan Disetujui berada di langkah ketiga', () => {
+    expect(
+        tahapanPengajuan(
+            jejak('disetujui', { disetujui_pada: '2026-12-02T03:00:00Z' }),
+        ).sampai,
+    ).toBe(2);
+});
