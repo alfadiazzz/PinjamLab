@@ -1,8 +1,10 @@
+import type { JejakPengajuan, StatusPeminjaman } from '@/lib/peminjaman';
 import { expect, test } from 'vite-plus/test';
 import {
     jam,
     ringkasSesi,
     STATUS_PEMINJAMAN,
+    tahapanPengajuan,
     tanggalLengkap,
     waktu,
 } from '@/lib/peminjaman';
@@ -100,4 +102,30 @@ test('waktu kosong tetap kosong', () => {
 
 test('waktu dari server ditulis dengan bulan singkat', () => {
     expect(waktu('2026-12-09T03:00:00Z')).toContain('Des');
+});
+
+const jejak = (
+    status: StatusPeminjaman,
+    ubah: Partial<JejakPengajuan> = {},
+): JejakPengajuan => ({
+    status,
+    created_at: '2026-12-01T03:00:00Z',
+    ditinjau_pada: null,
+    disetujui_pada: null,
+    ditolak_pada: null,
+    dibatalkan_pada: null,
+    kedaluwarsa_pada: null,
+    selesai_pada: null,
+    tidak_hadir_pada: null,
+    ...ubah,
+});
+const label = (t: ReturnType<typeof tahapanPengajuan>) =>
+    t.langkah.map((l) => l.label);
+
+test('pengajuan Menunggu menampilkan empat tahapan dengan posisi di langkah pertama', () => {
+    const t = tahapanPengajuan(jejak('menunggu'));
+
+    expect(label(t)).toEqual(['Menunggu', 'Ditinjau', 'Disetujui', 'Selesai']);
+    expect(t.sampai).toBe(0);
+    expect(t.gagal).toBe(false);
 });
