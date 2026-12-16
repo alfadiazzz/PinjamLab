@@ -156,3 +156,13 @@ test('pembatalan yang masih diajukan tetap berada di langkah Disetujui', () => {
     expect(t.sampai).toBe(2);
     expect(t.gagal).toBe(false);
 });
+
+test('peminjaman Selesai mencapai langkah terakhir tanpa tanda gagal', () => {
+    const t = tahapanPengajuan(
+        jejak('selesai', { selesai_pada: '2026-12-02T03:00:00Z' }),
+    );
+
+    expect(t.sampai).toBe(3);
+    expect(t.langkah[3].label).toBe('Selesai');
+    expect(t.gagal).toBe(false);
+});
