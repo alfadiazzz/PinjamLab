@@ -12,3 +12,12 @@ Berkas React ada di `resources/js/pages/mahasiswa`. Di HP, navigasinya memakai b
 | Notifikasi       | `../notifikasi.tsx`   | Dipakai bersama dengan admin                                                              |
 
 Mahasiswa tidak pernah melihat nama peminjam lain di halaman mana pun.
+
+## Tahapan di Detail Pengajuan
+
+Detail pengajuan menampilkan empat tahapan: Menunggu → Ditinjau → Disetujui → Selesai. Perhitungannya ada di `tahapanPengajuan()` (`resources/js/lib/peminjaman.ts`):
+
+- Pengajuan yang Ditolak, Dibatalkan, atau Kedaluwarsa berhenti di langkah tempat ia berhenti, dan label langkah itu diganti dengan statusnya. Contoh: dibatalkan saat Menunggu menjadi "Menunggu → Dibatalkan".
+- Pembatalan yang masih diajukan tetap berada di langkah Disetujui.
+- Tidak Hadir mengganti label langkah terakhir dan ditandai gagal.
+- Setiap langkah yang sudah dicapai menampilkan waktunya.
