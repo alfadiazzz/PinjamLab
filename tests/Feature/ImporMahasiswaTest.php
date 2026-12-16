@@ -292,3 +292,9 @@ test('judul kolom dengan huruf besar tetap terbaca', function () {
 
     expect($hasil['dibuat'])->toBe(1);
 });
+
+test('email hasil impor disimpan dengan huruf kecil', function () {
+    impor(csvMahasiswa("nim,nama,email\n235150200111001,Budi,Budi.Santoso@Student.UB.ac.id\n"));
+
+    expect(User::firstWhere('nim', '235150200111001')->email)->toBe('budi.santoso@student.ub.ac.id');
+});
