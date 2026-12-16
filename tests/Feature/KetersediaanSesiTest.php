@@ -237,3 +237,12 @@ test('tanpa lab aktif, halaman jadwal tetap terbuka dengan jadwal kosong', funct
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('labDipilih', null)->where('jadwal', []));
 });
+
+test('lab yang buka hari Sabtu menampilkan sesi Sabtu sebagai Kosong', function () {
+    $this->lab->update(['hari_operasional' => [1, 2, 3, 4, 5, 6]]);
+
+    $jadwal = app(KetersediaanSesi::class)->jadwalMingguan($this->lab->fresh(), CarbonImmutable::parse('2026-12-07'));
+
+    expect($jadwal['2026-12-12'][$this->sesi1->id])->toBe(StatusSesi::Kosong)
+        ->and($jadwal['2026-12-13'][$this->sesi1->id])->toBe(StatusSesi::Ditutup);
+});
